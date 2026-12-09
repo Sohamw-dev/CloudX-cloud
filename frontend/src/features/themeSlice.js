@@ -3,10 +3,10 @@ import { createSlice } from '@reduxjs/toolkit';
 const STORAGE_KEY = 'cloudx-theme';
 
 export function getInitialTheme() {
-  if (typeof window === 'undefined') return 'light';
+  if (typeof window === 'undefined') return 'dark';
   const saved = window.localStorage.getItem(STORAGE_KEY);
   if (saved === 'dark' || saved === 'light') return saved;
-  return window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  return 'dark';
 }
 
 export function applyThemeToDom(mode) {

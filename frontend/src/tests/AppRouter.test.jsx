@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { Provider } from 'react-redux';
 import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it, vi } from 'vitest';
@@ -18,7 +18,7 @@ function renderAtRoute(route = '/') {
 }
 
 describe('AppRouter & Pages', () => {
-  it('renders LandingPage and live backend status when API succeeds', async () => {
+  it('renders the multi-cloud dashboard landing page and live backend status', async () => {
     vi.spyOn(systemApi, 'getPlatformSnapshot').mockResolvedValue({
       health: {
         status: 'ok',
@@ -49,14 +49,22 @@ describe('AppRouter & Pages', () => {
 
     renderAtRoute('/');
 
-    expect(
-      screen.getByRole('heading', { name: /unified, intelligent multi-cloud storage management/i })
-    ).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: /personal clouds/i })).toBeInTheDocument();
+    expect(screen.getByText('Images')).toBeInTheDocument();
+    expect(screen.getByText('Video')).toBeInTheDocument();
+    expect(screen.getByText('Apps')).toBeInTheDocument();
+    expect(screen.getByText('Audio')).toBeInTheDocument();
+    expect(screen.getByText('Storage Statistic')).toBeInTheDocument();
+    expect(screen.getByText('Cloud workload')).toBeInTheDocument();
 
     await waitFor(() => {
       expect(screen.getByText('Standalone Ready')).toBeInTheDocument();
     });
-    expect(screen.getByText('Google Drive')).toBeInTheDocument();
+
+    // Interactive provider selection switches active card
+    const [dropboxCardBtn] = screen.getAllByRole('button', { name: /dropbox/i });
+    fireEvent.click(dropboxCardBtn);
+    expect(dropboxCardBtn).toHaveAttribute('aria-pressed', 'true');
   });
 
   it('displays API error state honestly when backend is unreachable', async () => {
