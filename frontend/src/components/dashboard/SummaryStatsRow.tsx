@@ -1,6 +1,21 @@
 import { Activity, Cloud, Files, HardDrive, ShieldAlert } from 'lucide-react';
+import { useAuth } from '../../hooks/useAuth';
 
 export function SummaryStatsRow({ showDevPreview }: { showDevPreview: boolean }) {
+  const { user, activities } = useAuth();
+
+  const recentActivityValue = user
+    ? `${activities.length} Events`
+    : showDevPreview
+      ? '3 Events'
+      : '0 Events';
+
+  const recentActivityNote = user
+    ? 'Live MongoDB audit log'
+    : showDevPreview
+      ? 'Sample workload logs'
+      : 'Sign in to view audit log';
+
   const stats = [
     {
       label: 'Total Connected Accounts',
@@ -28,8 +43,8 @@ export function SummaryStatsRow({ showDevPreview }: { showDevPreview: boolean })
     },
     {
       label: 'Recent Activities',
-      value: showDevPreview ? '3 Events' : '0 Events',
-      note: showDevPreview ? 'Sample workload logs' : 'Live audit trail active',
+      value: recentActivityValue,
+      note: recentActivityNote,
       icon: Activity,
     },
   ];

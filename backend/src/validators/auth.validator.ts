@@ -16,3 +16,14 @@ export const loginSchema = z.object({
   email: z.string().trim().email('Valid email address is required').toLowerCase(),
   password: z.string().min(1, 'Password is required'),
 });
+
+export const updatePreferencesSchema = z
+  .object({
+    theme: z.enum(['dark', 'light']).optional(),
+    defaultViewMode: z.enum(['grid', 'list']).optional(),
+    aiProcessingConsent: z.boolean().optional(),
+    duplicateAutoScan: z.boolean().optional(),
+  })
+  .refine((data) => Object.keys(data).length > 0, {
+    message: 'At least one preference field must be provided',
+  });

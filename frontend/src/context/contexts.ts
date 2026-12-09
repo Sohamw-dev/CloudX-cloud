@@ -1,5 +1,5 @@
 import { createContext } from 'react';
-import type { AuthUser } from '../types/cloudx';
+import type { ActivityItem, AuthUser } from '../types/cloudx';
 
 export type ThemeMode = 'dark' | 'light';
 
@@ -11,6 +11,7 @@ export interface ThemeContextValue {
 
 export interface AuthContextValue {
   user: AuthUser | null;
+  activities: ActivityItem[];
   isSubmitting: boolean;
   error: string | null;
   clearError: () => void;

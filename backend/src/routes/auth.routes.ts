@@ -4,7 +4,11 @@ import { createAuthMiddleware } from '../middleware/auth.js';
 import { validate } from '../middleware/validate.js';
 import type { AuthServiceDeps } from '../services/auth.service.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
-import { loginSchema, registerSchema } from '../validators/auth.validator.js';
+import {
+  loginSchema,
+  registerSchema,
+  updatePreferencesSchema,
+} from '../validators/auth.validator.js';
 
 export function createAuthRoutes(deps: AuthServiceDeps = {}) {
   const router = Router();
@@ -87,6 +91,41 @@ export function createAuthRoutes(deps: AuthServiceDeps = {}) {
    *         description: Unauthorized
    */
   router.get('/me', requireAuth, asyncHandler(controller.me));
+
+  /**
+   * @openapi
+   * /auth/preferences:
+   *   patch:
+   *     tags:
+   *       - Auth
+   *     summary: Update authenticated user preferences
+   *     security:
+   *       - bearerAuth: []
+   *     responses:
+   *       200:
+   *         description: Preferences updated
+   */
+  router.patch(
+    '/preferences',
+    requireAuth,
+    validate({ body: updatePreferencesSchema }),
+    asyncHandler(controller.updatePreferences)
+  );
+
+  /**
+   * @openapi
+   * /auth/activity:
+   *   get:
+   *     tags:
+   *       - Auth
+   *     summary: List authenticated user audit activity logs
+   *     security:
+   *       - bearerAuth: []
+   *     responses:
+   *       200:
+   *         description: Recent user activity retrieved
+   */
+  router.get('/activity', requireAuth, asyncHandler(controller.getActivity));
 
   return router;
 }

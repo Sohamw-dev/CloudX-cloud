@@ -179,10 +179,42 @@ export function createAuthService({
     };
   };
 
+  const updatePreferences = async (
+    userId: string,
+    updates: {
+      theme?: 'dark' | 'light';
+      defaultViewMode?: 'grid' | 'list';
+      aiProcessingConsent?: boolean;
+      duplicateAutoScan?: boolean;
+    }
+  ) => {
+    ensureDatabaseReady();
+
+    const updated = await preferenceModel.findOneAndUpdate(
+      { userId },
+      { $set: updates },
+      { new: true, upsert: true }
+    );
+    return updated;
+  };
+
+  const getRecentActivity = async (userId: string, limit = 10) => {
+    ensureDatabaseReady();
+
+    const items = await activityModel
+      .find({ userId })
+      .sort({ timestamp: -1 })
+      .limit(Math.min(Math.max(limit, 1), 50));
+
+    return items;
+  };
+
   return {
     register,
     login,
     refresh,
     getCurrentProfile,
+    updatePreferences,
+    getRecentActivity,
   };
 }

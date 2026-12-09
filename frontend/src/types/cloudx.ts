@@ -80,3 +80,11 @@ export interface UserPreference {
   aiProcessingConsent: boolean;
   duplicateAutoScan: boolean;
 }
+
+export interface ActivityItem {
+  _id: string;
+  action: string;
+  provider: CloudProviderKey | 'system' | null;
+  status: 'success' | 'failure' | 'pending';
+  timestamp: string;
+}

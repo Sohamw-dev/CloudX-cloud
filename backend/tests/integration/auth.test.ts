@@ -56,14 +56,40 @@ function createInMemoryAuthModels() {
     },
     findOne: async (query: { userId: unknown }) =>
       preferences.find((p) => String(p.userId) === String(query.userId)) || null,
+    findOneAndUpdate: async (
+      query: { userId: unknown },
+      update: { $set?: Record<string, unknown> }
+    ) => {
+      const existing = preferences.find((p) => String(p.userId) === String(query.userId));
+      if (existing) {
+        Object.assign(existing, update.$set || {});
+        return existing;
+      }
+      const doc = { _id: new mongoose.Types.ObjectId(), userId: query.userId, ...(update.$set || {}) };
+      preferences.push(doc);
+      return doc;
+    },
   };
 
   const activityModel = {
     create: async (payload: Record<string, unknown>) => {
-      const doc = { _id: new mongoose.Types.ObjectId(), ...payload };
+      const doc = {
+        _id: new mongoose.Types.ObjectId(),
+        timestamp: new Date(),
+        ...payload,
+      };
       logs.push(doc);
       return doc;
     },
+    find: (query: { userId: unknown }) => ({
+      sort: () => ({
+        limit: async (max: number) =>
+          logs
+            .filter((item) => String(item.userId) === String(query.userId))
+            .slice(-max)
+            .reverse(),
+      }),
+    }),
   };
 
   return { userModel, preferenceModel, activityModel, logs };
@@ -154,6 +180,20 @@ describe('Authentication Foundation Integration Tests', () => {
     expect(meRes.status).toBe(200);
     expect(meRes.body.data.user.email).toBe('alice@cloudx.dev');
     expect(meRes.body.data.preferences.theme).toBe('dark');
+
+    // Update preferences and retrieve audit activity log
+    const prefRes = await request(app)
+      .patch('/api/v1/auth/preferences')
+      .set('Authorization', `Bearer ${accessToken}`)
+      .send({ aiProcessingConsent: true });
+    expect(prefRes.status).toBe(200);
+    expect(prefRes.body.data.preferences.aiProcessingConsent).toBe(true);
+
+    const actRes = await request(app)
+      .get('/api/v1/auth/activity')
+      .set('Authorization', `Bearer ${accessToken}`);
+    expect(actRes.status).toBe(200);
+    expect(actRes.body.data.activities.length).toBeGreaterThanOrEqual(2);
 
     // Refresh cookie endpoint rotates access token
     const refreshRes = await agent.post('/api/v1/auth/refresh');

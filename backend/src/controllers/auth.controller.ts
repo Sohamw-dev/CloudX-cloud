@@ -82,11 +82,39 @@ export function createAuthController(deps: AuthServiceDeps = {}) {
     });
   };
 
+  const updatePreferences = async (req: AuthenticatedRequest, res: Response) => {
+    if (!req.user) {
+      throw ApiError.unauthorized('Authentication required');
+    }
+    const preferences = await authService.updatePreferences(req.user.sub, req.body);
+    return sendSuccess(res, {
+      message: 'User preferences updated',
+      data: { preferences },
+    });
+  };
+
+  const getActivity = async (req: AuthenticatedRequest, res: Response) => {
+    if (!req.user) {
+      throw ApiError.unauthorized('Authentication required');
+    }
+    const rawLimit = Number(req.query.limit || 10);
+    const items = await authService.getRecentActivity(
+      req.user.sub,
+      Number.isFinite(rawLimit) ? rawLimit : 10
+    );
+    return sendSuccess(res, {
+      message: 'Recent activity retrieved',
+      data: { activities: items },
+    });
+  };
+
   return {
     register,
     login,
     refresh,
     logout,
     me,
+    updatePreferences,
+    getActivity,
   };
 }

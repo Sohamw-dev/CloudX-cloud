@@ -1,4 +1,4 @@
-import type { AuthUser, UserPreference } from '../types/cloudx';
+import type { ActivityItem, AuthUser, UserPreference } from '../types/cloudx';
 import { apiClient, setAccessToken } from './apiClient';
 
 interface AuthPayload {
@@ -38,5 +38,12 @@ export const authService = {
       data: { user: AuthUser; preferences: UserPreference | null };
     }>('/auth/me');
     return data.data;
+  },
+
+  async getActivity(limit = 10): Promise<ActivityItem[]> {
+    const { data } = await apiClient.get<{
+      data: { activities: ActivityItem[] };
+    }>(`/auth/activity?limit=${limit}`);
+    return data.data.activities;
   },
 };
