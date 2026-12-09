@@ -1,0 +1,82 @@
+export type CloudProviderKey = 'google_drive' | 'onedrive' | 'dropbox';
+export type ProviderCardKey = CloudProviderKey | 'cloudx_core';
+
+export interface DependencyHealth {
+  configured: boolean;
+  status: string;
+  readyState?: number;
+}
+
+export interface HealthData {
+  status: string;
+  service: string;
+  apiVersion: string;
+  environment: string;
+  uptimeSeconds: number;
+  timestamp: string;
+}
+
+export interface ReadinessData {
+  status: string;
+  dependencies: {
+    mongodb?: DependencyHealth;
+    redis?: DependencyHealth;
+  };
+  timestamp?: string;
+}
+
+export interface ProviderConfigDescriptor {
+  providerKey: CloudProviderKey;
+  displayName: string;
+  authProtocol: 'oauth2';
+  plannedPhase: number;
+  credentialsConfigured: boolean;
+  oauthImplemented: boolean;
+  integrationStatus: 'connected_ready' | 'awaiting_oauth_implementation' | 'missing_credentials';
+  status: 'registered' | 'planned';
+}
+
+export interface SystemInfoData {
+  platform: string;
+  brandName: string;
+  subtitle: string;
+  tagline: string;
+  assistantName: string;
+  apiVersion: string;
+  currentPhase: {
+    number: number;
+    name: string;
+  };
+  securityConfig: {
+    jwtConfigured: boolean;
+    tokenEncryptionConfigured: boolean;
+    databaseConfigured: boolean;
+    redisConfigured: boolean;
+  };
+  providers: ProviderConfigDescriptor[];
+  documentationUrl: string;
+}
+
+export interface NormalizedApiError {
+  statusCode: number;
+  code: string;
+  message: string;
+  details: unknown;
+}
+
+export interface AuthUser {
+  id: string;
+  name: string;
+  email: string;
+  role: 'user' | 'org_admin' | 'admin';
+  isEmailVerified: boolean;
+  createdAt: string;
+}
+
+export interface UserPreference {
+  theme: 'dark' | 'light';
+  defaultViewMode: 'grid' | 'list';
+  defaultProvider: CloudProviderKey | null;
+  aiProcessingConsent: boolean;
+  duplicateAutoScan: boolean;
+}
