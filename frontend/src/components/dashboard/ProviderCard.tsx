@@ -36,10 +36,10 @@ export function ProviderCard({
       type="button"
       onClick={() => onSelect?.(providerKey)}
       aria-pressed={isSelected}
-      className={`group flex w-full flex-col justify-between rounded-2xl border p-4 text-left transition duration-200 focus:outline-none focus:ring-2 focus:ring-sky-500 ${
+      className={`group flex w-full flex-col justify-between rounded-[22px] border p-4.5 text-left transition duration-200 focus:outline-none focus:ring-2 focus:ring-sky-500 ${
         isSelected
-          ? 'border-sky-400/40 bg-gradient-to-b from-[#1f427e] via-[#19325f] to-[#132240] text-white shadow-[0_12px_32px_-10px_rgba(37,99,235,0.5)]'
-          : 'border-slate-200 bg-white text-slate-900 hover:border-slate-300 dark:border-white/[0.06] dark:bg-[#14171d] dark:text-white dark:hover:border-white/15'
+          ? 'border-sky-400/35 bg-gradient-to-b from-[#1e3c72] via-[#172e58] to-[#12203b] text-white shadow-[0_14px_34px_-12px_rgba(37,99,235,0.45)]'
+          : 'border-slate-200 bg-white text-slate-900 hover:border-slate-300 dark:border-white/[0.05] dark:bg-[#13161d] dark:text-white dark:hover:border-white/15'
       }`}
     >
       <div className="flex items-center gap-2.5">

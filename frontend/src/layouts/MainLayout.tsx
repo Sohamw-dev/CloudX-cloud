@@ -39,27 +39,27 @@ export function MainLayout({ children }: { children: ReactNode }) {
   const topLinkClass = ({ isActive }: { isActive: boolean }) =>
     `inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium whitespace-nowrap transition ${
       isActive
-        ? 'bg-[#2563eb] text-white shadow-sm'
-        : 'text-slate-600 hover:bg-slate-200/70 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-white/10 dark:hover:text-white'
+        ? 'bg-sky-50 text-sky-700 dark:bg-[#1d3560] dark:text-sky-200'
+        : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/[0.05] dark:hover:text-slate-100'
     }`;
 
   return (
-    <div className="flex min-h-screen flex-col bg-slate-100 text-slate-900 md:flex-row dark:bg-[#0b0d11] dark:text-slate-100">
-      {/* Left Vertical Rail matching reference screenshot */}
+    <div className="flex min-h-screen flex-col bg-slate-50 text-slate-900 md:flex-row dark:bg-[#0b0d11] dark:text-slate-100">
+      {/* Left Vertical Rail matching the reference dashboard */}
       <aside
         aria-label="Workspace rail"
-        className="hidden w-[76px] shrink-0 flex-col items-center justify-between border-r border-slate-200/80 bg-white py-5 md:flex dark:border-white/[0.06] dark:bg-[#0e1015]"
+        className="hidden w-[74px] shrink-0 flex-col items-center justify-between border-r border-slate-200/80 bg-white py-5 md:flex dark:border-white/[0.05] dark:bg-[#0c0e13]"
       >
         <div className="flex flex-col items-center gap-6">
           <Link
             to="/"
             aria-label="CloudX – Multi-Cloud Platform Home"
-            className="flex h-10 w-10 items-center justify-center transition hover:opacity-80"
+            className="flex h-10 w-10 items-center justify-center transition hover:opacity-85"
           >
             <CloudXLogoMark className="h-9 w-9" />
           </Link>
 
-          <div className="flex flex-col items-center gap-3 rounded-full border border-slate-200 bg-slate-100/80 p-2 dark:border-white/[0.06] dark:bg-[#14171d]">
+          <div className="flex flex-col items-center gap-3 rounded-full border border-slate-200/80 bg-slate-100/70 p-2 dark:border-white/[0.05] dark:bg-[#13161d]">
             <NavLink
               to="/"
               end
@@ -68,7 +68,7 @@ export function MainLayout({ children }: { children: ReactNode }) {
               className={({ isActive }) =>
                 `flex h-10 w-10 items-center justify-center rounded-full border transition ${
                   isActive
-                    ? 'border-sky-400/50 bg-[#1e3a6d] text-sky-300 shadow-[0_0_20px_rgba(37,99,235,0.4)]'
+                    ? 'border-sky-400/40 bg-[#1e3a6d] text-sky-300 shadow-[0_0_20px_rgba(37,99,235,0.35)]'
                     : 'border-transparent text-slate-500 hover:bg-white hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/10 dark:hover:text-white'
                 }`
               }
@@ -80,7 +80,7 @@ export function MainLayout({ children }: { children: ReactNode }) {
               <span
                 key={avatar.id}
                 title={`Workspace Profile ${avatar.initials}`}
-                className={`flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br text-xs font-bold text-white ring-2 ring-white dark:ring-[#14171d] ${avatar.gradient}`}
+                className={`flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br text-xs font-bold text-white ring-2 ring-white dark:ring-[#13161d] ${avatar.gradient}`}
               >
                 {avatar.initials}
               </span>
@@ -90,7 +90,7 @@ export function MainLayout({ children }: { children: ReactNode }) {
               to="/clouds"
               title="Connect Cloud Providers"
               aria-label="Connect Cloud Providers"
-              className="flex h-9 w-9 items-center justify-center rounded-full bg-slate-200 text-slate-700 transition hover:bg-slate-300 dark:bg-[#1d212b] dark:text-slate-200 dark:hover:bg-[#272d3a]"
+              className="flex h-9 w-9 items-center justify-center rounded-full bg-slate-200 text-slate-700 transition hover:bg-slate-300 dark:bg-[#1b1f29] dark:text-slate-300 dark:hover:bg-[#252a37]"
             >
               <Plus className="h-4 w-4" />
             </Link>
@@ -105,8 +105,8 @@ export function MainLayout({ children }: { children: ReactNode }) {
             className={({ isActive }) =>
               `flex h-10 w-10 items-center justify-center rounded-full border transition ${
                 isActive
-                  ? 'border-sky-400/50 bg-[#1e3a6d] text-sky-300'
-                  : 'border-slate-200 bg-slate-100 text-slate-600 hover:text-slate-900 dark:border-white/[0.08] dark:bg-[#14171d] dark:text-slate-400 dark:hover:text-white'
+                  ? 'border-sky-400/40 bg-[#1e3a6d] text-sky-300'
+                  : 'border-slate-200 bg-slate-100 text-slate-600 hover:text-slate-900 dark:border-white/[0.06] dark:bg-[#13161d] dark:text-slate-400 dark:hover:text-white'
               }`
             }
           >
@@ -118,7 +118,7 @@ export function MainLayout({ children }: { children: ReactNode }) {
             rel="noreferrer"
             title="API Documentation"
             aria-label="API Documentation"
-            className="flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-slate-100 text-slate-600 transition hover:text-slate-900 dark:border-white/[0.08] dark:bg-[#14171d] dark:text-slate-400 dark:hover:text-white"
+            className="flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-slate-100 text-slate-600 transition hover:text-slate-900 dark:border-white/[0.06] dark:bg-[#13161d] dark:text-slate-400 dark:hover:text-white"
           >
             <BookOpen className="h-4 w-4" />
           </a>
@@ -126,24 +126,14 @@ export function MainLayout({ children }: { children: ReactNode }) {
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        {/* Top Bar with Branding & All 7 Navigation Items */}
-        <header className="sticky top-0 z-30 border-b border-slate-200/80 bg-white/90 px-4 py-3 backdrop-blur sm:px-7 dark:border-white/[0.06] dark:bg-[#0b0d11]/90">
-          <div className="mx-auto flex max-w-[1360px] items-center justify-between gap-4">
-            <div className="flex items-center gap-3">
-              <Link to="/" className="flex items-center gap-2.5 transition hover:opacity-90">
-                <CloudXBrandLockup iconClassName="h-7 w-7 md:hidden" textClassName="text-xl" />
-              </Link>
-              <div className="hidden leading-tight sm:block">
-                <span className="inline-block rounded-full border border-sky-400/30 bg-sky-500/10 px-2 py-0.5 text-[10px] font-semibold text-sky-600 dark:text-[#00B8F4]">
-                  Multi-Cloud Platform
-                </span>
-              </div>
-            </div>
+        {/* Google Drive-style slim, clean top navigation bar */}
+        <header className="sticky top-0 z-30 border-b border-slate-200/70 bg-white/85 px-4 py-2.5 backdrop-blur-md sm:px-7 dark:border-white/[0.05] dark:bg-[#0b0d11]/85">
+          <div className="mx-auto flex max-w-[1320px] items-center justify-between gap-4">
+            <Link to="/" className="flex items-center gap-2 transition hover:opacity-90">
+              <CloudXBrandLockup iconClassName="h-7 w-7 md:hidden" textClassName="text-xl" />
+            </Link>
 
-            <nav
-              aria-label="Primary navigation"
-              className="hidden items-center gap-1 overflow-x-auto rounded-full border border-slate-200 bg-slate-100/70 p-1 lg:flex dark:border-white/[0.06] dark:bg-[#14171d]"
-            >
+            <nav aria-label="Primary navigation" className="hidden items-center gap-1 lg:flex">
               {NAV_ITEMS.map((item) => {
                 const Icon = item.icon;
                 return (
@@ -157,7 +147,7 @@ export function MainLayout({ children }: { children: ReactNode }) {
                 href={API_DOCS_URL}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium whitespace-nowrap text-slate-600 transition hover:bg-slate-200/70 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-white/10 dark:hover:text-white"
+                className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium whitespace-nowrap text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/[0.05] dark:hover:text-slate-100"
               >
                 <BookOpen className="h-3.5 w-3.5" />
                 <span>API Documentation</span>
@@ -171,7 +161,7 @@ export function MainLayout({ children }: { children: ReactNode }) {
                 <button
                   type="button"
                   onClick={() => void signOut()}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-white/10 dark:bg-[#14171d] dark:text-slate-200"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-white/10 dark:bg-[#14171d] dark:text-slate-200"
                 >
                   <LogOut className="h-3.5 w-3.5" />
                   <span className="hidden sm:inline">{user.name}</span>
@@ -180,7 +170,7 @@ export function MainLayout({ children }: { children: ReactNode }) {
                 <button
                   type="button"
                   onClick={() => setAuthModalOpen(true)}
-                  className="inline-flex items-center gap-1.5 rounded-full bg-[#2563eb] px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-blue-500"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-[#2563eb] px-3.5 py-1.5 text-xs font-medium text-white transition hover:bg-blue-500"
                 >
                   <LogIn className="h-3.5 w-3.5" />
                   <span>Sign In</span>
@@ -191,7 +181,7 @@ export function MainLayout({ children }: { children: ReactNode }) {
                 type="button"
                 onClick={() => setMobileOpen((prev) => !prev)}
                 aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
-                className="rounded-lg border border-slate-200 p-2 text-slate-700 lg:hidden dark:border-white/10 dark:text-slate-200"
+                className="rounded-full border border-slate-200 p-2 text-slate-700 lg:hidden dark:border-white/10 dark:text-slate-200"
               >
                 {mobileOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
               </button>
@@ -211,7 +201,7 @@ export function MainLayout({ children }: { children: ReactNode }) {
                     to={item.to}
                     end={item.end}
                     onClick={() => setMobileOpen(false)}
-                    className="inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-white/5"
+                    className="inline-flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-white/5"
                   >
                     <Icon className="h-4 w-4" />
                     <span>{item.label}</span>
@@ -222,7 +212,7 @@ export function MainLayout({ children }: { children: ReactNode }) {
                 href={API_DOCS_URL}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-white/5"
+                className="inline-flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-white/5"
               >
                 <BookOpen className="h-4 w-4" />
                 <span>API Documentation</span>
@@ -231,7 +221,7 @@ export function MainLayout({ children }: { children: ReactNode }) {
           )}
         </header>
 
-        <main className="mx-auto w-full max-w-[1360px] flex-1 px-4 py-6 sm:px-7">
+        <main className="mx-auto w-full max-w-[1320px] flex-1 px-4 py-6 sm:px-7">
           {children}
         </main>
       </div>

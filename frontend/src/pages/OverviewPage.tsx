@@ -60,43 +60,33 @@ export function OverviewPage() {
       displayName: backendDescriptor?.displayName || item.label,
       usedLabel: '0',
       totalLabel: 'Connected',
-      badgeLabel: backendDescriptor?.credentialsConfigured
-        ? 'OAUTH PHASE 2'
-        : 'MISSING CREDENTIALS',
+      badgeLabel: backendDescriptor?.credentialsConfigured ? 'OAUTH PHASE 2' : 'SETUP NEEDED',
       badgeTone: 'amber',
     };
   });
 
   return (
-    <div className="space-y-6">
-      <HeroBanner status={status} onRefresh={() => void refresh()} />
-
-      <SummaryStatsRow showDevPreview={showDevPreview} />
-
-      {/* Personal Clouds Bento Workspace */}
-      <section aria-labelledby="personal-clouds-heading" className="space-y-4">
+    <div className="space-y-8">
+      {/* Primary Personal Clouds Bento Workspace — clean & uncluttered above the fold */}
+      <section aria-labelledby="personal-clouds-heading" className="space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <h1
-              id="personal-clouds-heading"
-              className="text-2xl font-semibold tracking-tight text-slate-900 sm:text-3xl dark:text-white"
-            >
-              Personal Clouds
-            </h1>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
-              Click any provider card to inspect its slice; quotas remain separate per provider
-            </p>
-          </div>
+          <h1
+            id="personal-clouds-heading"
+            className="text-3xl font-semibold tracking-tight text-slate-900 sm:text-[34px] sm:leading-[1.12] dark:text-white"
+          >
+            Personal
+            <span className="block font-medium text-slate-700 dark:text-slate-100">Clouds</span>
+          </h1>
 
           <div className="flex items-center gap-2.5">
             {import.meta.env.DEV && (
               <button
                 type="button"
                 onClick={() => setShowDevPreview((prev) => !prev)}
-                className={`rounded-full border px-3 py-1.5 text-xs font-semibold transition ${
+                className={`rounded-full border px-3 py-1.5 text-[11px] font-medium transition ${
                   showDevPreview
-                    ? 'border-amber-400/30 bg-amber-500/10 text-amber-600 dark:text-amber-300'
-                    : 'border-emerald-400/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
+                    ? 'border-amber-400/25 bg-amber-500/10 text-amber-600 dark:text-amber-300/90'
+                    : 'border-emerald-400/25 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
                 }`}
               >
                 {showDevPreview ? 'Dev Sample Preview' : 'Live Phase 1 Only'}
@@ -109,7 +99,7 @@ export function OverviewPage() {
               disabled={status === 'loading'}
               aria-label="Refresh backend connection"
               title="Refresh backend connection"
-              className="flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-700 transition hover:bg-slate-50 disabled:opacity-60 dark:border-white/10 dark:bg-[#14171d] dark:text-slate-200 dark:hover:bg-[#1c2029]"
+              className="flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-700 transition hover:bg-slate-50 disabled:opacity-60 dark:border-white/[0.08] dark:bg-[#13161d] dark:text-slate-200 dark:hover:bg-[#1b2029]"
             >
               <RefreshCw className={`h-4 w-4 ${status === 'loading' ? 'animate-spin' : ''}`} />
             </button>
@@ -118,14 +108,14 @@ export function OverviewPage() {
               to="/architecture"
               aria-label="Architecture and Status Settings"
               title="Architecture & System Status"
-              className="flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-700 transition hover:bg-slate-50 dark:border-white/10 dark:bg-[#14171d] dark:text-slate-200 dark:hover:bg-[#1c2029]"
+              className="flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-700 transition hover:bg-slate-50 dark:border-white/[0.08] dark:bg-[#13161d] dark:text-slate-200 dark:hover:bg-[#1b2029]"
             >
               <Settings className="h-4 w-4" />
             </Link>
           </div>
         </div>
 
-        <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1fr_330px]">
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1fr_324px]">
           <div className="space-y-4">
             <div aria-label="Cloud providers" className="grid grid-cols-2 gap-3.5 xl:grid-cols-4">
               {providerCards.map((card) => (
@@ -140,7 +130,7 @@ export function OverviewPage() {
 
             <div
               aria-label="File categories"
-              className="rounded-3xl border border-slate-200 bg-white/80 p-3.5 shadow-sm dark:border-white/[0.06] dark:bg-[#11141a]"
+              className="rounded-[26px] border border-slate-200 bg-white/80 p-3.5 shadow-sm dark:border-white/[0.05] dark:bg-[#101319]"
             >
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
                 {DEV_PREVIEW_CATEGORIES.map((category) => (
@@ -171,6 +161,10 @@ export function OverviewPage() {
           </div>
         </div>
       </section>
+
+      {/* Calm Summary Metrics & Platform Overview Strip */}
+      <SummaryStatsRow showDevPreview={showDevPreview} />
+      <HeroBanner status={status} onRefresh={() => void refresh()} />
     </div>
   );
 }
