@@ -1,19 +1,37 @@
 import type { ProviderCardKey } from '../../types/cloudx';
 
-export function CloudXLogoMark({ className = 'h-7 w-7' }: { className?: string }) {
+export function CloudXLogoMark({ className = 'h-8 w-8' }: { className?: string }) {
   return (
-    <span className="inline-flex items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 via-blue-500 to-cyan-400 p-1.5 text-white shadow-[0_6px_20px_-4px_rgba(79,70,229,0.6)]">
-      <svg viewBox="0 0 32 32" fill="none" className={className} aria-hidden="true">
-        <rect x="14" y="3" width="4.5" height="4.5" rx="1" transform="rotate(45 14 3)" fill="currentColor" />
-        <rect x="9" y="8" width="4.5" height="4.5" rx="1" transform="rotate(45 9 8)" fill="currentColor" />
-        <rect x="19" y="8" width="4.5" height="4.5" rx="1" transform="rotate(45 19 8)" fill="currentColor" />
-        <rect x="4" y="13" width="4.5" height="4.5" rx="1" transform="rotate(45 4 13)" fill="currentColor" />
-        <rect x="14" y="13" width="4.5" height="4.5" rx="1" transform="rotate(45 14 13)" fill="currentColor" />
-        <rect x="24" y="13" width="4.5" height="4.5" rx="1" transform="rotate(45 24 13)" fill="currentColor" />
-        <rect x="9" y="18" width="4.5" height="4.5" rx="1" transform="rotate(45 9 18)" fill="currentColor" />
-        <rect x="19" y="18" width="4.5" height="4.5" rx="1" transform="rotate(45 19 18)" fill="currentColor" />
-        <rect x="14" y="23" width="4.5" height="4.5" rx="1" transform="rotate(45 14 23)" fill="currentColor" />
-      </svg>
+    <svg
+      viewBox="0 0 64 64"
+      fill="none"
+      className={`${className} text-slate-900 dark:text-white`}
+      aria-hidden="true"
+    >
+      <rect x="26.75" y="5.75" width="10.5" height="10.5" rx="2.8" transform="rotate(45 32 11)" fill="currentColor" />
+      <rect x="26.75" y="26.75" width="10.5" height="10.5" rx="2.8" transform="rotate(45 32 32)" fill="currentColor" />
+      <rect x="26.75" y="47.75" width="10.5" height="10.5" rx="2.8" transform="rotate(45 32 53)" fill="currentColor" />
+      <rect x="8.5" y="17.25" width="20" height="10.5" rx="3" transform="rotate(-45 18.5 22.5)" fill="currentColor" />
+      <rect x="35.5" y="17.25" width="20" height="10.5" rx="3" transform="rotate(45 45.5 22.5)" fill="currentColor" />
+      <rect x="8.5" y="36.25" width="20" height="10.5" rx="3" transform="rotate(45 18.5 41.5)" fill="currentColor" />
+      <rect x="35.5" y="36.25" width="20" height="10.5" rx="3" transform="rotate(-45 45.5 41.5)" fill="currentColor" />
+    </svg>
+  );
+}
+
+export function CloudXBrandLockup({
+  iconClassName = 'h-7 w-7',
+  textClassName = 'text-xl',
+}: {
+  iconClassName?: string;
+  textClassName?: string;
+}) {
+  return (
+    <span className="inline-flex items-center gap-2.5 select-none">
+      <CloudXLogoMark className={iconClassName} />
+      <span className={`font-bold tracking-tight text-slate-900 dark:text-white ${textClassName}`}>
+        Cloud<span className="text-[#00B8F4]">X</span>
+      </span>
     </span>
   );
 }

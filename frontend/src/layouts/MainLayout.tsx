@@ -15,7 +15,7 @@ import {
 import { useState, type ReactNode } from 'react';
 import { Link, NavLink } from 'react-router-dom';
 import { AuthModal } from '../components/common/AuthModal';
-import { CloudXLogoMark } from '../components/common/ProviderIcons';
+import { CloudXBrandLockup, CloudXLogoMark } from '../components/common/ProviderIcons';
 import { ThemeToggle } from '../components/common/ThemeToggle';
 import { WORKSPACE_AVATARS } from '../data/devPreviewData';
 import { useAuth } from '../hooks/useAuth';
@@ -51,8 +51,12 @@ export function MainLayout({ children }: { children: ReactNode }) {
         className="hidden w-[76px] shrink-0 flex-col items-center justify-between border-r border-slate-200/80 bg-white py-5 md:flex dark:border-white/[0.06] dark:bg-[#0e1015]"
       >
         <div className="flex flex-col items-center gap-6">
-          <Link to="/" aria-label="CloudX – Multi-Cloud Platform Home">
-            <CloudXLogoMark className="h-6 w-6" />
+          <Link
+            to="/"
+            aria-label="CloudX – Multi-Cloud Platform Home"
+            className="flex h-10 w-10 items-center justify-center transition hover:opacity-80"
+          >
+            <CloudXLogoMark className="h-9 w-9" />
           </Link>
 
           <div className="flex flex-col items-center gap-3 rounded-full border border-slate-200 bg-slate-100/80 p-2 dark:border-white/[0.06] dark:bg-[#14171d]">
@@ -126,21 +130,13 @@ export function MainLayout({ children }: { children: ReactNode }) {
         <header className="sticky top-0 z-30 border-b border-slate-200/80 bg-white/90 px-4 py-3 backdrop-blur sm:px-7 dark:border-white/[0.06] dark:bg-[#0b0d11]/90">
           <div className="mx-auto flex max-w-[1360px] items-center justify-between gap-4">
             <div className="flex items-center gap-3">
-              <Link to="/" className="flex items-center gap-2.5 md:hidden">
-                <CloudXLogoMark className="h-5 w-5" />
+              <Link to="/" className="flex items-center gap-2.5 transition hover:opacity-90">
+                <CloudXBrandLockup iconClassName="h-7 w-7 md:hidden" textClassName="text-xl" />
               </Link>
-              <div className="leading-tight">
-                <div className="flex items-center gap-2">
-                  <span className="text-sm font-bold tracking-tight text-slate-900 dark:text-white">
-                    CloudX
-                  </span>
-                  <span className="hidden rounded-full border border-sky-400/30 bg-sky-500/10 px-2 py-0.5 text-[10px] font-semibold text-sky-600 sm:inline dark:text-sky-300">
-                    Multi-Cloud Platform
-                  </span>
-                </div>
-                <p className="hidden text-[11px] text-slate-500 sm:block dark:text-slate-400">
-                  One Platform. All Your Clouds.
-                </p>
+              <div className="hidden leading-tight sm:block">
+                <span className="inline-block rounded-full border border-sky-400/30 bg-sky-500/10 px-2 py-0.5 text-[10px] font-semibold text-sky-600 dark:text-[#00B8F4]">
+                  Multi-Cloud Platform
+                </span>
               </div>
             </div>
 

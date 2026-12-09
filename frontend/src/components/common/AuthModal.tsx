@@ -1,6 +1,7 @@
-import { Lock, X } from 'lucide-react';
+import { X } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { useAuth } from '../../hooks/useAuth';
+import { CloudXLogoMark } from './ProviderIcons';
 
 export function AuthModal({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) {
   const { signIn, signUp, isSubmitting, error, clearError } = useAuth();
@@ -33,12 +34,20 @@ export function AuthModal({ isOpen, onClose }: { isOpen: boolean; onClose: () =>
       <div className="w-full max-w-md rounded-3xl border border-slate-200 bg-white p-6 shadow-2xl dark:border-white/10 dark:bg-[#14171d]">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2.5">
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-sky-500/15 text-sky-500">
-              <Lock className="h-4 w-4" />
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-slate-100 p-1 dark:bg-[#0b0d11]">
+              <CloudXLogoMark className="h-7 w-7" />
             </span>
             <div>
               <h2 id="auth-modal-title" className="text-base font-semibold text-slate-900 dark:text-white">
-                {tab === 'login' ? 'Sign in to CloudX' : 'Create CloudX Account'}
+                {tab === 'login' ? (
+                  <>
+                    Sign in to Cloud<span className="text-[#00B8F4]">X</span>
+                  </>
+                ) : (
+                  <>
+                    Create Cloud<span className="text-[#00B8F4]">X</span> Account
+                  </>
+                )}
               </h2>
               <p className="text-xs text-slate-500 dark:text-slate-400">
                 JWT access token + HttpOnly refresh cookie
