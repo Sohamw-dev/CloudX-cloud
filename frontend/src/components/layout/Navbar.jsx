@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { Link, NavLink } from 'react-router-dom';
 import { ThemeToggle } from '../common/ThemeToggle.jsx';
 
-const API_DOCS_URL = import.meta.env.VITE_API_DOCS_URL || 'http://localhost:5000/api/docs';
+const API_DOCS_URL = import.meta.env.VITE_API_DOCS_URL || 'http://localhost:5001/api/docs';
 
 const NAV_ITEMS = [
   { to: '/', label: 'Overview', end: true },

@@ -16,7 +16,7 @@ const optionalConnectionString = (prefixes, label) =>
 
 export const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
-  PORT: z.coerce.number().int().min(1).max(65535).default(5000),
+  PORT: z.coerce.number().int().min(1).max(65535).default(5001),
   APP_NAME: z.string().trim().min(1).default('CloudFusion AI (CloudX)'),
   API_VERSION: z
     .string()

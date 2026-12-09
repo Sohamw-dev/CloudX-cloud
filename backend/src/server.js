@@ -27,19 +27,27 @@ async function bootstrap() {
     shuttingDown = true;
     logger.info({ signal }, 'Graceful shutdown initiated');
 
-    server.close(async (closeErr) => {
-      if (closeErr) {
-        logger.error({ err: closeErr }, 'Error while closing HTTP server');
-      }
-
+    const closeDeps = async (exitCode = 0) => {
       try {
         await Promise.allSettled([disconnectDatabase(), disconnectRedis()]);
         logger.info('Shutdown complete');
-        process.exit(closeErr ? 1 : 0);
+        process.exit(exitCode);
       } catch (err) {
         logger.error({ err }, 'Error during dependency teardown');
         process.exit(1);
       }
+    };
+
+    if (!server.listening) {
+      await closeDeps(1);
+      return;
+    }
+
+    server.close(async (closeErr) => {
+      if (closeErr) {
+        logger.error({ err: closeErr }, 'Error while closing HTTP server');
+      }
+      await closeDeps(closeErr ? 1 : 0);
     });
 
     setTimeout(() => {

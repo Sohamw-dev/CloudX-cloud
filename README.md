@@ -98,10 +98,10 @@ cp .env.example .env
 npm install
 npm run dev
 ```
-- API Base: `http://localhost:5000/api/v1`
-- Health Check: `http://localhost:5000/api/v1/health`
-- Readiness Check: `http://localhost:5000/api/v1/health/ready`
-- Swagger UI: `http://localhost:5000/api/docs`
+- API Base: `http://localhost:5001/api/v1` *(port 5001 avoids macOS AirPlay Receiver on 5000)*
+- Health Check: `http://localhost:5001/api/v1/health`
+- Readiness Check: `http://localhost:5001/api/v1/health/ready`
+- Swagger UI: `http://localhost:5001/api/docs`
 
 ### 2. Setup & Run Frontend
 ```bash
