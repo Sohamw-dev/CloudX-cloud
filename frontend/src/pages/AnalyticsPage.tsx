@@ -19,7 +19,7 @@ export function AnalyticsPage() {
         </p>
       </div>
 
-      <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm dark:border-white/[0.06] dark:bg-[#14171d]">
+      <div className="rounded-md border border-slate-200 bg-white p-6 shadow-sm dark:border-white/[0.06] dark:bg-[#14171d]">
         <h2 className="text-base font-semibold text-slate-900 dark:text-white">
           Per-Provider Storage Consumption (Live Reported Bytes)
         </h2>

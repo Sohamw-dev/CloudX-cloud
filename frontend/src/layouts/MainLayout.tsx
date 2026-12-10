@@ -52,7 +52,7 @@ export function MainLayout({ children }: { children: ReactNode }) {
   }, []);
 
   const pillClass = (active: boolean) =>
-    `flex w-full items-center gap-3 rounded-full px-3.5 py-2 text-[13.5px] transition ${
+    `flex w-full items-center gap-3 rounded-md px-3.5 py-2 text-[13.5px] transition ${
       active
         ? 'bg-[#c2e7ff] font-medium text-[#001d35] dark:bg-[#004a77] dark:text-[#c2e7ff]'
         : 'text-slate-700 hover:bg-slate-200/70 dark:text-slate-300 dark:hover:bg-white/[0.06]'
@@ -87,7 +87,7 @@ export function MainLayout({ children }: { children: ReactNode }) {
             type="button"
             onClick={() => setNewMenuOpen((prev) => !prev)}
             aria-expanded={newMenuOpen}
-            className="inline-flex items-center gap-3 rounded-2xl border border-slate-200/80 bg-white px-5 py-3.5 text-sm font-medium text-slate-800 shadow-[0_1px_3px_rgba(0,0,0,0.12),0_4px_10px_rgba(0,0,0,0.08)] transition hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-sky-500 dark:border-white/10 dark:bg-[#1a1f29] dark:text-white dark:hover:bg-[#222836]"
+            className="inline-flex items-center gap-3 rounded-md border border-slate-200/80 bg-white px-5 py-3.5 text-sm font-medium text-slate-800 shadow-[0_1px_3px_rgba(0,0,0,0.12),0_4px_10px_rgba(0,0,0,0.08)] transition hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-sky-500 dark:border-white/10 dark:bg-[#1a1f29] dark:text-white dark:hover:bg-[#222836]"
           >
             <Plus className="h-5 w-5" />
             <span>New</span>
@@ -96,7 +96,7 @@ export function MainLayout({ children }: { children: ReactNode }) {
           {newMenuOpen && (
             <div
               role="menu"
-              className="absolute top-full left-1 z-40 mt-2 w-60 rounded-2xl border border-slate-200 bg-white p-1.5 shadow-xl dark:border-white/10 dark:bg-[#181c24]"
+              className="absolute top-full left-1 z-40 mt-2 w-60 rounded-md border border-slate-200 bg-white p-1.5 shadow-xl dark:border-white/10 dark:bg-[#181c24]"
             >
               <button
                 type="button"
@@ -106,7 +106,7 @@ export function MainLayout({ children }: { children: ReactNode }) {
                   onNavigate?.();
                   navigate('/clouds');
                 }}
-                className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-xs font-medium text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-white/10"
+                className="flex w-full items-center gap-2.5 rounded-md px-3 py-2 text-left text-xs font-medium text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-white/10"
               >
                 <Cloud className="h-4 w-4 text-[#00B8F4]" />
                 <span>Connect Cloud Account</span>
@@ -119,7 +119,7 @@ export function MainLayout({ children }: { children: ReactNode }) {
                   onNavigate?.();
                   navigate('/architecture');
                 }}
-                className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-xs font-medium text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-white/10"
+                className="flex w-full items-center gap-2.5 rounded-md px-3 py-2 text-left text-xs font-medium text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-white/10"
               >
                 <Activity className="h-4 w-4 text-sky-500" />
                 <span>Inspect System Status</span>
@@ -128,7 +128,7 @@ export function MainLayout({ children }: { children: ReactNode }) {
               <button
                 type="button"
                 disabled
-                className="flex w-full items-center justify-between rounded-xl px-3 py-2 text-left text-xs text-slate-400 cursor-not-allowed"
+                className="flex w-full items-center justify-between rounded-md px-3 py-2 text-left text-xs text-slate-400 cursor-not-allowed"
               >
                 <span className="inline-flex items-center gap-2.5">
                   <FolderPlus className="h-4 w-4" />
@@ -139,7 +139,7 @@ export function MainLayout({ children }: { children: ReactNode }) {
               <button
                 type="button"
                 disabled
-                className="flex w-full items-center justify-between rounded-xl px-3 py-2 text-left text-xs text-slate-400 cursor-not-allowed"
+                className="flex w-full items-center justify-between rounded-md px-3 py-2 text-left text-xs text-slate-400 cursor-not-allowed"
               >
                 <span className="inline-flex items-center gap-2.5">
                   <Upload className="h-4 w-4" />
@@ -206,7 +206,7 @@ export function MainLayout({ children }: { children: ReactNode }) {
                       key={key}
                       to={`/files?provider=${key}`}
                       onClick={onNavigate}
-                      className="flex items-center gap-2 rounded-full px-2.5 py-1.5 text-xs text-slate-600 hover:bg-slate-200/60 dark:text-slate-400 dark:hover:bg-white/[0.06]"
+                      className="flex items-center gap-2 rounded-md px-2.5 py-1.5 text-xs text-slate-600 hover:bg-slate-200/60 dark:text-slate-400 dark:hover:bg-white/[0.06]"
                     >
                       <ProviderBrandIcon providerKey={key} className="h-3.5 w-3.5" />
                       <span>
@@ -250,7 +250,7 @@ export function MainLayout({ children }: { children: ReactNode }) {
                   <Link
                     to="/clouds"
                     onClick={onNavigate}
-                    className="block rounded-full px-2.5 py-1.5 hover:bg-slate-200/60 dark:hover:bg-white/[0.06]"
+                    className="block rounded-md px-2.5 py-1.5 hover:bg-slate-200/60 dark:hover:bg-white/[0.06]"
                   >
                     OAuth 2.0 Providers
                   </Link>
@@ -337,7 +337,7 @@ export function MainLayout({ children }: { children: ReactNode }) {
           <Link
             to="/clouds"
             onClick={onNavigate}
-            className="inline-flex w-full items-center justify-center rounded-full border border-slate-300 bg-transparent px-4 py-1.5 text-xs font-medium text-[#0b57d0] transition hover:bg-sky-50 dark:border-white/20 dark:text-[#7cacf8] dark:hover:bg-white/[0.06]"
+            className="inline-flex w-full items-center justify-center rounded-md border border-slate-300 bg-transparent px-4 py-1.5 text-xs font-medium text-[#0b57d0] transition hover:bg-sky-50 dark:border-white/20 dark:text-[#7cacf8] dark:hover:bg-white/[0.06]"
           >
             Connect clouds
           </Link>
@@ -388,7 +388,7 @@ export function MainLayout({ children }: { children: ReactNode }) {
                 type="button"
                 onClick={() => setMobileOpen(true)}
                 aria-label="Open navigation menu"
-                className="rounded-full border border-slate-200 p-2 text-slate-700 md:hidden dark:border-white/10 dark:text-slate-200"
+                className="rounded-md border border-slate-200 p-2 text-slate-700 md:hidden dark:border-white/10 dark:text-slate-200"
               >
                 <Menu className="h-4 w-4" />
               </button>
@@ -401,7 +401,7 @@ export function MainLayout({ children }: { children: ReactNode }) {
                   onChange={(e) => setHeaderSearch(e.target.value)}
                   placeholder="Search in CloudX across connected clouds..."
                   aria-label="Search in CloudX"
-                  className="w-full rounded-full border border-slate-200 bg-slate-100/90 py-2 pr-4 pl-11 text-sm text-slate-900 placeholder:text-slate-500 focus:border-sky-500 focus:bg-white focus:outline-none dark:border-white/[0.06] dark:bg-[#14171d] dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:border-sky-500/60 dark:focus:bg-[#181c24]"
+                  className="w-full rounded-md border border-slate-200 bg-slate-100/90 py-2 pr-4 pl-11 text-sm text-slate-900 placeholder:text-slate-500 focus:border-sky-500 focus:bg-white focus:outline-none dark:border-white/[0.06] dark:bg-[#14171d] dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:border-sky-500/60 dark:focus:bg-[#181c24]"
                 />
               </form>
             </div>
@@ -413,7 +413,7 @@ export function MainLayout({ children }: { children: ReactNode }) {
                 <button
                   type="button"
                   onClick={() => void signOut()}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-white/10 dark:bg-[#14171d] dark:text-slate-200"
+                  className="inline-flex items-center gap-1.5 rounded-md border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-white/10 dark:bg-[#14171d] dark:text-slate-200"
                 >
                   <LogOut className="h-3.5 w-3.5" />
                   <span className="hidden sm:inline">{user.name}</span>
@@ -422,7 +422,7 @@ export function MainLayout({ children }: { children: ReactNode }) {
                 <button
                   type="button"
                   onClick={() => setAuthModalOpen(true)}
-                  className="inline-flex items-center gap-1.5 rounded-full bg-[#2563eb] px-3.5 py-1.5 text-xs font-medium text-white transition hover:bg-blue-500"
+                  className="inline-flex items-center gap-1.5 rounded-md bg-[#2563eb] px-3.5 py-1.5 text-xs font-medium text-white transition hover:bg-blue-500"
                 >
                   <LogIn className="h-3.5 w-3.5" />
                   <span>Sign In</span>

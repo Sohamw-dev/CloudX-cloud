@@ -42,7 +42,7 @@ export function StatusBadge({ status }: { status?: string }) {
 
   return (
     <span
-      className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-medium ${style}`}
+      className={`inline-flex items-center rounded-sm border px-2 py-0.5 text-[11px] font-medium ${style}`}
     >
       {label}
     </span>

@@ -13,9 +13,9 @@ export function AssistantPage() {
         </p>
       </div>
 
-      <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm dark:border-white/[0.06] dark:bg-[#14171d]">
+      <div className="rounded-md border border-slate-200 bg-white p-6 shadow-sm dark:border-white/[0.06] dark:bg-[#14171d]">
         <div className="flex items-start gap-3">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[#00B8F4]/15 text-[#0284c7] dark:text-[#00B8F4]">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-[#00B8F4]/15 text-[#0284c7] dark:text-[#00B8F4]">
             <Bot className="h-5 w-5" />
           </span>
           <div>
@@ -29,7 +29,7 @@ export function AssistantPage() {
           </div>
         </div>
 
-        <div className="mt-5 flex items-center gap-2 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-xs text-slate-600 dark:border-white/10 dark:bg-white/[0.03] dark:text-slate-300">
+        <div className="mt-5 flex items-center gap-2 rounded-md border border-slate-200 bg-slate-50 px-4 py-3 text-xs text-slate-600 dark:border-white/10 dark:bg-white/[0.03] dark:text-slate-300">
           <ShieldCheck className="h-4 w-4 text-sky-500" />
           <span>
             AI Processing Consent (`UserPreference.aiProcessingConsent`) defaults to <strong>false</strong>.

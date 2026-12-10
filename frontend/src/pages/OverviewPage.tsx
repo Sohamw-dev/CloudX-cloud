@@ -83,7 +83,7 @@ export function OverviewPage() {
               <button
                 type="button"
                 onClick={() => setShowDevPreview((prev) => !prev)}
-                className={`rounded-full border px-3 py-1.5 text-[11px] font-medium transition ${
+                className={`rounded-md border px-3 py-1.5 text-[11px] font-medium transition ${
                   showDevPreview
                     ? 'border-white/15 bg-white/[0.05] text-slate-700 dark:text-slate-200'
                     : 'border-[#00B8F4]/35 bg-[#00B8F4]/12 text-[#0284c7] dark:text-[#00B8F4]'
@@ -99,7 +99,7 @@ export function OverviewPage() {
               disabled={status === 'loading'}
               aria-label="Refresh backend connection"
               title="Refresh backend connection"
-              className="flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-700 transition hover:bg-slate-50 disabled:opacity-60 dark:border-white/[0.08] dark:bg-[#13161d] dark:text-slate-200 dark:hover:bg-[#1b2029]"
+              className="flex h-10 w-10 items-center justify-center rounded-md border border-slate-200 bg-white text-slate-700 transition hover:bg-slate-50 disabled:opacity-60 dark:border-white/[0.08] dark:bg-[#13161d] dark:text-slate-200 dark:hover:bg-[#1b2029]"
             >
               <RefreshCw className={`h-4 w-4 ${status === 'loading' ? 'animate-spin' : ''}`} />
             </button>
@@ -108,7 +108,7 @@ export function OverviewPage() {
               to="/architecture"
               aria-label="Architecture and Status Settings"
               title="Architecture & System Status"
-              className="flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-700 transition hover:bg-slate-50 dark:border-white/[0.08] dark:bg-[#13161d] dark:text-slate-200 dark:hover:bg-[#1b2029]"
+              className="flex h-10 w-10 items-center justify-center rounded-md border border-slate-200 bg-white text-slate-700 transition hover:bg-slate-50 dark:border-white/[0.08] dark:bg-[#13161d] dark:text-slate-200 dark:hover:bg-[#1b2029]"
             >
               <Settings className="h-4 w-4" />
             </Link>
@@ -130,7 +130,7 @@ export function OverviewPage() {
 
             <div
               aria-label="File categories"
-              className="rounded-[26px] border border-slate-200 bg-white/80 p-3.5 shadow-sm dark:border-white/[0.05] dark:bg-[#101319]"
+              className="rounded-md border border-slate-200 bg-white/80 p-3.5 shadow-sm dark:border-white/[0.05] dark:bg-[#101319]"
             >
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
                 {DEV_PREVIEW_CATEGORIES.map((category) => (

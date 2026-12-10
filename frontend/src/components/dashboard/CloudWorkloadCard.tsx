@@ -32,7 +32,7 @@ export function CloudWorkloadCard({ showSampleMetrics = true }: { showSampleMetr
   return (
     <section
       aria-labelledby="workload-heading"
-      className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm dark:border-white/[0.06] dark:bg-[#13161d]"
+      className="rounded-md border border-slate-200 bg-white p-5 shadow-sm dark:border-white/[0.06] dark:bg-[#13161d]"
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2.5">
@@ -40,14 +40,14 @@ export function CloudWorkloadCard({ showSampleMetrics = true }: { showSampleMetr
             Cloud workload
           </h2>
           {showSampleMetrics && (
-            <span className="rounded-full border border-slate-200 bg-slate-100 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:border-white/10 dark:bg-white/5 dark:text-slate-400">
+            <span className="rounded-sm border border-slate-200 bg-slate-100 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:border-white/10 dark:bg-white/5 dark:text-slate-400">
               Dev Sample
             </span>
           )}
         </div>
 
         <div className="flex items-center gap-2">
-          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-slate-100 text-slate-700 dark:bg-white/10 dark:text-slate-200">
+          <span className="flex h-8 w-8 items-center justify-center rounded-md bg-slate-100 text-slate-700 dark:bg-white/10 dark:text-slate-200">
             <PieChart className="h-4 w-4" />
           </span>
           <div className="relative">
@@ -55,7 +55,7 @@ export function CloudWorkloadCard({ showSampleMetrics = true }: { showSampleMetr
               aria-label="Filter workload by cloud provider"
               value={providerFilter}
               onChange={(e) => setProviderFilter(e.target.value)}
-              className="appearance-none rounded-full border border-slate-200 bg-slate-50 py-1.5 pr-8 pl-3.5 text-xs font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#00B8F4] dark:border-white/10 dark:bg-[#1a1e26] dark:text-slate-200"
+              className="appearance-none rounded-md border border-slate-200 bg-slate-50 py-1.5 pr-8 pl-3.5 text-xs font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#00B8F4] dark:border-white/10 dark:bg-[#1a1e26] dark:text-slate-200"
             >
               <option value="all">All Clouds</option>
               <option value="google_drive">Google Drive</option>
@@ -92,7 +92,7 @@ export function CloudWorkloadCard({ showSampleMetrics = true }: { showSampleMetr
 
       <div className="mt-5 space-y-2">
         {rows.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-slate-200 px-4 py-5 text-center text-xs text-slate-500 dark:border-white/10 dark:text-slate-400">
+          <div className="rounded-md border border-dashed border-slate-200 px-4 py-5 text-center text-xs text-slate-500 dark:border-white/10 dark:text-slate-400">
             {showSampleMetrics
               ? 'No sample workload entries match the selected provider filter.'
               : 'Live file workload will appear after connecting Google Drive, OneDrive, or Dropbox in Phase 2.'}
@@ -104,7 +104,7 @@ export function CloudWorkloadCard({ showSampleMetrics = true }: { showSampleMetr
             return (
               <div
                 key={item.id}
-                className="grid grid-cols-12 items-center gap-2 rounded-2xl border border-slate-100 bg-slate-50/80 px-3.5 py-2.5 text-xs transition hover:border-slate-200 dark:border-white/[0.04] dark:bg-[#191d25] dark:hover:border-white/10"
+                className="grid grid-cols-12 items-center gap-2 rounded-md border border-slate-100 bg-slate-50/80 px-3.5 py-2.5 text-xs transition hover:border-slate-200 dark:border-white/[0.04] dark:bg-[#191d25] dark:hover:border-white/10"
               >
                 <div className="col-span-6 flex items-center gap-3 sm:col-span-5">
                   <span

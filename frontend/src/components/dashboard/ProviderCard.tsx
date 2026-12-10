@@ -34,7 +34,7 @@ export function ProviderCard({
       type="button"
       onClick={() => onSelect?.(providerKey)}
       aria-pressed={isSelected}
-      className={`group flex w-full flex-col justify-between rounded-[22px] border p-4.5 text-left transition duration-200 focus:outline-none focus:ring-2 focus:ring-[#00B8F4] ${
+      className={`group flex w-full flex-col justify-between rounded-md border p-4.5 text-left transition duration-200 focus:outline-none focus:ring-2 focus:ring-[#00B8F4] ${
         isSelected
           ? 'border-[#00B8F4]/40 bg-gradient-to-b from-[#163567] via-[#11274d] to-[#0d182d] text-white shadow-[0_14px_34px_-12px_rgba(0,184,244,0.32)]'
           : 'border-slate-200 bg-white text-slate-900 hover:border-slate-300 dark:border-white/[0.06] dark:bg-[#13161d] dark:text-white dark:hover:border-white/15'

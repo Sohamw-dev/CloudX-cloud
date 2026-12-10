@@ -31,10 +31,10 @@ export function AuthModal({ isOpen, onClose }: { isOpen: boolean; onClose: () =>
       aria-labelledby="auth-modal-title"
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm"
     >
-      <div className="w-full max-w-md rounded-3xl border border-slate-200 bg-white p-6 shadow-2xl dark:border-white/10 dark:bg-[#14171d]">
+      <div className="w-full max-w-md rounded-md border border-slate-200 bg-white p-6 shadow-2xl dark:border-white/10 dark:bg-[#14171d]">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2.5">
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-slate-100 p-1 dark:bg-[#0b0d11]">
+            <span className="flex h-9 w-9 items-center justify-center rounded-md bg-slate-100 p-1 dark:bg-[#0b0d11]">
               <CloudXLogoMark className="h-7 w-7" />
             </span>
             <div>
@@ -64,7 +64,7 @@ export function AuthModal({ isOpen, onClose }: { isOpen: boolean; onClose: () =>
           </button>
         </div>
 
-        <div className="mt-4 grid grid-cols-2 gap-1 rounded-xl bg-slate-100 p-1 dark:bg-white/5">
+        <div className="mt-4 grid grid-cols-2 gap-1 rounded-md bg-slate-100 p-1 dark:bg-white/5">
           {(['login', 'register'] as const).map((mode) => (
             <button
               key={mode}
@@ -73,7 +73,7 @@ export function AuthModal({ isOpen, onClose }: { isOpen: boolean; onClose: () =>
                 setTab(mode);
                 clearError();
               }}
-              className={`rounded-lg py-1.5 text-xs font-semibold transition ${
+              className={`rounded-sm py-1.5 text-xs font-semibold transition ${
                 tab === mode
                   ? 'bg-white text-slate-900 shadow-sm dark:bg-[#2563eb] dark:text-white'
                   : 'text-slate-600 dark:text-slate-400'
@@ -87,7 +87,7 @@ export function AuthModal({ isOpen, onClose }: { isOpen: boolean; onClose: () =>
         {error && (
           <div
             role="alert"
-            className="mt-3 rounded-xl border border-slate-300 bg-slate-100 px-3 py-2 text-xs text-slate-800 dark:border-white/20 dark:bg-white/[0.06] dark:text-white"
+            className="mt-3 rounded-md border border-slate-300 bg-slate-100 px-3 py-2 text-xs text-slate-800 dark:border-white/20 dark:bg-white/[0.06] dark:text-white"
           >
             {error}
           </div>
@@ -106,7 +106,7 @@ export function AuthModal({ isOpen, onClose }: { isOpen: boolean; onClose: () =>
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="Jane Doe"
-                className="mt-1 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500 dark:border-white/10 dark:bg-[#0b0d11] dark:text-white"
+                className="mt-1 w-full rounded-md border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500 dark:border-white/10 dark:bg-[#0b0d11] dark:text-white"
               />
             </div>
           )}
@@ -121,7 +121,7 @@ export function AuthModal({ isOpen, onClose }: { isOpen: boolean; onClose: () =>
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="you@example.com"
-              className="mt-1 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500 dark:border-white/10 dark:bg-[#0b0d11] dark:text-white"
+              className="mt-1 w-full rounded-md border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500 dark:border-white/10 dark:bg-[#0b0d11] dark:text-white"
             />
           </div>
 
@@ -136,14 +136,14 @@ export function AuthModal({ isOpen, onClose }: { isOpen: boolean; onClose: () =>
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="Min 8 chars, upper/lower/number"
-              className="mt-1 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500 dark:border-white/10 dark:bg-[#0b0d11] dark:text-white"
+              className="mt-1 w-full rounded-md border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500 dark:border-white/10 dark:bg-[#0b0d11] dark:text-white"
             />
           </div>
 
           <button
             type="submit"
             disabled={isSubmitting}
-            className="w-full rounded-xl bg-sky-600 py-2.5 text-sm font-semibold text-white transition hover:bg-sky-500 disabled:opacity-60"
+            className="w-full rounded-md bg-sky-600 py-2.5 text-sm font-semibold text-white transition hover:bg-sky-500 disabled:opacity-60"
           >
             {isSubmitting
               ? 'Processing...'

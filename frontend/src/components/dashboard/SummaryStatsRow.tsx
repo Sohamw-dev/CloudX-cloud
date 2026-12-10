@@ -56,7 +56,7 @@ export function SummaryStatsRow({ showDevPreview }: { showDevPreview: boolean })
         return (
           <div
             key={stat.label}
-            className="rounded-[20px] border border-slate-200 bg-white p-4 shadow-sm dark:border-white/[0.05] dark:bg-[#13161d]"
+            className="rounded-md border border-slate-200 bg-white p-4 shadow-sm dark:border-white/[0.05] dark:bg-[#13161d]"
           >
             <div className="flex items-center justify-between gap-2">
               <span className="text-xs font-medium text-slate-500 dark:text-slate-400">

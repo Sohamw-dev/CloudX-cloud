@@ -36,14 +36,14 @@ export function FilesPage() {
           type="button"
           disabled
           title="Available after Phase 2–3 OAuth provider connections"
-          className="inline-flex items-center gap-2 rounded-xl bg-[#2563eb]/50 px-4 py-2 text-sm font-semibold text-white cursor-not-allowed"
+          className="inline-flex items-center gap-2 rounded-md bg-[#2563eb]/50 px-4 py-2 text-sm font-semibold text-white cursor-not-allowed"
         >
           <Upload className="h-4 w-4" />
           Upload File (Phase 3)
         </button>
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-3.5 dark:border-white/[0.06] dark:bg-[#14171d]">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-slate-200 bg-white p-3.5 dark:border-white/[0.06] dark:bg-[#14171d]">
         <div className="relative min-w-[220px] flex-1">
           <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-slate-400" />
           <input
@@ -51,7 +51,7 @@ export function FilesPage() {
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search across connected clouds..."
-            className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2 pr-3 pl-9 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500 dark:border-white/10 dark:bg-[#0b0d11] dark:text-white"
+            className="w-full rounded-md border border-slate-200 bg-slate-50 py-2 pr-3 pl-9 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500 dark:border-white/10 dark:bg-[#0b0d11] dark:text-white"
           />
         </div>
 
@@ -61,7 +61,7 @@ export function FilesPage() {
               key={key}
               type="button"
               onClick={() => setProviderFilter(key)}
-              className={`rounded-full px-3 py-1.5 text-xs font-medium transition ${
+              className={`rounded-md px-3 py-1.5 text-xs font-medium transition ${
                 providerFilter === key
                   ? 'bg-[#2563eb] text-white'
                   : 'bg-slate-100 text-slate-600 dark:bg-white/5 dark:text-slate-300'
@@ -77,12 +77,12 @@ export function FilesPage() {
             </button>
           ))}
 
-          <div className="ml-2 flex rounded-xl border border-slate-200 p-0.5 dark:border-white/10">
+          <div className="ml-2 flex rounded-md border border-slate-200 p-0.5 dark:border-white/10">
             <button
               type="button"
               aria-label="Grid view"
               onClick={() => setViewMode('grid')}
-              className={`rounded-lg p-1.5 ${
+              className={`rounded-sm p-1.5 ${
                 viewMode === 'grid' ? 'bg-sky-500/20 text-sky-400' : 'text-slate-400'
               }`}
             >
@@ -92,7 +92,7 @@ export function FilesPage() {
               type="button"
               aria-label="List view"
               onClick={() => setViewMode('list')}
-              className={`rounded-lg p-1.5 ${
+              className={`rounded-sm p-1.5 ${
                 viewMode === 'list' ? 'bg-sky-500/20 text-sky-400' : 'text-slate-400'
               }`}
             >
@@ -102,7 +102,7 @@ export function FilesPage() {
         </div>
       </div>
 
-      <div className="rounded-3xl border border-dashed border-slate-300 bg-white p-10 text-center dark:border-white/10 dark:bg-[#14171d]">
+      <div className="rounded-md border border-dashed border-slate-300 bg-white p-10 text-center dark:border-white/10 dark:bg-[#14171d]">
         <h2 className="text-base font-semibold text-slate-900 dark:text-white">
           No Cloud Accounts Connected Yet
         </h2>
@@ -113,7 +113,7 @@ export function FilesPage() {
         </p>
         <Link
           to="/clouds"
-          className="mt-5 inline-flex rounded-xl bg-[#2563eb] px-4 py-2 text-sm font-semibold text-white hover:bg-blue-500"
+          className="mt-5 inline-flex rounded-md bg-[#2563eb] px-4 py-2 text-sm font-semibold text-white hover:bg-blue-500"
         >
           Inspect Connected Clouds Status
         </Link>

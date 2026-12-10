@@ -19,7 +19,7 @@ export function RightBottomWidgets({
 }) {
   return (
     <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
-      <div className="relative overflow-hidden rounded-3xl border border-slate-200 bg-white p-4 shadow-sm dark:border-white/[0.06] dark:bg-[#13161d]">
+      <div className="relative overflow-hidden rounded-md border border-slate-200 bg-white p-4 shadow-sm dark:border-white/[0.06] dark:bg-[#13161d]">
         <div className="pointer-events-none absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-[#00B8F4]/18 to-transparent" />
         <div className="relative flex items-center justify-between gap-2">
           <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#00B8F4]/15 text-[#0284c7] dark:text-[#00B8F4]">
@@ -69,7 +69,7 @@ export function RightBottomWidgets({
         )}
       </div>
 
-      <div className="relative flex flex-col justify-between overflow-hidden rounded-3xl border border-slate-200 bg-white p-4 shadow-sm dark:border-white/[0.06] dark:bg-[#13161d]">
+      <div className="relative flex flex-col justify-between overflow-hidden rounded-md border border-slate-200 bg-white p-4 shadow-sm dark:border-white/[0.06] dark:bg-[#13161d]">
         <div className="pointer-events-none absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-[#2563eb]/20 to-transparent" />
         <div>
           <div className="relative flex items-center justify-between gap-2">
@@ -89,7 +89,7 @@ export function RightBottomWidgets({
         <div className="relative mt-3 flex flex-wrap gap-2">
           <Link
             to="/architecture"
-            className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] font-medium text-slate-700 hover:bg-slate-100 dark:border-white/10 dark:bg-white/5 dark:text-slate-200 dark:hover:bg-white/10"
+            className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] font-medium text-slate-700 hover:bg-slate-100 dark:border-white/10 dark:bg-white/5 dark:text-slate-200 dark:hover:bg-white/10"
           >
             <Activity className="h-3 w-3" />
             Status
@@ -98,7 +98,7 @@ export function RightBottomWidgets({
             href={API_DOCS_URL}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] font-medium text-slate-700 hover:bg-slate-100 dark:border-white/10 dark:bg-white/5 dark:text-slate-200 dark:hover:bg-white/10"
+            className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] font-medium text-slate-700 hover:bg-slate-100 dark:border-white/10 dark:bg-white/5 dark:text-slate-200 dark:hover:bg-white/10"
           >
             <BookOpen className="h-3 w-3" />
             Swagger

@@ -55,7 +55,7 @@ export function CategoryCard({
 
   return (
     <div
-      className={`relative overflow-hidden rounded-2xl border p-4 transition hover:brightness-105 ${style.card}`}
+      className={`relative overflow-hidden rounded-md border p-4 transition hover:brightness-105 ${style.card}`}
     >
       <div
         className={`pointer-events-none absolute inset-x-4 top-0 h-[1.5px] bg-gradient-to-r ${style.glow}`}
@@ -83,11 +83,11 @@ export function CategoryCard({
 
         <div className="flex flex-col items-end gap-1.5">
           {showSampleMetrics && (
-            <span className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${style.pill}`}>
+            <span className={`rounded-sm px-2 py-0.5 text-[10px] font-semibold ${style.pill}`}>
               {category.percent}%
             </span>
           )}
-          <div className="flex items-center gap-1 rounded-full bg-black/10 px-2 py-1 dark:bg-black/40">
+          <div className="flex items-center gap-1 rounded-sm bg-black/10 px-2 py-1 dark:bg-black/40">
             {[0, 1, 2, 3].map((dot) => (
               <span
                 key={dot}

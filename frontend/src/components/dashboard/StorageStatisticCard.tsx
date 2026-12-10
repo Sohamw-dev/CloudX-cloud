@@ -38,7 +38,7 @@ export function StorageStatisticCard({
   return (
     <section
       aria-labelledby="storage-stat-heading"
-      className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm dark:border-white/[0.06] dark:bg-[#13161d]"
+      className="rounded-md border border-slate-200 bg-white p-5 shadow-sm dark:border-white/[0.06] dark:bg-[#13161d]"
     >
       <div className="flex items-start justify-between gap-2">
         <div className="flex items-center gap-2.5">
@@ -125,7 +125,7 @@ export function StorageStatisticCard({
               key={seg.key}
               type="button"
               onClick={() => onSelectProvider(seg.key)}
-              className={`absolute inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-medium shadow-md transition ${
+              className={`absolute inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-[11px] font-medium shadow-md transition ${
                 CALLOUT_POSITIONS[seg.key]
               } ${
                 active
