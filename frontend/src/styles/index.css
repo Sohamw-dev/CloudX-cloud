@@ -20,27 +20,36 @@
 
 @keyframes cloudx-block-pulse {
   0% {
-    opacity: 0.2;
-    transform: scale(0.84);
+    opacity: 0.35;
+    transform: scale(0.76);
   }
-  45% {
+  50% {
     opacity: 1;
-    transform: scale(1.05);
+    transform: scale(1.08);
   }
   100% {
-    opacity: 0.72;
-    transform: scale(0.96);
+    opacity: 0.55;
+    transform: scale(0.92);
   }
 }
 
 @keyframes cloudx-lockup-enter {
   0% {
-    opacity: 0;
-    transform: translateY(10px) scale(0.97);
+    opacity: 0.9;
+    transform: translateY(6px) scale(0.985);
   }
   100% {
     opacity: 1;
     transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes cloudx-orbit-spin {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
   }
 }
 
@@ -62,29 +71,50 @@
   }
 }
 
+@keyframes cloudx-workspace-enter {
+  0% {
+    opacity: 0.92;
+    transform: translateY(4px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 .animate-cloudx-block {
   transform-box: fill-box;
   transform-origin: center;
-  animation: cloudx-block-pulse 1.25s cubic-bezier(0.22, 1, 0.36, 1) infinite alternate;
+  animation: cloudx-block-pulse 0.72s cubic-bezier(0.25, 0.1, 0.25, 1) infinite alternate;
 }
 
 .animate-cloudx-lockup {
-  animation: cloudx-lockup-enter 0.65s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: cloudx-lockup-enter 0.24s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-cloudx-orbit {
+  animation: cloudx-orbit-spin 1.05s linear infinite;
 }
 
 .animate-cloudx-progress {
-  animation: cloudx-progress-fill 1.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: cloudx-progress-fill 1.35s cubic-bezier(0.35, 0, 0.25, 1) forwards;
 }
 
 .animate-cloudx-sheen {
-  animation: cloudx-sheen-sweep 1.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  animation: cloudx-sheen-sweep 0.85s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.animate-cloudx-workspace {
+  animation: cloudx-workspace-enter 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .animate-cloudx-block,
   .animate-cloudx-lockup,
+  .animate-cloudx-orbit,
   .animate-cloudx-progress,
-  .animate-cloudx-sheen {
+  .animate-cloudx-sheen,
+  .animate-cloudx-workspace {
     animation: none;
   }
 }

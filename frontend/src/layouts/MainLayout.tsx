@@ -587,7 +587,7 @@ export function MainLayout({ children }: { children: ReactNode }) {
           </div>
         </header>
 
-        <main className="mx-auto w-full max-w-[1560px] flex-1 px-5 py-7 sm:px-9">
+        <main className="animate-cloudx-workspace mx-auto w-full max-w-[1560px] flex-1 px-5 py-7 sm:px-9">
           {children}
         </main>
       </div>
