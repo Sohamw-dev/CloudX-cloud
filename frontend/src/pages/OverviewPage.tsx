@@ -5,7 +5,6 @@ import { CategoryCard } from '../components/dashboard/CategoryCard';
 import { CloudWorkloadCard } from '../components/dashboard/CloudWorkloadCard';
 import { HeroBanner } from '../components/dashboard/HeroBanner';
 import { ProviderCard } from '../components/dashboard/ProviderCard';
-import { RightBottomWidgets } from '../components/dashboard/RightBottomWidgets';
 import { StorageStatisticCard } from '../components/dashboard/StorageStatisticCard';
 import { SummaryStatsRow } from '../components/dashboard/SummaryStatsRow';
 import {
@@ -24,7 +23,7 @@ const PROVIDER_CARDS_ORDER: Array<{ key: ProviderCardKey; label: string }> = [
 ];
 
 export function OverviewPage() {
-  const { status, health, readiness, info, error, refresh } = useSystemSnapshot();
+  const { status, info, error, refresh } = useSystemSnapshot();
   const [selectedProvider, setSelectedProvider] = useState<ProviderCardKey>('google_drive');
   const [showDevPreview, setShowDevPreview] = useState<boolean>(import.meta.env.DEV);
 
@@ -65,7 +64,7 @@ export function OverviewPage() {
 
   return (
     <div className="space-y-8">
-      {/* Primary Personal Clouds Bento Workspace — clean & uncluttered above the fold */}
+      {/* Primary Personal Clouds Bento Workspace */}
       <section aria-labelledby="personal-clouds-heading" className="space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <h1
@@ -112,6 +111,16 @@ export function OverviewPage() {
           </div>
         </div>
 
+        {status === 'failed' && (
+          <div
+            role="alert"
+            className="rounded-md border border-slate-300 bg-white px-4 py-3 text-xs text-slate-800 dark:border-white/15 dark:bg-[#13161d] dark:text-slate-200"
+          >
+            <span className="font-semibold">Backend API Unavailable:</span>{' '}
+            <span>{error?.message}</span>
+          </div>
+        )}
+
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1fr_324px]">
           <div className="space-y-4">
             <div aria-label="Cloud providers" className="grid grid-cols-2 gap-3.5 xl:grid-cols-4">
@@ -141,23 +150,16 @@ export function OverviewPage() {
             <CloudWorkloadCard showSampleMetrics={showDevPreview} />
           </div>
 
-          <div className="space-y-4">
+          <div>
             <StorageStatisticCard
               selectedProvider={selectedProvider}
               onSelectProvider={setSelectedProvider}
               showSampleMetrics={showDevPreview}
             />
-            <RightBottomWidgets
-              status={status}
-              health={health}
-              readiness={readiness}
-              error={error}
-            />
           </div>
         </div>
       </section>
 
-      {/* Calm Summary Metrics & Platform Overview Strip */}
       <SummaryStatsRow showDevPreview={showDevPreview} />
       <HeroBanner status={status} onRefresh={() => void refresh()} />
     </div>

@@ -108,9 +108,10 @@ describe('AppRouter & CloudX Pages', () => {
     expect(screen.getByText('Images')).toBeInTheDocument();
     expect(screen.getByText('Storage Statistic')).toBeInTheDocument();
     expect(screen.getByText('Cloud workload')).toBeInTheDocument();
+    expect(screen.queryByText('Backend API')).not.toBeInTheDocument();
 
     await waitFor(() => {
-      expect(screen.getByText('Standalone Ready')).toBeInTheDocument();
+      expect(screen.getByText('6.4 / 15 GB')).toBeInTheDocument();
     });
 
     const [dropboxCardBtn] = screen.getAllByRole('button', { name: /dropbox/i });
