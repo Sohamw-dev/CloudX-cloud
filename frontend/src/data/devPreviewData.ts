@@ -5,11 +5,11 @@ export interface DevProviderSample {
   totalLabel: string;
   percent: number;
   badgeLabel: string;
-  badgeTone: 'blue' | 'emerald' | 'rose' | 'amber' | 'slate';
+  badgeTone: 'cyan' | 'blue' | 'slate';
 }
 
 /**
- * Clearly labeled Development Preview sample data matching the dark Personal Clouds UI.
+ * Clearly labeled Development Preview sample data matching the CloudX dark UI.
  * Shown only during development preview; live backend readiness and provider integration
  * states come directly from GET /api/v1/health, /health/ready, and /system/info.
  */
@@ -19,28 +19,28 @@ export const DEV_PREVIEW_PROVIDERS: Record<ProviderCardKey, DevProviderSample> =
     totalLabel: '120GB',
     percent: 25,
     badgeLabel: 'SAMPLE',
-    badgeTone: 'emerald',
+    badgeTone: 'slate',
   },
   google_drive: {
     usedLabel: '112',
     totalLabel: '300GB',
     percent: 37,
     badgeLabel: 'SAMPLE',
-    badgeTone: 'blue',
+    badgeTone: 'cyan',
   },
   onedrive: {
     usedLabel: '19',
     totalLabel: '20GB',
     percent: 95,
     badgeLabel: 'SAMPLE',
-    badgeTone: 'rose',
+    badgeTone: 'blue',
   },
   cloudx_core: {
     usedLabel: '30',
     totalLabel: '59GB',
     percent: 51,
     badgeLabel: 'PHASE 1',
-    badgeTone: 'emerald',
+    badgeTone: 'cyan',
   },
 };
 
@@ -52,7 +52,7 @@ export interface DevCategorySample {
   percent: number;
   dotsFilled: number;
   extraMembers: number;
-  tone: 'rose' | 'fuchsia' | 'indigo' | 'amber';
+  tone: 'cyan' | 'blue' | 'slate' | 'ice';
 }
 
 export const DEV_PREVIEW_CATEGORIES: DevCategorySample[] = [
@@ -64,7 +64,7 @@ export const DEV_PREVIEW_CATEGORIES: DevCategorySample[] = [
     percent: 31,
     dotsFilled: 2,
     extraMembers: 12,
-    tone: 'rose',
+    tone: 'cyan',
   },
   {
     id: 'video',
@@ -74,7 +74,7 @@ export const DEV_PREVIEW_CATEGORIES: DevCategorySample[] = [
     percent: 42,
     dotsFilled: 3,
     extraMembers: 6,
-    tone: 'fuchsia',
+    tone: 'blue',
   },
   {
     id: 'apps',
@@ -84,7 +84,7 @@ export const DEV_PREVIEW_CATEGORIES: DevCategorySample[] = [
     percent: 28,
     dotsFilled: 2,
     extraMembers: 11,
-    tone: 'indigo',
+    tone: 'ice',
   },
   {
     id: 'audio',
@@ -94,7 +94,7 @@ export const DEV_PREVIEW_CATEGORIES: DevCategorySample[] = [
     percent: 54,
     dotsFilled: 4,
     extraMembers: 4,
-    tone: 'amber',
+    tone: 'slate',
   },
 ];
 
@@ -132,7 +132,7 @@ export const DEV_PREVIEW_WORKLOAD = [
 ];
 
 export const WORKSPACE_AVATARS = [
-  { id: 'u1', initials: 'SW', gradient: 'from-cyan-400 to-blue-600' },
-  { id: 'u2', initials: 'AK', gradient: 'from-rose-400 to-orange-500' },
-  { id: 'u3', initials: 'MR', gradient: 'from-emerald-400 to-teal-600' },
+  { id: 'u1', initials: 'SW', gradient: 'from-[#00B8F4] to-[#2563eb]' },
+  { id: 'u2', initials: 'AK', gradient: 'from-slate-700 to-slate-900' },
+  { id: 'u3', initials: 'MR', gradient: 'from-sky-500 to-blue-700' },
 ];

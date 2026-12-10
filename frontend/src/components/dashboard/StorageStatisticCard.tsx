@@ -9,10 +9,10 @@ const CHART_SEGMENTS: Array<{
   value: number;
   color: string;
 }> = [
-  { key: 'google_drive', label: 'Google Drive', value: 112, color: '#2563eb' },
-  { key: 'dropbox', label: 'Dropbox', value: 30, color: '#64748b' },
-  { key: 'cloudx_core', label: 'CloudX Core', value: 30, color: '#475569' },
-  { key: 'onedrive', label: 'OneDrive', value: 19, color: '#7c3aed' },
+  { key: 'google_drive', label: 'Google Drive', value: 112, color: '#00B8F4' },
+  { key: 'dropbox', label: 'Dropbox', value: 30, color: '#2563eb' },
+  { key: 'cloudx_core', label: 'CloudX Core', value: 30, color: '#cbd5e1' },
+  { key: 'onedrive', label: 'OneDrive', value: 19, color: '#334155' },
 ];
 
 const CALLOUT_POSITIONS: Record<ProviderCardKey, string> = {
@@ -38,7 +38,7 @@ export function StorageStatisticCard({
   return (
     <section
       aria-labelledby="storage-stat-heading"
-      className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm dark:border-white/[0.06] dark:bg-[#14171d]"
+      className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm dark:border-white/[0.06] dark:bg-[#13161d]"
     >
       <div className="flex items-start justify-between gap-2">
         <div className="flex items-center gap-2.5">
@@ -60,7 +60,6 @@ export function StorageStatisticCard({
       </div>
 
       <div className="relative mx-auto mt-4 flex h-60 w-full max-w-[260px] items-center justify-center">
-        {/* Diagonal hatched capacity background ring */}
         <svg viewBox="0 0 210 210" className="pointer-events-none absolute h-[210px] w-[210px]" aria-hidden="true">
           <defs>
             <pattern
@@ -101,9 +100,7 @@ export function StorageStatisticCard({
               <Cell
                 key={entry.key}
                 fill={entry.color}
-                opacity={
-                  !showSampleMetrics || selectedProvider === entry.key ? 1 : 0.72
-                }
+                opacity={!showSampleMetrics || selectedProvider === entry.key ? 1 : 0.72}
               />
             ))}
           </Pie>
@@ -111,11 +108,11 @@ export function StorageStatisticCard({
             <Tooltip
               formatter={(value) => [`${value} GB (Sample)`, 'Used']}
               contentStyle={{
-                backgroundColor: '#0f172a',
-                border: '1px solid rgba(255,255,255,0.1)',
+                backgroundColor: '#080a0d',
+                border: '1px solid rgba(255,255,255,0.12)',
                 borderRadius: '12px',
                 fontSize: '12px',
-                color: '#f8fafc',
+                color: '#ffffff',
               }}
             />
           )}
@@ -132,8 +129,8 @@ export function StorageStatisticCard({
                 CALLOUT_POSITIONS[seg.key]
               } ${
                 active
-                  ? 'border-sky-400/60 bg-[#2563eb] text-white'
-                  : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300 dark:border-white/10 dark:bg-[#1e232d] dark:text-slate-200 dark:hover:border-white/25'
+                  ? 'border-[#00B8F4]/60 bg-[#2563eb] text-white'
+                  : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300 dark:border-white/10 dark:bg-[#191d25] dark:text-slate-200 dark:hover:border-white/25'
               }`}
             >
               <ProviderBrandIcon providerKey={seg.key} className="h-3 w-3" />

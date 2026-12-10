@@ -1,27 +1,23 @@
 const VARIANT_STYLES: Record<string, string> = {
-  ok: 'border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300',
-  ready:
-    'border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300',
-  connected:
-    'border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300',
-  connected_ready:
-    'border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300',
-  ready_standalone:
-    'border-sky-200 bg-sky-50 text-sky-700 dark:border-sky-500/30 dark:bg-sky-500/10 dark:text-sky-300',
+  ok: 'border-[#00B8F4]/35 bg-[#00B8F4]/12 text-[#0284c7] dark:text-[#00B8F4]',
+  ready: 'border-[#00B8F4]/35 bg-[#00B8F4]/12 text-[#0284c7] dark:text-[#00B8F4]',
+  connected: 'border-[#00B8F4]/35 bg-[#00B8F4]/12 text-[#0284c7] dark:text-[#00B8F4]',
+  connected_ready: 'border-[#00B8F4]/35 bg-[#00B8F4]/12 text-[#0284c7] dark:text-[#00B8F4]',
+  ready_standalone: 'border-sky-400/35 bg-sky-500/12 text-sky-700 dark:text-sky-300',
   awaiting_oauth_implementation:
-    'border-sky-200 bg-sky-50 text-sky-700 dark:border-sky-500/30 dark:bg-sky-500/10 dark:text-sky-300',
+    'border-sky-400/35 bg-sky-500/12 text-sky-700 dark:text-sky-300',
   not_configured:
-    'border-slate-200 bg-slate-100 text-slate-700 dark:border-white/10 dark:bg-white/5 dark:text-slate-300',
+    'border-slate-300 bg-slate-100 text-slate-700 dark:border-white/15 dark:bg-white/[0.05] dark:text-slate-300',
   missing_credentials:
-    'border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-300',
+    'border-slate-300 bg-slate-100 text-slate-700 dark:border-white/15 dark:bg-white/[0.05] dark:text-slate-300',
   planned:
-    'border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-300',
+    'border-slate-300 bg-slate-100 text-slate-700 dark:border-white/15 dark:bg-white/[0.05] dark:text-slate-300',
   degraded:
-    'border-rose-200 bg-rose-50 text-rose-700 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-300',
+    'border-slate-900/20 bg-slate-900 text-white dark:border-white/30 dark:bg-white/15 dark:text-white',
   disconnected:
-    'border-rose-200 bg-rose-50 text-rose-700 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-300',
+    'border-slate-900/20 bg-slate-900 text-white dark:border-white/30 dark:bg-white/15 dark:text-white',
   error:
-    'border-rose-200 bg-rose-50 text-rose-700 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-300',
+    'border-slate-900/20 bg-slate-900 text-white dark:border-white/30 dark:bg-white/15 dark:text-white',
 };
 
 const LABELS: Record<string, string> = {

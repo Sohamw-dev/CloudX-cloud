@@ -142,10 +142,10 @@ export function ArchitecturePage() {
         {status === 'failed' && (
           <div
             role="alert"
-            className="mt-4 rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-200"
+            className="mt-4 rounded-xl border border-slate-300 bg-slate-100 p-4 text-sm text-slate-800 dark:border-white/15 dark:bg-white/[0.05] dark:text-white"
           >
             <p className="font-semibold">Backend API Unavailable</p>
-            <p className="mt-1">{error?.message}</p>
+            <p className="mt-1 text-slate-600 dark:text-slate-300">{error?.message}</p>
           </div>
         )}
 

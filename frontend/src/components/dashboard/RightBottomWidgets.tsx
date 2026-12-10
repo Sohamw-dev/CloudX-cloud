@@ -19,10 +19,10 @@ export function RightBottomWidgets({
 }) {
   return (
     <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
-      <div className="relative overflow-hidden rounded-3xl border border-slate-200 bg-white p-4 shadow-sm dark:border-white/[0.06] dark:bg-[#14171d]">
-        <div className="pointer-events-none absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-sky-500/20 to-transparent" />
+      <div className="relative overflow-hidden rounded-3xl border border-slate-200 bg-white p-4 shadow-sm dark:border-white/[0.06] dark:bg-[#13161d]">
+        <div className="pointer-events-none absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-[#00B8F4]/18 to-transparent" />
         <div className="relative flex items-center justify-between gap-2">
-          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-sky-500/15 text-sky-600 dark:text-sky-300">
+          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#00B8F4]/15 text-[#0284c7] dark:text-[#00B8F4]">
             <Server className="h-4 w-4" />
           </span>
           {status === 'succeeded' && <StatusBadge status={readiness?.status || health?.status} />}
@@ -40,9 +40,14 @@ export function RightBottomWidgets({
         )}
 
         {status === 'failed' && (
-          <div role="alert" className="relative mt-1.5 text-xs text-rose-600 dark:text-rose-300">
+          <div
+            role="alert"
+            className="relative mt-1.5 text-xs text-slate-700 dark:text-slate-200"
+          >
             <p className="font-semibold">Backend API Unavailable</p>
-            <p className="mt-0.5 line-clamp-2">{error?.message}</p>
+            <p className="mt-0.5 line-clamp-2 text-slate-500 dark:text-slate-400">
+              {error?.message}
+            </p>
           </div>
         )}
 
@@ -64,11 +69,11 @@ export function RightBottomWidgets({
         )}
       </div>
 
-      <div className="relative flex flex-col justify-between overflow-hidden rounded-3xl border border-slate-200 bg-white p-4 shadow-sm dark:border-white/[0.06] dark:bg-[#14171d]">
-        <div className="pointer-events-none absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-fuchsia-500/20 to-transparent" />
+      <div className="relative flex flex-col justify-between overflow-hidden rounded-3xl border border-slate-200 bg-white p-4 shadow-sm dark:border-white/[0.06] dark:bg-[#13161d]">
+        <div className="pointer-events-none absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-[#2563eb]/20 to-transparent" />
         <div>
           <div className="relative flex items-center justify-between gap-2">
-            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-fuchsia-500/15 text-fuchsia-600 dark:text-fuchsia-300">
+            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#2563eb]/15 text-[#2563eb] dark:text-sky-300">
               <Bot className="h-4 w-4" />
             </span>
             <StatusBadge status="planned" />

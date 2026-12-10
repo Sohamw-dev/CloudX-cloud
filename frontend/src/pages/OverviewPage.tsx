@@ -51,7 +51,7 @@ export function OverviewPage() {
         usedLabel: health?.status === 'ok' ? 'Online' : 'Offline',
         totalLabel: health?.apiVersion?.toUpperCase() || '',
         badgeLabel: readiness?.status === 'ready_standalone' ? 'STANDALONE' : 'PHASE 1',
-        badgeTone: health?.status === 'ok' ? 'emerald' : 'rose',
+        badgeTone: health?.status === 'ok' ? 'cyan' : 'slate',
       };
     }
 
@@ -61,7 +61,7 @@ export function OverviewPage() {
       usedLabel: '0',
       totalLabel: 'Connected',
       badgeLabel: backendDescriptor?.credentialsConfigured ? 'OAUTH PHASE 2' : 'SETUP NEEDED',
-      badgeTone: 'amber',
+      badgeTone: 'blue',
     };
   });
 
@@ -85,8 +85,8 @@ export function OverviewPage() {
                 onClick={() => setShowDevPreview((prev) => !prev)}
                 className={`rounded-full border px-3 py-1.5 text-[11px] font-medium transition ${
                   showDevPreview
-                    ? 'border-amber-400/25 bg-amber-500/10 text-amber-600 dark:text-amber-300/90'
-                    : 'border-emerald-400/25 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
+                    ? 'border-white/15 bg-white/[0.05] text-slate-700 dark:text-slate-200'
+                    : 'border-[#00B8F4]/35 bg-[#00B8F4]/12 text-[#0284c7] dark:text-[#00B8F4]'
                 }`}
               >
                 {showDevPreview ? 'Dev Sample Preview' : 'Live Phase 1 Only'}

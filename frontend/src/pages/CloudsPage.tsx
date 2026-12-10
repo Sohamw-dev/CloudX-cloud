@@ -33,7 +33,7 @@ export function CloudsPage() {
       {status === 'failed' && (
         <div
           role="alert"
-          className="rounded-2xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-200"
+          className="rounded-2xl border border-slate-300 bg-white p-4 text-sm text-slate-800 dark:border-white/15 dark:bg-[#13161d] dark:text-white"
         >
           {error?.message}
         </div>

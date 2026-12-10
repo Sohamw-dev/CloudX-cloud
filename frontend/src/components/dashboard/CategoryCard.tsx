@@ -2,37 +2,37 @@ import { Image as ImageIcon, LayoutGrid, Music, Plus, Video } from 'lucide-react
 import { WORKSPACE_AVATARS, type DevCategorySample } from '../../data/devPreviewData';
 
 const CATEGORY_STYLES = {
-  rose: {
-    card: 'border-rose-200 bg-gradient-to-b from-rose-50 to-white dark:border-rose-400/20 dark:from-[#471f24] dark:via-[#2c171b] dark:to-[#1a1316]',
-    glow: 'from-rose-400/70 via-rose-300/30 to-transparent',
+  cyan: {
+    card: 'border-sky-200 bg-gradient-to-b from-sky-50 to-white dark:border-[#00B8F4]/25 dark:from-[#0e2a3d] dark:via-[#0d1c29] dark:to-[#0f131a]',
+    glow: 'from-[#00B8F4]/70 via-[#00B8F4]/25 to-transparent',
     iconBox:
-      'border-rose-200 bg-rose-100 text-rose-700 dark:border-rose-300/20 dark:bg-rose-400/15 dark:text-rose-200',
-    dotActive: 'bg-rose-500 dark:bg-rose-300',
-    pill: 'bg-rose-100 text-rose-700 dark:bg-rose-300/20 dark:text-rose-100',
+      'border-sky-200 bg-sky-100 text-sky-700 dark:border-[#00B8F4]/30 dark:bg-[#00B8F4]/15 dark:text-[#00B8F4]',
+    dotActive: 'bg-[#00B8F4]',
+    pill: 'bg-sky-100 text-sky-700 dark:bg-[#00B8F4]/20 dark:text-[#7dd3fc]',
   },
-  fuchsia: {
-    card: 'border-fuchsia-200 bg-gradient-to-b from-fuchsia-50 to-white dark:border-fuchsia-400/20 dark:from-[#481e42] dark:via-[#2d172c] dark:to-[#19131c]',
-    glow: 'from-fuchsia-400/70 via-fuchsia-300/30 to-transparent',
+  blue: {
+    card: 'border-blue-200 bg-gradient-to-b from-blue-50 to-white dark:border-[#2563eb]/30 dark:from-[#122548] dark:via-[#101a30] dark:to-[#0f131a]',
+    glow: 'from-[#2563eb]/75 via-[#2563eb]/25 to-transparent',
     iconBox:
-      'border-fuchsia-200 bg-fuchsia-100 text-fuchsia-700 dark:border-fuchsia-300/20 dark:bg-fuchsia-400/15 dark:text-fuchsia-200',
-    dotActive: 'bg-fuchsia-500 dark:bg-fuchsia-300',
-    pill: 'bg-fuchsia-100 text-fuchsia-700 dark:bg-fuchsia-300/20 dark:text-fuchsia-100',
+      'border-blue-200 bg-blue-100 text-blue-700 dark:border-sky-400/25 dark:bg-[#2563eb]/20 dark:text-sky-300',
+    dotActive: 'bg-[#2563eb] dark:bg-sky-400',
+    pill: 'bg-blue-100 text-blue-700 dark:bg-[#2563eb]/30 dark:text-sky-200',
   },
-  indigo: {
-    card: 'border-indigo-200 bg-gradient-to-b from-indigo-50 to-white dark:border-indigo-400/20 dark:from-[#262b57] dark:via-[#1c1f3c] dark:to-[#141624]',
-    glow: 'from-indigo-400/70 via-indigo-300/30 to-transparent',
+  ice: {
+    card: 'border-slate-200 bg-gradient-to-b from-slate-50 to-white dark:border-white/15 dark:from-[#1a2230] dark:via-[#141922] dark:to-[#0f131a]',
+    glow: 'from-white/45 via-sky-200/20 to-transparent',
     iconBox:
-      'border-indigo-200 bg-indigo-100 text-indigo-700 dark:border-indigo-300/20 dark:bg-indigo-400/15 dark:text-indigo-200',
-    dotActive: 'bg-indigo-500 dark:bg-indigo-300',
-    pill: 'bg-indigo-100 text-indigo-700 dark:bg-indigo-300/20 dark:text-indigo-100',
+      'border-slate-200 bg-slate-100 text-slate-800 dark:border-white/20 dark:bg-white/10 dark:text-white',
+    dotActive: 'bg-slate-800 dark:bg-white',
+    pill: 'bg-slate-200 text-slate-800 dark:bg-white/15 dark:text-white',
   },
-  amber: {
-    card: 'border-amber-200 bg-gradient-to-b from-amber-50 to-white dark:border-amber-400/20 dark:from-[#4a421e] dark:via-[#2e2a17] dark:to-[#1a1813]',
-    glow: 'from-amber-400/70 via-amber-300/30 to-transparent',
+  slate: {
+    card: 'border-slate-200 bg-gradient-to-b from-slate-100 to-white dark:border-white/10 dark:from-[#171b22] dark:via-[#12151b] dark:to-[#0d1015]',
+    glow: 'from-slate-400/50 via-slate-400/15 to-transparent',
     iconBox:
-      'border-amber-200 bg-amber-100 text-amber-700 dark:border-amber-300/20 dark:bg-amber-400/15 dark:text-amber-200',
-    dotActive: 'bg-amber-500 dark:bg-amber-300',
-    pill: 'bg-amber-100 text-amber-700 dark:bg-amber-300/20 dark:text-amber-100',
+      'border-slate-300 bg-slate-200 text-slate-800 dark:border-white/15 dark:bg-white/[0.08] dark:text-slate-200',
+    dotActive: 'bg-slate-700 dark:bg-[#00B8F4]',
+    pill: 'bg-slate-200 text-slate-700 dark:bg-white/10 dark:text-slate-200',
   },
 };
 
@@ -50,7 +50,7 @@ export function CategoryCard({
   category: DevCategorySample;
   showSampleMetrics?: boolean;
 }) {
-  const style = CATEGORY_STYLES[category.tone] || CATEGORY_STYLES.indigo;
+  const style = CATEGORY_STYLES[category.tone] || CATEGORY_STYLES.cyan;
   const Icon = ICONS[category.id] || LayoutGrid;
 
   return (
@@ -87,7 +87,7 @@ export function CategoryCard({
               {category.percent}%
             </span>
           )}
-          <div className="flex items-center gap-1 rounded-full bg-black/10 px-2 py-1 dark:bg-black/30">
+          <div className="flex items-center gap-1 rounded-full bg-black/10 px-2 py-1 dark:bg-black/40">
             {[0, 1, 2, 3].map((dot) => (
               <span
                 key={dot}
@@ -107,12 +107,12 @@ export function CategoryCard({
           {WORKSPACE_AVATARS.slice(0, 2).map((avatar) => (
             <span
               key={avatar.id}
-              className={`flex h-6 w-6 items-center justify-center rounded-full border border-white bg-gradient-to-br text-[9px] font-bold text-white dark:border-[#181b22] ${avatar.gradient}`}
+              className={`flex h-6 w-6 items-center justify-center rounded-full border border-white bg-gradient-to-br text-[9px] font-bold text-white dark:border-[#13161d] ${avatar.gradient}`}
             >
               {avatar.initials}
             </span>
           ))}
-          <span className="flex h-6 w-6 items-center justify-center rounded-full border border-white bg-slate-800 text-[9px] font-semibold text-white dark:border-[#181b22] dark:bg-[#1e222b]">
+          <span className="flex h-6 w-6 items-center justify-center rounded-full border border-white bg-slate-900 text-[9px] font-semibold text-white dark:border-[#13161d] dark:bg-[#1e222b]">
             {showSampleMetrics ? `+${category.extraMembers}` : '0'}
           </span>
         </div>

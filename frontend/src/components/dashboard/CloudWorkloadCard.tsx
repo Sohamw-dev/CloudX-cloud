@@ -5,19 +5,19 @@ import { DEV_PREVIEW_WORKLOAD } from '../../data/devPreviewData';
 const TOTAL_TICKS = 56;
 
 const ROW_BADGES = {
-  video: { icon: Video, style: 'bg-fuchsia-600 text-white' },
-  apps: { icon: LayoutGrid, style: 'bg-indigo-600 text-white' },
-  audio: { icon: Music, style: 'bg-amber-600 text-white' },
-  images: { icon: ImageIcon, style: 'bg-rose-600 text-white' },
+  video: { icon: Video, style: 'bg-[#00B8F4] text-[#080a0d]' },
+  apps: { icon: LayoutGrid, style: 'bg-[#2563eb] text-white' },
+  audio: { icon: Music, style: 'bg-slate-900 text-white dark:bg-white/15 dark:text-white' },
+  images: { icon: ImageIcon, style: 'bg-slate-200 text-slate-900 dark:bg-white text-[#080a0d]' },
 };
 
 function getTickColor(index: number, showSampleMetrics: boolean): string {
   if (!showSampleMetrics) return 'bg-slate-300 dark:bg-white/10';
-  if (index < 6) return 'bg-sky-500';
-  if (index < 24) return 'bg-fuchsia-500';
-  if (index < 32) return 'bg-indigo-500';
-  if (index < 40) return 'bg-amber-500';
-  return 'bg-slate-300 dark:bg-white/10';
+  if (index < 12) return 'bg-[#00B8F4]';
+  if (index < 26) return 'bg-[#2563eb]';
+  if (index < 34) return 'bg-slate-700 dark:bg-white/80';
+  if (index < 40) return 'bg-slate-400 dark:bg-slate-500';
+  return 'bg-slate-200 dark:bg-white/10';
 }
 
 export function CloudWorkloadCard({ showSampleMetrics = true }: { showSampleMetrics?: boolean }) {
@@ -32,7 +32,7 @@ export function CloudWorkloadCard({ showSampleMetrics = true }: { showSampleMetr
   return (
     <section
       aria-labelledby="workload-heading"
-      className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm dark:border-white/[0.06] dark:bg-[#14171d]"
+      className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm dark:border-white/[0.06] dark:bg-[#13161d]"
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2.5">
@@ -55,7 +55,7 @@ export function CloudWorkloadCard({ showSampleMetrics = true }: { showSampleMetr
               aria-label="Filter workload by cloud provider"
               value={providerFilter}
               onChange={(e) => setProviderFilter(e.target.value)}
-              className="appearance-none rounded-full border border-slate-200 bg-slate-50 py-1.5 pr-8 pl-3.5 text-xs font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-sky-500 dark:border-white/10 dark:bg-[#1a1e26] dark:text-slate-200"
+              className="appearance-none rounded-full border border-slate-200 bg-slate-50 py-1.5 pr-8 pl-3.5 text-xs font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#00B8F4] dark:border-white/10 dark:bg-[#1a1e26] dark:text-slate-200"
             >
               <option value="all">All Clouds</option>
               <option value="google_drive">Google Drive</option>
@@ -72,7 +72,7 @@ export function CloudWorkloadCard({ showSampleMetrics = true }: { showSampleMetr
           <span className="text-2xl font-bold text-slate-900 dark:text-white">
             {showSampleMetrics ? '53%' : '0%'}
           </span>
-          <span className="rounded-md bg-sky-500/20 px-2 py-0.5 text-xs font-semibold text-sky-600 dark:bg-[#2563eb] dark:text-white">
+          <span className="rounded-md bg-[#00B8F4]/15 px-2 py-0.5 text-xs font-semibold text-sky-700 dark:bg-[#2563eb] dark:text-white">
             {showSampleMetrics ? '3.2%' : 'Phase 1'}
           </span>
         </div>

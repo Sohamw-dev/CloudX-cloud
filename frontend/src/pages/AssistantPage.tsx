@@ -15,7 +15,7 @@ export function AssistantPage() {
 
       <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm dark:border-white/[0.06] dark:bg-[#14171d]">
         <div className="flex items-start gap-3">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-fuchsia-500/15 text-fuchsia-400">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[#00B8F4]/15 text-[#0284c7] dark:text-[#00B8F4]">
             <Bot className="h-5 w-5" />
           </span>
           <div>
