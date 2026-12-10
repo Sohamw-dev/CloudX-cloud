@@ -49,7 +49,10 @@ export function applySecurityMiddleware(app: Express, config: AppEnv): void {
 
   const apiLimiter = rateLimit({
     windowMs: config.RATE_LIMIT_WINDOW_MS,
-    limit: config.RATE_LIMIT_MAX,
+    limit:
+      config.NODE_ENV === 'development'
+        ? Math.max(config.RATE_LIMIT_MAX, 1000)
+        : config.RATE_LIMIT_MAX,
     standardHeaders: 'draft-7',
     legacyHeaders: false,
     handler: (_req, _res, next) => {
