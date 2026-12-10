@@ -5,22 +5,20 @@ export interface DevProviderSample {
   totalLabel: string;
   freeTierGb: number;
   percent: number;
-  badgeLabel: string;
-  badgeTone: 'cyan' | 'blue' | 'slate';
 }
 
 /**
- * Official free-tier storage limits offered by each provider (not pooled across accounts).
+ * Standard provider capacity references (not pooled across accounts).
  */
 export const PROVIDER_FREE_TIERS: Record<CloudProviderKey, { limitLabel: string; limitGb: number }> = {
-  google_drive: { limitLabel: '15 GB free', limitGb: 15 },
-  onedrive: { limitLabel: '5 GB free', limitGb: 5 },
-  icloud: { limitLabel: '5 GB free', limitGb: 5 },
-  dropbox: { limitLabel: '2 GB free', limitGb: 2 },
+  google_drive: { limitLabel: '15 GB', limitGb: 15 },
+  onedrive: { limitLabel: '5 GB', limitGb: 5 },
+  icloud: { limitLabel: '5 GB', limitGb: 5 },
+  dropbox: { limitLabel: '2 GB', limitGb: 2 },
 };
 
 /**
- * Clearly labeled Development Preview sample data aligned to each provider's real free tier.
+ * Clearly labeled Development Preview sample data aligned to each provider's capacity.
  * Live readiness and provider integration states come directly from backend API endpoints.
  */
 export const DEV_PREVIEW_PROVIDERS: Record<ProviderCardKey, DevProviderSample> = {
@@ -29,32 +27,24 @@ export const DEV_PREVIEW_PROVIDERS: Record<ProviderCardKey, DevProviderSample> =
     totalLabel: '2 GB',
     freeTierGb: 2,
     percent: 40,
-    badgeLabel: 'FREE · 2 GB',
-    badgeTone: 'slate',
   },
   google_drive: {
     usedLabel: '6.4',
     totalLabel: '15 GB',
     freeTierGb: 15,
     percent: 43,
-    badgeLabel: 'FREE · 15 GB',
-    badgeTone: 'cyan',
   },
   onedrive: {
     usedLabel: '2.1',
     totalLabel: '5 GB',
     freeTierGb: 5,
     percent: 42,
-    badgeLabel: 'FREE · 5 GB',
-    badgeTone: 'blue',
   },
   icloud: {
     usedLabel: '1.9',
     totalLabel: '5 GB',
     freeTierGb: 5,
     percent: 38,
-    badgeLabel: 'FREE · 5 GB',
-    badgeTone: 'cyan',
   },
 };
 

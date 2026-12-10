@@ -76,8 +76,7 @@ export function OverviewPage() {
         displayName: item.label,
         usedLabel: usedBytes !== null ? formatBytes(usedBytes) : 'Live',
         totalLabel: totalBytes !== null ? formatBytes(totalBytes) : 'Connected',
-        badgeLabel: 'CONNECTED',
-        badgeTone: 'cyan',
+        badgeLabel: liveConn.accountEmail || 'Connected',
         usagePercent: pct,
       };
     }
@@ -88,8 +87,6 @@ export function OverviewPage() {
         displayName: item.label,
         usedLabel: sample.usedLabel,
         totalLabel: sample.totalLabel,
-        badgeLabel: sample.badgeLabel,
-        badgeTone: sample.badgeTone,
         usagePercent: sample.percent,
       };
     }
@@ -98,13 +95,8 @@ export function OverviewPage() {
       providerKey: item.key,
       displayName: backendDescriptor?.displayName || item.label,
       usedLabel: '0',
-      totalLabel: `${PROVIDER_FREE_TIERS[item.key].limitGb} GB Free`,
-      badgeLabel: backendDescriptor?.credentialsConfigured
-        ? 'READY · OAUTH'
-        : item.key === 'icloud'
-          ? 'CLOUDKIT · SETUP'
-          : 'SETUP NEEDED',
-      badgeTone: item.key === 'icloud' ? 'slate' : 'blue',
+      totalLabel: `${PROVIDER_FREE_TIERS[item.key].limitGb} GB`,
+      badgeLabel: backendDescriptor?.credentialsConfigured ? 'OAuth Ready' : undefined,
       usagePercent: 0,
     };
   });

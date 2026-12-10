@@ -55,7 +55,7 @@ export function StorageStatisticCard({
                 Storage Statistic
               </h2>
               <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                {showSampleMetrics ? 'Free Tier Sample (Per Provider)' : 'Phase 1 · Awaiting OAuth'}
+                {showSampleMetrics ? 'Per-Provider Sample' : 'Per-Provider Quota'}
               </p>
             </div>
           </div>
@@ -108,7 +108,7 @@ export function StorageStatisticCard({
             </Pie>
             {showSampleMetrics && (
               <Tooltip
-                formatter={(value) => [`${value} GB used (Free Tier Sample)`, 'Used']}
+                formatter={(value) => [`${value} GB used (Sample)`, 'Used']}
                 contentStyle={{
                   backgroundColor: '#080a0d',
                   border: '1px solid rgba(255,255,255,0.12)',

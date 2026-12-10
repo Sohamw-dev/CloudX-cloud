@@ -39,7 +39,7 @@ export function CloudWorkloadCard({ showSampleMetrics = true }: { showSampleMetr
             Cloud workload
           </h2>
           <span className="text-xs font-medium tabular-nums text-slate-500 dark:text-slate-400">
-            {showSampleMetrics ? '11.2 GB sample across free tiers' : '0 B active'}
+            {showSampleMetrics ? '11.2 GB sample across clouds' : '0 B active'}
           </span>
           {showSampleMetrics && (
             <span className="rounded-sm border border-slate-200 bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wider text-slate-500 dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-400">

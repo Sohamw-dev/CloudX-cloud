@@ -230,7 +230,7 @@ export function CloudsPage() {
                   {provider.displayName}
                 </h2>
                 <p className="mt-1 text-xs font-medium text-sky-700 dark:text-[#00B8F4]">
-                  Official Free Plan: {PROVIDER_FREE_TIERS[provider.providerKey]?.limitLabel}
+                  Base Quota: {PROVIDER_FREE_TIERS[provider.providerKey]?.limitLabel}
                 </p>
 
                 {live?.accountEmail && (
