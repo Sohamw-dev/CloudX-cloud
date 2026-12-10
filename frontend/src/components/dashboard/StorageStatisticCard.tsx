@@ -1,4 +1,4 @@
-import { PieChart as PieIcon } from 'lucide-react';
+import { AppIconTile, TilePieStatIcon } from '../common/AppIcons';
 import { Cell, Pie, PieChart, Tooltip } from 'recharts';
 import { DEV_PREVIEW_PROVIDERS, PROVIDER_FREE_TIERS } from '../../data/devPreviewData';
 import type { ProviderCardKey } from '../../types/cloudx';
@@ -44,9 +44,9 @@ export function StorageStatisticCard({
       <div>
         <div className="flex items-start justify-between gap-2">
           <div className="flex items-center gap-2.5">
-            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-slate-100 text-slate-700 dark:bg-white/10 dark:text-white">
-              <PieIcon className="h-4 w-4" />
-            </span>
+            <AppIconTile size="md">
+              <TilePieStatIcon className="h-5 w-5" />
+            </AppIconTile>
             <div>
               <h2
                 id="storage-stat-heading"

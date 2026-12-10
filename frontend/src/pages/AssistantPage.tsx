@@ -1,4 +1,4 @@
-import { Bot, ShieldCheck } from 'lucide-react';
+import { AppIconTile, TileAiRadarIcon, TileShieldCheckIcon } from '../components/common/AppIcons';
 
 export function AssistantPage() {
   return (
@@ -15,9 +15,9 @@ export function AssistantPage() {
 
       <div className="rounded-md border border-slate-200 bg-white p-6 shadow-sm dark:border-white/[0.06] dark:bg-[#14171d]">
         <div className="flex items-start gap-3">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-[#00B8F4]/15 text-[#0284c7] dark:text-[#00B8F4]">
-            <Bot className="h-5 w-5" />
-          </span>
+          <AppIconTile size="lg">
+            <TileAiRadarIcon className="h-5 w-5" />
+          </AppIconTile>
           <div>
             <h2 className="text-base font-semibold text-slate-900 dark:text-white">
               Consent-First AI Document Processing
@@ -29,8 +29,10 @@ export function AssistantPage() {
           </div>
         </div>
 
-        <div className="mt-5 flex items-center gap-2 rounded-md border border-slate-200 bg-slate-50 px-4 py-3 text-xs text-slate-600 dark:border-white/10 dark:bg-white/[0.03] dark:text-slate-300">
-          <ShieldCheck className="h-4 w-4 text-sky-500" />
+        <div className="mt-5 flex items-center gap-2.5 rounded-md border border-slate-200 bg-slate-50 px-4 py-3 text-xs text-slate-600 dark:border-white/10 dark:bg-white/[0.03] dark:text-slate-300">
+          <AppIconTile size="sm">
+            <TileShieldCheckIcon className="h-4 w-4" />
+          </AppIconTile>
           <span>
             AI Processing Consent (`UserPreference.aiProcessingConsent`) defaults to <strong>false</strong>.
             Semantic search and RAG endpoints activate in Phase 5.

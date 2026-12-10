@@ -1,12 +1,18 @@
-import { Image as ImageIcon, LayoutGrid, Music, Video } from 'lucide-react';
+import {
+  AppIconTile,
+  TileAppsGridIcon,
+  TileAudioWaveIcon,
+  TileImagesPetalIcon,
+  TileVideoDisplayIcon,
+} from '../common/AppIcons';
 import { Link } from 'react-router-dom';
 import type { DevCategorySample } from '../../data/devPreviewData';
 
 const ICONS = {
-  images: ImageIcon,
-  video: Video,
-  apps: LayoutGrid,
-  audio: Music,
+  images: TileImagesPetalIcon,
+  video: TileVideoDisplayIcon,
+  apps: TileAppsGridIcon,
+  audio: TileAudioWaveIcon,
 };
 
 export function CategoryPanel({
@@ -22,7 +28,7 @@ export function CategoryPanel({
       className="grid grid-cols-1 divide-y divide-slate-200 overflow-hidden rounded-md border border-slate-200 bg-white sm:grid-cols-2 sm:divide-y-0 xl:grid-cols-4 xl:divide-x dark:divide-white/[0.06] dark:border-white/[0.07] dark:bg-[#13161d]"
     >
       {categories.map((category) => {
-        const Icon = ICONS[category.id] || LayoutGrid;
+        const Icon = ICONS[category.id] || TileAppsGridIcon;
         const widthPct = showSampleMetrics ? category.percent : 0;
 
         return (
@@ -33,9 +39,9 @@ export function CategoryPanel({
           >
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2.5">
-                <span className="flex h-8 w-8 items-center justify-center rounded-sm border border-slate-200 bg-slate-50 text-slate-700 dark:border-white/10 dark:bg-[#0b0d11] dark:text-[#00B8F4]">
-                  <Icon className="h-4 w-4" />
-                </span>
+                <AppIconTile size="md">
+                  <Icon className="h-5 w-5" />
+                </AppIconTile>
                 <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
                   {category.title}
                 </h3>

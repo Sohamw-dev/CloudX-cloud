@@ -1,4 +1,4 @@
-import { KeyRound, RefreshCw } from 'lucide-react';
+import { TileKeyOAuthIcon, TileRefreshIcon } from '../components/common/AppIcons';
 import { ProviderBrandIcon } from '../components/common/ProviderIcons';
 import { StatusBadge } from '../components/common/StatusBadge';
 import { PROVIDER_FREE_TIERS } from '../data/devPreviewData';
@@ -26,7 +26,7 @@ export function CloudsPage() {
           disabled={status === 'loading'}
           className="inline-flex items-center gap-2 rounded-md border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 dark:border-white/10 dark:bg-[#14171d] dark:text-slate-200"
         >
-          <RefreshCw className={`h-4 w-4 ${status === 'loading' ? 'animate-spin' : ''}`} />
+          <TileRefreshIcon className={`h-4 w-4 ${status === 'loading' ? 'animate-spin' : ''}`} />
           Refresh Status
         </button>
       </div>
@@ -83,7 +83,7 @@ export function CloudsPage() {
               disabled
               className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-md border border-slate-200 bg-slate-100 py-2.5 text-xs font-semibold text-slate-500 cursor-not-allowed dark:border-white/10 dark:bg-white/5 dark:text-slate-400"
             >
-              <KeyRound className="h-3.5 w-3.5" />
+              <TileKeyOAuthIcon className="h-4 w-4" />
               {provider.authProtocol === 'cloudkit'
                 ? 'CloudKit Connect (Phase 2)'
                 : `OAuth 2.0 Connect (Phase ${provider.plannedPhase})`}

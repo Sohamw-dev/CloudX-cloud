@@ -1,14 +1,21 @@
-import { ChevronDown, Image as ImageIcon, LayoutGrid, Music, Video } from 'lucide-react';
+import { ChevronDown } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { DEV_PREVIEW_WORKLOAD } from '../../data/devPreviewData';
 import { getProviderLabel } from '../../utils/format';
+import {
+  AppIconTile,
+  TileAppsGridIcon,
+  TileAudioWaveIcon,
+  TileImagesPetalIcon,
+  TileVideoDisplayIcon,
+} from '../common/AppIcons';
 import { ProviderBrandIcon } from '../common/ProviderIcons';
 
 const CATEGORY_ICONS = {
-  video: Video,
-  apps: LayoutGrid,
-  audio: Music,
-  images: ImageIcon,
+  video: TileVideoDisplayIcon,
+  apps: TileAppsGridIcon,
+  audio: TileAudioWaveIcon,
+  images: TileImagesPetalIcon,
 };
 
 export function CloudWorkloadCard({ showSampleMetrics = true }: { showSampleMetrics?: boolean }) {
@@ -90,7 +97,7 @@ export function CloudWorkloadCard({ showSampleMetrics = true }: { showSampleMetr
             </thead>
             <tbody className="divide-y divide-slate-100 dark:divide-white/[0.05]">
               {rows.map((item) => {
-                const CategoryIcon = CATEGORY_ICONS[item.category] || LayoutGrid;
+                const CategoryIcon = CATEGORY_ICONS[item.category] || TileAppsGridIcon;
                 return (
                   <tr
                     key={item.id}
@@ -98,9 +105,9 @@ export function CloudWorkloadCard({ showSampleMetrics = true }: { showSampleMetr
                   >
                     <td className="py-3 pr-4 pl-5">
                       <div className="flex items-center gap-3">
-                        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-sm border border-slate-200 bg-slate-50 text-slate-700 dark:border-white/10 dark:bg-[#0b0d11] dark:text-slate-300">
-                          <CategoryIcon className="h-3.5 w-3.5" />
-                        </span>
+                        <AppIconTile size="sm">
+                          <CategoryIcon className="h-4 w-4" />
+                        </AppIconTile>
                         <span className="truncate font-medium text-slate-900 dark:text-slate-100">
                           {item.name}
                         </span>

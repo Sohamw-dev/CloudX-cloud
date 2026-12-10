@@ -1,6 +1,12 @@
-import { Grid, List, Search, Upload } from 'lucide-react';
 import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
+import {
+  AppIconTile,
+  TileGridIcon,
+  TileListIcon,
+  TileSearchLensIcon,
+  TileUploadIcon,
+} from '../components/common/AppIcons';
 import { ProviderBrandIcon } from '../components/common/ProviderIcons';
 
 const TAB_TITLES: Record<string, string> = {
@@ -39,14 +45,16 @@ export function FilesPage() {
           title="Available after Phase 2–3 OAuth provider connections"
           className="inline-flex items-center gap-2 rounded-md bg-[#2563eb]/50 px-4 py-2 text-sm font-semibold text-white cursor-not-allowed"
         >
-          <Upload className="h-4 w-4" />
+          <AppIconTile size="xs">
+            <TileUploadIcon className="h-3.5 w-3.5" />
+          </AppIconTile>
           Upload File (Phase 3)
         </button>
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-slate-200 bg-white p-3.5 dark:border-white/[0.06] dark:bg-[#14171d]">
         <div className="relative min-w-[220px] flex-1">
-          <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-slate-400" />
+          <TileSearchLensIcon className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2" />
           <input
             type="text"
             role="searchbox"
@@ -101,7 +109,7 @@ export function FilesPage() {
                 viewMode === 'grid' ? 'bg-sky-500/20 text-sky-400' : 'text-slate-400'
               }`}
             >
-              <Grid className="h-4 w-4" />
+              <TileGridIcon className="h-4 w-4" />
             </button>
             <button
               type="button"
@@ -111,7 +119,7 @@ export function FilesPage() {
                 viewMode === 'list' ? 'bg-sky-500/20 text-sky-400' : 'text-slate-400'
               }`}
             >
-              <List className="h-4 w-4" />
+              <TileListIcon className="h-4 w-4" />
             </button>
           </div>
         </div>

@@ -1,4 +1,4 @@
-import { RefreshCw, Settings } from 'lucide-react';
+import { TileRefreshIcon, TileSettingsGearIcon } from '../components/common/AppIcons';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { CategoryPanel } from '../components/dashboard/CategoryCard';
@@ -93,7 +93,7 @@ export function OverviewPage() {
             title="Refresh backend connection"
             className="flex h-10 w-10 items-center justify-center rounded-md border border-slate-200 bg-white text-slate-700 transition hover:bg-slate-50 disabled:opacity-60 dark:border-white/[0.08] dark:bg-[#13161d] dark:text-slate-200 dark:hover:bg-[#1b2029]"
           >
-            <RefreshCw className={`h-4 w-4 ${status === 'loading' ? 'animate-spin' : ''}`} />
+            <TileRefreshIcon className={`h-5 w-5 ${status === 'loading' ? 'animate-spin' : ''}`} />
           </button>
 
           <Link
@@ -102,7 +102,7 @@ export function OverviewPage() {
             title="Architecture & System Status"
             className="flex h-10 w-10 items-center justify-center rounded-md border border-slate-200 bg-white text-slate-700 transition hover:bg-slate-50 dark:border-white/[0.08] dark:bg-[#13161d] dark:text-slate-200 dark:hover:bg-[#1b2029]"
           >
-            <Settings className="h-4 w-4" />
+            <TileSettingsGearIcon className="h-5 w-5" />
           </Link>
         </div>
       </div>
