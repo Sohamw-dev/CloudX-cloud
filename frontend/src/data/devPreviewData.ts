@@ -91,7 +91,7 @@ export interface DevWorkloadRow {
   id: string;
   name: string;
   provider: CloudProviderKey;
-  category: 'video' | 'apps' | 'audio' | 'images';
+  category: 'video' | 'apps' | 'audio' | 'images' | 'docs' | 'folders';
   size: string;
   modifiedAt: string;
 }
@@ -128,5 +128,85 @@ export const DEV_PREVIEW_WORKLOAD: DevWorkloadRow[] = [
     category: 'images',
     size: '24 MB',
     modifiedAt: '08 Dec 2026',
+  },
+  {
+    id: 'wl-5',
+    name: 'Q4_Cloud_Security_Audit.pdf',
+    provider: 'google_drive',
+    category: 'docs',
+    size: '14.8 MB',
+    modifiedAt: '07 Dec 2026',
+  },
+  {
+    id: 'wl-6',
+    name: 'Design_System_Tokens_2026',
+    provider: 'dropbox',
+    category: 'folders',
+    size: 'Folder',
+    modifiedAt: '06 Dec 2026',
+  },
+  {
+    id: 'wl-7',
+    name: 'Product_Launch_Keynote_1080p.mov',
+    provider: 'onedrive',
+    category: 'video',
+    size: '612 MB',
+    modifiedAt: '05 Dec 2026',
+  },
+  {
+    id: 'wl-8',
+    name: 'Customer_Onboarding_Recording.m4a',
+    provider: 'icloud',
+    category: 'audio',
+    size: '41 MB',
+    modifiedAt: '04 Dec 2026',
+  },
+  {
+    id: 'wl-9',
+    name: 'Terraform_AWS_MultiRegion.tar.gz',
+    provider: 'google_drive',
+    category: 'apps',
+    size: '128 MB',
+    modifiedAt: '03 Dec 2026',
+  },
+  {
+    id: 'wl-10',
+    name: 'Board_Deck_Q4_Financials.xlsx',
+    provider: 'onedrive',
+    category: 'docs',
+    size: '8.4 MB',
+    modifiedAt: '02 Dec 2026',
+  },
+  {
+    id: 'wl-11',
+    name: 'Brand_Typography_Grid.png',
+    provider: 'dropbox',
+    category: 'images',
+    size: '19.2 MB',
+    modifiedAt: '01 Dec 2026',
+  },
+  {
+    id: 'wl-12',
+    name: 'Photos_RAW_SanFrancisco',
+    provider: 'icloud',
+    category: 'folders',
+    size: 'Folder',
+    modifiedAt: '29 Nov 2026',
+  },
+  {
+    id: 'wl-13',
+    name: 'Vector_Embeddings_Benchmark.csv',
+    provider: 'google_drive',
+    category: 'docs',
+    size: '34.6 MB',
+    modifiedAt: '27 Nov 2026',
+  },
+  {
+    id: 'wl-14',
+    name: 'Kubernetes_Cluster_Topology.svg',
+    provider: 'onedrive',
+    category: 'images',
+    size: '6.1 MB',
+    modifiedAt: '25 Nov 2026',
   },
 ];
