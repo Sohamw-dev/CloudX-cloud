@@ -33,6 +33,26 @@ export function createAuthMiddleware(config: AppEnv = env): RequestHandler {
 }
 
 /**
+ * Attaches req.user when a valid Bearer token is present, without blocking anonymous/standalone access.
+ */
+export function createOptionalAuthMiddleware(config: AppEnv = env): RequestHandler {
+  return (req: AuthenticatedRequest, _res: Response, next: NextFunction) => {
+    const authHeader = req.get('authorization');
+    if (authHeader && authHeader.startsWith('Bearer ')) {
+      const token = authHeader.slice('Bearer '.length).trim();
+      if (token) {
+        try {
+          req.user = verifyAccessToken(token, config);
+        } catch {
+          // Ignore invalid optional token rather than leaking error on public/standalone endpoints
+        }
+      }
+    }
+    return next();
+  };
+}
+
+/**
  * Enforces role-based access control on authenticated endpoints.
  */
 export function authorizeRoles(...allowedRoles: UserRole[]): RequestHandler {

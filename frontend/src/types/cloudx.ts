@@ -41,14 +41,38 @@ export interface ProviderConfigDescriptor {
   status: 'registered' | 'planned';
 }
 
+export interface CloudQuotaSummary {
+  usedBytes: number | null;
+  totalBytes: number | null;
+  availableBytes: number | null;
+  isEstimated: boolean;
+  reportingStatus: 'reported' | 'estimated' | 'unavailable';
+  syncedAt: string | null;
+}
+
+export interface CloudQuotaReport extends CloudQuotaSummary {
+  providerKey: CloudProviderKey;
+  displayName: string;
+  accountEmail?: string;
+  accountId?: string;
+  note?: string;
+}
+
 export interface CloudConnectionStatus {
   providerKey: CloudProviderKey;
   displayName: string;
   authProtocol: 'oauth2' | 'cloudkit';
   credentialsConfigured: boolean;
   connected: boolean;
+  connectionStatus?: 'connected' | 'expired' | 'revoked' | 'error' | 'not_connected';
   accountEmail?: string;
+  accountId?: string;
   connectedAt?: string;
+  expiresAt?: string;
+  hasRefreshToken?: boolean;
+  scopes?: string[];
+  redirectUri?: string;
+  quota?: CloudQuotaSummary;
   missingEnvKeys: string[];
   developerConsoleUrl: string;
   webPortalUrl: string;
@@ -64,6 +88,7 @@ export interface CloudFileEntry {
   isFolder: boolean;
   modifiedAt: string;
   webViewUrl?: string;
+  checksum?: string;
 }
 
 export interface SystemInfoData {

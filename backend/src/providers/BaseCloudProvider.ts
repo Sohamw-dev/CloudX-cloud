@@ -23,9 +23,60 @@ export interface ProviderContext {
   accessToken: string;
 }
 
+export interface CloudFileEntry {
+  id: string;
+  name: string;
+  mimeType: string;
+  size: number;
+  isFolder: boolean;
+  modifiedAt: string;
+  webViewUrl?: string;
+  checksum?: string;
+}
+
+export interface CloudListResult {
+  items: CloudFileEntry[];
+  nextCursor?: string | null;
+}
+
+export interface UploadFilePayload {
+  name: string;
+  mimeType: string;
+  buffer: Buffer;
+  parentId?: string;
+  parentPath?: string;
+}
+
+export interface DownloadFileResult {
+  fileName: string;
+  mimeType: string;
+  size: number;
+  buffer: Buffer;
+}
+
+export interface CloudAccountProfile {
+  accountId: string;
+  email: string;
+  displayName?: string;
+}
+
+export interface CloudQuotaReport {
+  providerKey: CloudProviderKey;
+  displayName: string;
+  usedBytes: number | null;
+  totalBytes: number | null;
+  availableBytes: number | null;
+  isEstimated: boolean;
+  reportingStatus: 'reported' | 'estimated' | 'unavailable';
+  accountEmail?: string;
+  accountId?: string;
+  syncedAt: string;
+  note?: string;
+}
+
 /**
  * Abstract base contract for all cloud storage provider adapters
- * (GoogleDriveProvider, OneDriveProvider, DropboxProvider).
+ * (GoogleDriveProvider, OneDriveProvider, DropboxProvider, ICloudProvider).
  */
 export abstract class BaseCloudProvider {
   public readonly providerKey: CloudProviderKey;
@@ -83,38 +134,55 @@ export abstract class BaseCloudProvider {
     }
   }
 
-  async listFiles(_context: ProviderContext, _options: Record<string, unknown> = {}): Promise<unknown> {
+  async getAccountProfile(_context: ProviderContext): Promise<CloudAccountProfile> {
+    throw ApiError.notImplemented(`${this.displayName}.getAccountProfile() is not implemented`);
+  }
+
+  async listFiles(
+    _context: ProviderContext,
+    _options: Record<string, unknown> = {}
+  ): Promise<CloudListResult> {
     throw ApiError.notImplemented(`${this.displayName}.listFiles() is not implemented`);
   }
 
-  async uploadFile(_context: ProviderContext, _fileInput: unknown): Promise<unknown> {
+  async uploadFile(_context: ProviderContext, _fileInput: UploadFilePayload): Promise<CloudFileEntry> {
     throw ApiError.notImplemented(`${this.displayName}.uploadFile() is not implemented`);
   }
 
-  async downloadFile(_context: ProviderContext, _fileId: string): Promise<unknown> {
+  async downloadFile(_context: ProviderContext, _fileId: string): Promise<DownloadFileResult> {
     throw ApiError.notImplemented(`${this.displayName}.downloadFile() is not implemented`);
   }
 
-  async deleteFile(_context: ProviderContext, _fileId: string): Promise<unknown> {
+  async deleteFile(_context: ProviderContext, _fileId: string): Promise<{ deleted: boolean; id: string }> {
     throw ApiError.notImplemented(`${this.displayName}.deleteFile() is not implemented`);
   }
 
-  async renameFile(_context: ProviderContext, _fileId: string, _newName: string): Promise<unknown> {
+  async renameFile(
+    _context: ProviderContext,
+    _fileId: string,
+    _newName: string
+  ): Promise<CloudFileEntry> {
     this.assertCapability('supportsRename');
     throw ApiError.notImplemented(`${this.displayName}.renameFile() is not implemented`);
   }
 
-  async createFolder(_context: ProviderContext, _folderInput: unknown): Promise<unknown> {
+  async createFolder(
+    _context: ProviderContext,
+    _folderInput: { name: string; parentId?: string; parentPath?: string }
+  ): Promise<CloudFileEntry> {
     this.assertCapability('supportsFolderCreation');
     throw ApiError.notImplemented(`${this.displayName}.createFolder() is not implemented`);
   }
 
-  async getStorageQuota(_context: ProviderContext): Promise<unknown> {
+  async getStorageQuota(_context: ProviderContext): Promise<CloudQuotaReport> {
     this.assertCapability('supportsQuotaReporting');
     throw ApiError.notImplemented(`${this.displayName}.getStorageQuota() is not implemented`);
   }
 
-  async searchFiles(_context: ProviderContext, _queryOptions: Record<string, unknown> = {}): Promise<unknown> {
+  async searchFiles(
+    _context: ProviderContext,
+    _queryOptions: { q?: string; pageSize?: number } = {}
+  ): Promise<CloudListResult> {
     this.assertCapability('supportsSearch');
     throw ApiError.notImplemented(`${this.displayName}.searchFiles() is not implemented`);
   }

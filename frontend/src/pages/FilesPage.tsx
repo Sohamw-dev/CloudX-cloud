@@ -137,6 +137,10 @@ export function FilesPage() {
   // Remote / OAuth / Destination Folder state
   const [connections, setConnections] = useState<CloudConnectionStatus[]>(FALLBACK_PROVIDERS);
   const [remoteItems, setRemoteItems] = useState<CloudFileEntry[]>([]);
+  const [remoteLoading, setRemoteLoading] = useState(false);
+  const [remoteFolderStack, setRemoteFolderStack] = useState<Array<{ id: string; name: string }>>([]);
+  const [newRemoteFolderName, setNewRemoteFolderName] = useState('');
+  const [remoteSearchTerm, setRemoteSearchTerm] = useState('');
   const [remotePathInput, setRemotePathInput] = useState<string>('');
   const [authorizedTargetDir, setAuthorizedTargetDir] = useState<DirectoryHandleLike | null>(null);
   const [uploadStatus, setUploadStatus] = useState<{
@@ -150,6 +154,7 @@ export function FilesPage() {
   useEffect(() => {
     if (paramProvider && paramProvider !== 'all') {
       setTargetProvider(paramProvider);
+      setRemoteFolderStack([]);
     }
   }, [paramProvider]);
 
@@ -189,6 +194,25 @@ export function FilesPage() {
     [connections, targetProvider]
   );
 
+  const currentRemoteFolder = remoteFolderStack[remoteFolderStack.length - 1];
+
+  const reloadRemoteItems = async (providerKey = targetProvider, q?: string) => {
+    setRemoteLoading(true);
+    try {
+      const items = q?.trim()
+        ? await cloudService.searchCloudFiles(providerKey, q.trim())
+        : await cloudService.listCloudFiles(providerKey, {
+            folderId: providerKey !== 'dropbox' ? currentRemoteFolder?.id : undefined,
+            folderPath: providerKey === 'dropbox' ? currentRemoteFolder?.id || remotePathInput : undefined,
+          });
+      setRemoteItems(items);
+    } catch {
+      setRemoteItems([]);
+    } finally {
+      setRemoteLoading(false);
+    }
+  };
+
   // Load remote cloud folder list when selected provider is OAuth-connected
   useEffect(() => {
     let active = true;
@@ -199,21 +223,26 @@ export function FilesPage() {
       };
     }
 
+    setRemoteLoading(true);
     cloudService
       .listCloudFiles(targetProvider, {
-        folderPath: targetProvider === 'dropbox' ? remotePathInput : undefined,
+        folderId: targetProvider !== 'dropbox' ? currentRemoteFolder?.id : undefined,
+        folderPath: targetProvider === 'dropbox' ? currentRemoteFolder?.id || remotePathInput : undefined,
       })
       .then((items) => {
         if (active) setRemoteItems(items);
       })
       .catch(() => {
         if (active) setRemoteItems([]);
+      })
+      .finally(() => {
+        if (active) setRemoteLoading(false);
       });
 
     return () => {
       active = false;
     };
-  }, [activeConnection.connected, targetProvider, remotePathInput]);
+  }, [activeConnection.connected, targetProvider, currentRemoteFolder?.id, remotePathInput]);
 
   // Subfolders directly beneath currentSubfolder
   const childSubfolders = useMemo(() => {
@@ -393,7 +422,10 @@ export function FilesPage() {
         }.`,
       });
 
-      const refreshed = await cloudService.listCloudFiles(targetProvider);
+      const refreshed = await cloudService.listCloudFiles(targetProvider, {
+        folderId: targetProvider !== 'dropbox' ? currentRemoteFolder?.id : undefined,
+        folderPath: targetProvider === 'dropbox' ? currentRemoteFolder?.id || remotePathInput : undefined,
+      });
       setRemoteItems(refreshed);
     } catch (err) {
       const apiErr = err as NormalizedApiError;
@@ -405,6 +437,46 @@ export function FilesPage() {
           apiErr.message || `Upload to ${activeConnection.displayName} requires OAuth authorization.`,
         missingKeys: details?.missingEnvKeys,
       });
+    }
+  };
+
+  const handleCreateRemoteFolder = async () => {
+    if (!newRemoteFolderName.trim()) return;
+    try {
+      await cloudService.createCloudFolder(targetProvider, {
+        name: newRemoteFolderName.trim(),
+        parentId: targetProvider !== 'dropbox' ? currentRemoteFolder?.id : undefined,
+        parentPath:
+          targetProvider === 'dropbox' ? currentRemoteFolder?.id || remotePathInput : undefined,
+      });
+      setNewRemoteFolderName('');
+      await reloadRemoteItems();
+    } catch (err) {
+      const apiErr = err as NormalizedApiError;
+      setUploadStatus({ busy: false, progress: 0, error: apiErr.message });
+    }
+  };
+
+  const handleRenameRemoteFile = async (entry: CloudFileEntry) => {
+    const proposed = window.prompt(`Rename '${entry.name}' to:`, entry.name);
+    if (!proposed || proposed.trim() === entry.name) return;
+    try {
+      await cloudService.renameCloudFile(targetProvider, entry.id, proposed.trim());
+      await reloadRemoteItems(targetProvider, remoteSearchTerm);
+    } catch (err) {
+      const apiErr = err as NormalizedApiError;
+      setUploadStatus({ busy: false, progress: 0, error: apiErr.message });
+    }
+  };
+
+  const handleDeleteRemoteFile = async (entry: CloudFileEntry) => {
+    if (!window.confirm(`Delete '${entry.name}' from ${activeConnection.displayName}?`)) return;
+    try {
+      await cloudService.deleteCloudFile(targetProvider, entry.id);
+      await reloadRemoteItems(targetProvider, remoteSearchTerm);
+    } catch (err) {
+      const apiErr = err as NormalizedApiError;
+      setUploadStatus({ busy: false, progress: 0, error: apiErr.message });
     }
   };
 
@@ -1037,21 +1109,116 @@ export function FilesPage() {
             )}
           </div>
 
-          {activeConnection.connected && remoteItems.length > 0 && (
+          {activeConnection.connected && (
             <div className="rounded-md border border-slate-200 bg-white p-4 dark:border-white/[0.06] dark:bg-[#13161d]">
-              <h3 className="text-xs font-semibold text-slate-900 dark:text-white">
-                Recent Remote Files ({activeConnection.displayName})
-              </h3>
-              <ul className="mt-2 space-y-1.5 text-xs text-slate-600 dark:text-slate-300">
-                {remoteItems.slice(0, 6).map((rf) => (
-                  <li key={rf.id} className="flex items-center justify-between gap-2 truncate">
-                    <span className="truncate">{rf.name}</span>
-                    <span className="shrink-0 text-[11px] text-slate-400">
-                      {rf.isFolder ? 'Folder' : formatBytes(rf.size)}
-                    </span>
-                  </li>
-                ))}
-              </ul>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h3 className="text-xs font-semibold text-slate-900 dark:text-white">
+                  Remote Explorer · {activeConnection.displayName}
+                </h3>
+                {remoteFolderStack.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => setRemoteFolderStack((prev) => prev.slice(0, -1))}
+                    className="text-[11px] font-medium text-sky-500 hover:underline"
+                  >
+                    ← Back
+                  </button>
+                )}
+              </div>
+
+              <div className="mt-2.5 flex gap-1.5">
+                <input
+                  type="text"
+                  value={newRemoteFolderName}
+                  onChange={(e) => setNewRemoteFolderName(e.target.value)}
+                  placeholder="New remote folder..."
+                  autoComplete="off"
+                  className="min-w-0 flex-1 rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] dark:border-white/10 dark:bg-[#0b0d11] dark:text-white"
+                />
+                <button
+                  type="button"
+                  onClick={() => void handleCreateRemoteFolder()}
+                  className="rounded-md bg-[#2563eb] px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-blue-500"
+                >
+                  Create
+                </button>
+              </div>
+
+              <div className="mt-2 flex gap-1.5">
+                <input
+                  type="text"
+                  role="searchbox"
+                  value={remoteSearchTerm}
+                  onChange={(e) => setRemoteSearchTerm(e.target.value)}
+                  placeholder="Search remote..."
+                  autoComplete="off"
+                  className="min-w-0 flex-1 rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] dark:border-white/10 dark:bg-[#0b0d11] dark:text-white"
+                />
+                <button
+                  type="button"
+                  onClick={() => void reloadRemoteItems(targetProvider, remoteSearchTerm)}
+                  className="rounded-md border border-slate-200 px-2.5 py-1 text-[11px] font-medium dark:border-white/10 dark:text-slate-200"
+                >
+                  Find
+                </button>
+              </div>
+
+              {remoteLoading ? (
+                <p className="mt-3 text-[11px] text-slate-500">Loading remote entries...</p>
+              ) : remoteItems.length === 0 ? (
+                <p className="mt-3 text-[11px] text-slate-500">No items in this cloud folder.</p>
+              ) : (
+                <ul className="mt-3 max-h-64 space-y-2 overflow-y-auto text-xs">
+                  {remoteItems.map((rf) => (
+                    <li
+                      key={rf.id}
+                      className="flex items-center justify-between gap-2 rounded-sm border border-slate-100 px-2 py-1.5 dark:border-white/[0.05]"
+                    >
+                      {rf.isFolder ? (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setRemoteFolderStack((prev) => [...prev, { id: rf.id, name: rf.name }])
+                          }
+                          className="inline-flex min-w-0 items-center gap-1.5 truncate font-medium text-sky-600 hover:underline dark:text-[#00B8F4]"
+                        >
+                          <TileFolderIcon className="h-3.5 w-3.5 shrink-0" />
+                          <span className="truncate">{rf.name}</span>
+                        </button>
+                      ) : (
+                        <span className="truncate text-slate-800 dark:text-slate-200">
+                          {rf.name}
+                        </span>
+                      )}
+
+                      <div className="flex shrink-0 items-center gap-1.5 text-[10px]">
+                        {!rf.isFolder && (
+                          <a
+                            href={cloudService.getDownloadUrl(targetProvider, rf.id)}
+                            className="text-sky-500 hover:underline"
+                          >
+                            DL
+                          </a>
+                        )}
+                        <button
+                          type="button"
+                          onClick={() => void handleRenameRemoteFile(rf)}
+                          className="text-slate-500 hover:text-slate-800 dark:hover:text-white"
+                        >
+                          Rename
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => void handleDeleteRemoteFile(rf)}
+                          className="text-rose-500 hover:underline"
+                        >
+                          Delete
+                        </button>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              )}
             </div>
           )}
 

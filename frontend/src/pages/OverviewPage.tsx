@@ -1,11 +1,11 @@
+import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import {
   AppIconTile,
   TileFolderIcon,
   TileRefreshIcon,
   TileSettingsGearIcon,
 } from '../components/common/AppIcons';
-import { useState } from 'react';
-import { Link } from 'react-router-dom';
 import { CategoryPanel } from '../components/dashboard/CategoryCard';
 import { CloudWorkloadCard } from '../components/dashboard/CloudWorkloadCard';
 import { ProviderCard } from '../components/dashboard/ProviderCard';
@@ -16,7 +16,9 @@ import {
   PROVIDER_FREE_TIERS,
 } from '../data/devPreviewData';
 import { useSystemSnapshot } from '../hooks/useSystemSnapshot';
-import type { ProviderCardKey } from '../types/cloudx';
+import { cloudService } from '../services/cloudService';
+import type { CloudConnectionStatus, ProviderCardKey } from '../types/cloudx';
+import { formatBytes } from '../utils/format';
 
 const PROVIDER_CARDS_ORDER: Array<{ key: ProviderCardKey; label: string }> = [
   { key: 'dropbox', label: 'Dropbox' },
@@ -29,6 +31,29 @@ export function OverviewPage() {
   const { status, info, error, refresh } = useSystemSnapshot();
   const [selectedProvider, setSelectedProvider] = useState<ProviderCardKey>('google_drive');
   const [showDevPreview, setShowDevPreview] = useState<boolean>(import.meta.env.DEV);
+  const [liveConnections, setLiveConnections] = useState<Record<string, CloudConnectionStatus>>(
+    {}
+  );
+
+  useEffect(() => {
+    let active = true;
+    cloudService
+      .getConnections()
+      .then((providers) => {
+        if (!active) return;
+        const map: Record<string, CloudConnectionStatus> = {};
+        for (const p of providers) {
+          map[p.providerKey] = p;
+        }
+        setLiveConnections(map);
+      })
+      .catch(() => {
+        // Offline API errors handled by useSystemSnapshot banner
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const backendProvidersByKey = new Map(
     (info?.providers || []).map((provider) => [provider.providerKey, provider])
@@ -37,6 +62,25 @@ export function OverviewPage() {
   const providerCards = PROVIDER_CARDS_ORDER.map((item) => {
     const sample = DEV_PREVIEW_PROVIDERS[item.key];
     const backendDescriptor = backendProvidersByKey.get(item.key);
+    const liveConn = liveConnections[item.key];
+
+    if (liveConn?.connected) {
+      const usedBytes = liveConn.quota?.usedBytes ?? null;
+      const totalBytes = liveConn.quota?.totalBytes ?? null;
+      const pct =
+        usedBytes !== null && totalBytes && totalBytes > 0
+          ? Math.min(100, Math.round((usedBytes / totalBytes) * 100))
+          : 0;
+      return {
+        providerKey: item.key,
+        displayName: item.label,
+        usedLabel: usedBytes !== null ? formatBytes(usedBytes) : 'Live',
+        totalLabel: totalBytes !== null ? formatBytes(totalBytes) : 'Connected',
+        badgeLabel: 'CONNECTED',
+        badgeTone: 'cyan',
+        usagePercent: pct,
+      };
+    }
 
     if (showDevPreview) {
       return {
@@ -56,7 +100,7 @@ export function OverviewPage() {
       usedLabel: '0',
       totalLabel: `${PROVIDER_FREE_TIERS[item.key].limitGb} GB Free`,
       badgeLabel: backendDescriptor?.credentialsConfigured
-        ? 'OAUTH PHASE 2'
+        ? 'READY · OAUTH'
         : item.key === 'icloud'
           ? 'CLOUDKIT · SETUP'
           : 'SETUP NEEDED',

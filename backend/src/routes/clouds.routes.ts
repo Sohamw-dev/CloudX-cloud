@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { z } from 'zod';
 import { env, type AppEnv } from '../config/env.js';
+import { createOptionalAuthMiddleware, type AuthenticatedRequest } from '../middleware/auth.js';
 import { validate } from '../middleware/validate.js';
 import type { CloudProviderKey } from '../models/ConnectedCloudAccount.model.js';
 import { providerRegistry, type ProviderRegistry } from '../providers/ProviderRegistry.js';
@@ -10,6 +11,11 @@ import {
   disconnectCloudProvider,
   getProviderAccessToken,
   listAllCloudConnections,
+  listAllCloudQuotas,
+  recordCloudActivity,
+  refreshProviderToken,
+  resolveOwnerKey,
+  syncProviderQuota,
 } from '../services/cloudOAuth.service.js';
 import { sendSuccess } from '../utils/ApiResponse.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
@@ -34,7 +40,10 @@ export function createCloudRoutes({
   registry = providerRegistry,
 }: CloudRoutesDeps = {}) {
   const router = Router();
+  const optionalAuth = createOptionalAuthMiddleware(config);
   const frontendOrigin = config.allowedOrigins[0] || 'http://localhost:5173';
+
+  router.use(optionalAuth);
 
   /**
    * @openapi
@@ -42,19 +51,67 @@ export function createCloudRoutes({
    *   get:
    *     tags:
    *       - Clouds
-   *     summary: List cloud provider OAuth setup & live connection states
+   *     summary: List cloud provider OAuth setup, connection state, and reported quota
    *     responses:
    *       200:
    *         description: Connection states retrieved
    */
-  router.get('/connections', (_req, res) => {
-    return sendSuccess(res, {
-      message: 'Cloud provider connection statuses retrieved',
-      data: {
-        providers: listAllCloudConnections(config),
-      },
-    });
-  });
+  router.get(
+    '/connections',
+    asyncHandler(async (req, res) => {
+      const ownerKey = resolveOwnerKey((req as AuthenticatedRequest).user?.sub);
+      const providers = await listAllCloudConnections(config, ownerKey);
+      return sendSuccess(res, {
+        message: 'Cloud provider connection statuses retrieved',
+        data: { providers },
+      });
+    })
+  );
+
+  /**
+   * @openapi
+   * /clouds/quotas:
+   *   get:
+   *     tags:
+   *       - Clouds
+   *     summary: Retrieve independent per-provider storage quotas (never pooled)
+   *     responses:
+   *       200:
+   *         description: Per-provider quota summaries retrieved
+   */
+  router.get(
+    '/quotas',
+    asyncHandler(async (req, res) => {
+      const ownerKey = resolveOwnerKey((req as AuthenticatedRequest).user?.sub);
+      const quotas = await listAllCloudQuotas(config, ownerKey);
+      return sendSuccess(res, {
+        message: 'Per-provider storage quotas retrieved',
+        data: { quotas, pooled: false },
+      });
+    })
+  );
+
+  /**
+   * @openapi
+   * /clouds/{provider}/quota:
+   *   get:
+   *     tags:
+   *       - Clouds
+   *     summary: Sync live storage quota for a connected cloud provider
+   */
+  router.get(
+    '/:provider/quota',
+    validate({ params: providerParamsSchema }),
+    asyncHandler(async (req, res) => {
+      const provider = req.params.provider as CloudProviderKey;
+      const ownerKey = resolveOwnerKey((req as AuthenticatedRequest).user?.sub);
+      const quota = await syncProviderQuota(provider, config, ownerKey);
+      return sendSuccess(res, {
+        message: `${provider} quota status retrieved`,
+        data: quota,
+      });
+    })
+  );
 
   /**
    * @openapi
@@ -63,25 +120,14 @@ export function createCloudRoutes({
    *     tags:
    *       - Clouds
    *     summary: Generate PKCE OAuth 2.0 authorization URL for a provider
-   *     parameters:
-   *       - in: path
-   *         name: provider
-   *         required: true
-   *         schema:
-   *           type: string
-   *           enum: [google_drive, onedrive, dropbox, icloud]
-   *     responses:
-   *       200:
-   *         description: Authorization URL generated
-   *       400:
-   *         description: Missing provider OAuth credentials in environment
    */
   router.get(
     '/:provider/oauth/url',
     validate({ params: providerParamsSchema }),
     (req, res) => {
       const provider = req.params.provider as CloudProviderKey;
-      const result = createOAuthAuthorizationUrl(provider, config);
+      const ownerKey = resolveOwnerKey((req as AuthenticatedRequest).user?.sub);
+      const result = createOAuthAuthorizationUrl(provider, config, ownerKey);
       return sendSuccess(res, {
         message: 'OAuth 2.0 PKCE authorization URL generated',
         data: result,
@@ -123,17 +169,40 @@ export function createCloudRoutes({
     })
   );
 
+  /**
+   * @openapi
+   * /clouds/{provider}/refresh:
+   *   post:
+   *     tags:
+   *       - Clouds
+   *     summary: Refresh OAuth access token for a connected cloud provider
+   */
+  router.post(
+    '/:provider/refresh',
+    validate({ params: providerParamsSchema }),
+    asyncHandler(async (req, res) => {
+      const provider = req.params.provider as CloudProviderKey;
+      const ownerKey = resolveOwnerKey((req as AuthenticatedRequest).user?.sub);
+      const updated = await refreshProviderToken(provider, config, ownerKey);
+      return sendSuccess(res, {
+        message: `${updated.displayName} OAuth token refreshed`,
+        data: updated,
+      });
+    })
+  );
+
   router.delete(
     '/:provider/connection',
     validate({ params: providerParamsSchema }),
-    (req, res) => {
+    asyncHandler(async (req, res) => {
       const provider = req.params.provider as CloudProviderKey;
-      disconnectCloudProvider(provider);
+      const ownerKey = resolveOwnerKey((req as AuthenticatedRequest).user?.sub);
+      await disconnectCloudProvider(provider, ownerKey);
       return sendSuccess(res, {
         message: `${provider} disconnected cleanly`,
         data: { providerKey: provider, connected: false },
       });
-    }
+    })
   );
 
   router.get(
@@ -141,20 +210,44 @@ export function createCloudRoutes({
     validate({ params: providerParamsSchema }),
     asyncHandler(async (req, res) => {
       const provider = req.params.provider as CloudProviderKey;
-      const accessToken = getProviderAccessToken(provider, config);
+      const ownerKey = resolveOwnerKey((req as AuthenticatedRequest).user?.sub);
+      const accessToken = await getProviderAccessToken(provider, config, ownerKey);
       const adapter = registry.get(provider);
 
       const folderId = typeof req.query.folderId === 'string' ? req.query.folderId : undefined;
       const folderPath = typeof req.query.folderPath === 'string' ? req.query.folderPath : undefined;
+      const pageToken = typeof req.query.pageToken === 'string' ? req.query.pageToken : undefined;
       const q = typeof req.query.q === 'string' ? req.query.q : undefined;
 
       const result = await adapter.listFiles(
-        { userId: 'oauth-session', connectionId: provider, accessToken },
-        { folderId, folderPath, q }
+        { userId: ownerKey, connectionId: provider, accessToken },
+        { folderId, folderPath, pageToken, q }
       );
 
       return sendSuccess(res, {
         message: 'Cloud folder contents retrieved',
+        data: result,
+      });
+    })
+  );
+
+  router.get(
+    '/:provider/search',
+    validate({ params: providerParamsSchema }),
+    asyncHandler(async (req, res) => {
+      const provider = req.params.provider as CloudProviderKey;
+      const ownerKey = resolveOwnerKey((req as AuthenticatedRequest).user?.sub);
+      const accessToken = await getProviderAccessToken(provider, config, ownerKey);
+      const adapter = registry.get(provider);
+
+      const q = typeof req.query.q === 'string' ? req.query.q : '';
+      const result = await adapter.searchFiles(
+        { userId: ownerKey, connectionId: provider, accessToken },
+        { q }
+      );
+
+      return sendSuccess(res, {
+        message: 'Cloud search completed',
         data: result,
       });
     })
@@ -165,13 +258,22 @@ export function createCloudRoutes({
     validate({ params: providerParamsSchema, body: createFolderBodySchema }),
     asyncHandler(async (req, res) => {
       const provider = req.params.provider as CloudProviderKey;
-      const accessToken = getProviderAccessToken(provider, config);
+      const ownerKey = resolveOwnerKey((req as AuthenticatedRequest).user?.sub);
+      const accessToken = await getProviderAccessToken(provider, config, ownerKey);
       const adapter = registry.get(provider);
 
+      const body = req.body as { name: string; parentId?: string; parentPath?: string };
       const created = await adapter.createFolder(
-        { userId: 'oauth-session', connectionId: provider, accessToken },
-        req.body as { name: string; parentId?: string; parentPath?: string }
+        { userId: ownerKey, connectionId: provider, accessToken },
+        body
       );
+
+      await recordCloudActivity({
+        ownerKey,
+        action: 'cloud.folder.created',
+        provider,
+        metadata: { folderName: body.name },
+      });
 
       return sendSuccess(res, {
         statusCode: 201,

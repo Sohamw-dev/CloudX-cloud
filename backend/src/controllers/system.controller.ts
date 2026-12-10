@@ -89,8 +89,8 @@ export function createSystemController({
         assistantName: 'CloudX Intelligence',
         apiVersion: config.API_VERSION,
         currentPhase: {
-          number: 1,
-          name: 'Project Foundation & Authentication Base',
+          number: 2,
+          name: 'Cloud Provider Architecture & OAuth 2.0 Integrations',
         },
         securityConfig: {
           jwtConfigured: Boolean(config.JWT_ACCESS_SECRET && config.JWT_REFRESH_SECRET),

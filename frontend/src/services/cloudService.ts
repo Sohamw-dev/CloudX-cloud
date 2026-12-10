@@ -1,5 +1,10 @@
 import { apiClient } from './apiClient';
-import type { CloudConnectionStatus, CloudFileEntry, CloudProviderKey } from '../types/cloudx';
+import type {
+  CloudConnectionStatus,
+  CloudFileEntry,
+  CloudProviderKey,
+  CloudQuotaReport,
+} from '../types/cloudx';
 
 interface ApiEnvelope<T> {
   success: boolean;
@@ -15,9 +20,26 @@ export const cloudService = {
     return res.data.data.providers;
   },
 
+  async getQuotas(): Promise<CloudQuotaReport[]> {
+    const res = await apiClient.get<ApiEnvelope<{ quotas: CloudQuotaReport[] }>>('/clouds/quotas');
+    return res.data.data.quotas;
+  },
+
+  async syncProviderQuota(provider: CloudProviderKey): Promise<CloudQuotaReport> {
+    const res = await apiClient.get<ApiEnvelope<CloudQuotaReport>>(`/clouds/${provider}/quota`);
+    return res.data.data;
+  },
+
   async getOAuthUrl(provider: CloudProviderKey): Promise<{ authUrl: string; state: string }> {
     const res = await apiClient.get<ApiEnvelope<{ authUrl: string; state: string }>>(
       `/clouds/${provider}/oauth/url`
+    );
+    return res.data.data;
+  },
+
+  async refreshConnection(provider: CloudProviderKey): Promise<CloudConnectionStatus> {
+    const res = await apiClient.post<ApiEnvelope<CloudConnectionStatus>>(
+      `/clouds/${provider}/refresh`
     );
     return res.data.data;
   },
@@ -28,11 +50,19 @@ export const cloudService = {
 
   async listCloudFiles(
     provider: CloudProviderKey,
-    options: { folderId?: string; folderPath?: string; q?: string } = {}
+    options: { folderId?: string; folderPath?: string; pageToken?: string; q?: string } = {}
   ): Promise<CloudFileEntry[]> {
     const res = await apiClient.get<ApiEnvelope<{ items: CloudFileEntry[] }>>(
       `/clouds/${provider}/files`,
       { params: options }
+    );
+    return res.data.data.items;
+  },
+
+  async searchCloudFiles(provider: CloudProviderKey, q: string): Promise<CloudFileEntry[]> {
+    const res = await apiClient.get<ApiEnvelope<{ items: CloudFileEntry[] }>>(
+      `/clouds/${provider}/search`,
+      { params: { q } }
     );
     return res.data.data.items;
   },
@@ -78,5 +108,37 @@ export const cloudService = {
       },
     });
     return res.data.data;
+  },
+
+  async renameCloudFile(
+    provider: CloudProviderKey,
+    fileId: string,
+    name: string
+  ): Promise<CloudFileEntry> {
+    const encodedId = encodeURIComponent(fileId);
+    const res = await apiClient.patch<ApiEnvelope<CloudFileEntry>>(
+      `/files/${provider}/${encodedId}/rename`,
+      { name },
+      { params: { path: fileId } }
+    );
+    return res.data.data;
+  },
+
+  async deleteCloudFile(
+    provider: CloudProviderKey,
+    fileId: string
+  ): Promise<{ deleted: boolean; id: string }> {
+    const encodedId = encodeURIComponent(fileId);
+    const res = await apiClient.delete<ApiEnvelope<{ deleted: boolean; id: string }>>(
+      `/files/${provider}/${encodedId}`,
+      { params: { path: fileId } }
+    );
+    return res.data.data;
+  },
+
+  getDownloadUrl(provider: CloudProviderKey, fileId: string): string {
+    const encodedId = encodeURIComponent(fileId);
+    const base = import.meta.env.VITE_API_BASE_URL || '/api/v1';
+    return `${base}/files/${provider}/${encodedId}/download?path=${encodedId}`;
   },
 };

@@ -17,13 +17,17 @@ import type {
   CloudProviderKey,
   NormalizedApiError,
 } from '../types/cloudx';
+import { formatBytes } from '../utils/format';
 
 export function CloudsPage() {
   const { status, info, error, refresh } = useSystemSnapshot();
   const [liveConnections, setLiveConnections] = useState<
     Record<string, CloudConnectionStatus>
   >({});
-  const [actionAlert, setActionAlert] = useState<string | null>(null);
+  const [busyProvider, setBusyProvider] = useState<string | null>(null);
+  const [actionAlert, setActionAlert] = useState<{ type: 'error' | 'info'; text: string } | null>(
+    null
+  );
 
   const fetchConnections = async () => {
     try {
@@ -34,7 +38,7 @@ export function CloudsPage() {
       }
       setLiveConnections(map);
     } catch {
-      // Ignore network errors cleanly; systemSnapshot already renders honest state
+      // SystemSnapshot already reports offline API state
     }
   };
 
@@ -51,7 +55,7 @@ export function CloudsPage() {
         setLiveConnections(map);
       })
       .catch(() => {
-        // Fallback silently; useSystemSnapshot displays error banner if API offline
+        // Ignore network errors cleanly in standalone/test mode
       });
     return () => {
       active = false;
@@ -60,23 +64,81 @@ export function CloudsPage() {
 
   const handleConnect = async (providerKey: CloudProviderKey) => {
     setActionAlert(null);
+    setBusyProvider(providerKey);
     try {
       const { authUrl } = await cloudService.getOAuthUrl(providerKey);
       window.location.assign(authUrl);
     } catch (err) {
       const apiErr = err as NormalizedApiError;
-      setActionAlert(apiErr.message || 'Unable to start OAuth authorization flow.');
+      setActionAlert({
+        type: 'error',
+        text: apiErr.message || 'Unable to start OAuth authorization flow.',
+      });
+    } finally {
+      setBusyProvider(null);
     }
   };
 
-  const handleDisconnect = async (providerKey: CloudProviderKey) => {
+  const handleRefreshToken = async (providerKey: CloudProviderKey) => {
     setActionAlert(null);
+    setBusyProvider(providerKey);
+    try {
+      const updated = await cloudService.refreshConnection(providerKey);
+      setLiveConnections((prev) => ({ ...prev, [providerKey]: updated }));
+      setActionAlert({
+        type: 'info',
+        text: `Refreshed OAuth access token for ${updated.displayName}.`,
+      });
+    } catch (err) {
+      const apiErr = err as NormalizedApiError;
+      setActionAlert({
+        type: 'error',
+        text: apiErr.message || 'Unable to refresh provider token.',
+      });
+    } finally {
+      setBusyProvider(null);
+    }
+  };
+
+  const handleSyncQuota = async (providerKey: CloudProviderKey) => {
+    setActionAlert(null);
+    setBusyProvider(providerKey);
+    try {
+      await cloudService.syncProviderQuota(providerKey);
+      await fetchConnections();
+      setActionAlert({
+        type: 'info',
+        text: 'Synchronized live provider storage quota.',
+      });
+    } catch (err) {
+      const apiErr = err as NormalizedApiError;
+      setActionAlert({
+        type: 'error',
+        text: apiErr.message || 'Unable to retrieve storage quota.',
+      });
+    } finally {
+      setBusyProvider(null);
+    }
+  };
+
+  const handleDisconnect = async (providerKey: CloudProviderKey, displayName: string) => {
+    setActionAlert(null);
+    setBusyProvider(providerKey);
     try {
       await cloudService.disconnect(providerKey);
       await fetchConnections();
+      setActionAlert({
+        type: 'info',
+        text: `Disconnected ${displayName}. Stored tokens have been cleared.`,
+      });
     } catch (err) {
       const apiErr = err as NormalizedApiError;
-      setActionAlert(apiErr.message || 'Unable to disconnect cloud session.');
+      setActionAlert({
+        type: 'error',
+        text: apiErr.message || 'Unable to disconnect cloud session.',
+      });
+    } finally {
+      setBusyProvider(null);
     }
   };
 
@@ -88,8 +150,8 @@ export function CloudsPage() {
             Connected Clouds
           </h1>
           <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
-            Authorize accounts via OAuth 2.0 + PKCE. CloudX never collects cloud passwords and
-            never claims providers are connected before real OAuth verification.
+            Authorize accounts via OAuth 2.0 + PKCE. Refresh tokens are encrypted at rest with
+            AES-256-GCM and quotas are reported independently per provider.
           </p>
         </div>
 
@@ -119,9 +181,13 @@ export function CloudsPage() {
       {actionAlert && (
         <div
           role="alert"
-          className="rounded-md border border-amber-500/35 bg-amber-500/10 p-4 text-xs text-amber-800 dark:text-amber-300"
+          className={`rounded-md border p-4 text-xs ${
+            actionAlert.type === 'info'
+              ? 'border-emerald-500/35 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
+              : 'border-amber-500/35 bg-amber-500/10 text-amber-800 dark:text-amber-300'
+          }`}
         >
-          {actionAlert}
+          {actionAlert.text}
         </div>
       )}
 
@@ -130,6 +196,13 @@ export function CloudsPage() {
           const live = liveConnections[provider.providerKey];
           const isConnected = Boolean(live?.connected);
           const badgeStatus = isConnected ? 'connected' : provider.integrationStatus;
+          const quota = live?.quota;
+          const hasReportedQuota =
+            quota?.reportingStatus === 'reported' && quota.usedBytes !== null;
+          const pct =
+            hasReportedQuota && quota?.totalBytes
+              ? Math.min(100, Math.round(((quota.usedBytes || 0) / quota.totalBytes) * 100))
+              : 0;
 
           return (
             <div
@@ -159,37 +232,91 @@ export function CloudsPage() {
                 <p className="mt-1 text-xs font-medium text-sky-700 dark:text-[#00B8F4]">
                   Official Free Plan: {PROVIDER_FREE_TIERS[provider.providerKey]?.limitLabel}
                 </p>
-                <p className="mt-1.5 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
-                  {isConnected
-                    ? 'Active OAuth 2.0 session stored with AES-256-GCM encryption.'
-                    : provider.limitationsNote
+
+                {live?.accountEmail && (
+                  <p className="mt-1 truncate text-xs font-medium text-slate-700 dark:text-slate-200">
+                    Account: {live.accountEmail}
+                  </p>
+                )}
+
+                {hasReportedQuota ? (
+                  <div className="mt-3 space-y-1.5 rounded-md border border-slate-200 bg-slate-50 p-2.5 dark:border-white/10 dark:bg-[#0b0d11]">
+                    <div className="flex items-center justify-between text-[11px]">
+                      <span className="text-slate-500 dark:text-slate-400">Live Quota</span>
+                      <span className="font-semibold text-slate-900 dark:text-white">
+                        {formatBytes(quota?.usedBytes || 0)}
+                        {quota?.totalBytes ? ` / ${formatBytes(quota.totalBytes)}` : ''}
+                      </span>
+                    </div>
+                    {quota?.totalBytes && (
+                      <div className="h-1.5 w-full overflow-hidden rounded-sm bg-slate-200 dark:bg-white/10">
+                        <div className="h-full bg-[#00B8F4]" style={{ width: `${pct}%` }} />
+                      </div>
+                    )}
+                  </div>
+                ) : (
+                  <p className="mt-2 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+                    {provider.limitationsNote
                       ? provider.limitationsNote
                       : provider.credentialsConfigured
-                        ? 'OAuth client credentials detected in backend/.env. Ready to authorize via OAuth 2.0 + PKCE.'
+                        ? 'OAuth client credentials verified in backend/.env. Authorize to access files and live quota.'
                         : 'OAuth client credentials are not configured in backend/.env yet.'}
-                </p>
+                  </p>
+                )}
 
                 {live && !live.credentialsConfigured && live.missingEnvKeys.length > 0 && (
-                  <p className="mt-2 text-[11px] text-slate-500 dark:text-slate-400">
-                    Missing: <code>{live.missingEnvKeys.join(', ')}</code>
-                  </p>
+                  <div className="mt-2 space-y-1 text-[11px] text-slate-500 dark:text-slate-400">
+                    <p>
+                      Missing: <code>{live.missingEnvKeys.join(', ')}</code>
+                    </p>
+                    {live.redirectUri && (
+                      <p className="truncate">
+                        Callback: <code>{live.redirectUri}</code>
+                      </p>
+                    )}
+                  </div>
                 )}
               </div>
 
               <div className="mt-5 space-y-2">
                 {isConnected ? (
-                  <button
-                    type="button"
-                    onClick={() => void handleDisconnect(provider.providerKey)}
-                    className="inline-flex w-full items-center justify-center gap-2 rounded-md border border-slate-300 bg-slate-100 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-200 dark:border-white/15 dark:bg-white/10 dark:text-white"
-                  >
-                    Disconnect Session
-                  </button>
+                  <>
+                    <div className="grid grid-cols-2 gap-2">
+                      <button
+                        type="button"
+                        disabled={busyProvider === provider.providerKey}
+                        onClick={() => void handleSyncQuota(provider.providerKey)}
+                        className="rounded-md border border-slate-200 bg-slate-50 py-1.5 text-[11px] font-semibold text-slate-700 hover:bg-slate-100 dark:border-white/10 dark:bg-white/5 dark:text-slate-200"
+                      >
+                        Sync Quota
+                      </button>
+                      <button
+                        type="button"
+                        disabled={busyProvider === provider.providerKey || !live?.hasRefreshToken}
+                        onClick={() => void handleRefreshToken(provider.providerKey)}
+                        className="rounded-md border border-slate-200 bg-slate-50 py-1.5 text-[11px] font-semibold text-slate-700 hover:bg-slate-100 disabled:opacity-45 dark:border-white/10 dark:bg-white/5 dark:text-slate-200"
+                      >
+                        Refresh Token
+                      </button>
+                    </div>
+                    <button
+                      type="button"
+                      disabled={busyProvider === provider.providerKey}
+                      onClick={() =>
+                        void handleDisconnect(provider.providerKey, provider.displayName)
+                      }
+                      className="inline-flex w-full items-center justify-center gap-2 rounded-md border border-slate-300 bg-slate-100 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-200 dark:border-white/15 dark:bg-white/10 dark:text-white"
+                    >
+                      Disconnect Account
+                    </button>
+                  </>
                 ) : provider.authProtocol === 'oauth2' ? (
                   <button
                     type="button"
+                    disabled={
+                      !provider.credentialsConfigured || busyProvider === provider.providerKey
+                    }
                     onClick={() => void handleConnect(provider.providerKey)}
-                    disabled={!provider.credentialsConfigured}
                     className={`inline-flex w-full items-center justify-center gap-2 rounded-md py-2 text-xs font-semibold transition ${
                       provider.credentialsConfigured
                         ? 'bg-[#2563eb] text-white hover:bg-blue-500'

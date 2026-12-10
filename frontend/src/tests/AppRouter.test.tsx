@@ -1,6 +1,6 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { AuthProvider } from '../context/AuthContext';
 import { ThemeProvider } from '../context/ThemeContext';
 import { AppRouter } from '../routes/AppRouter';
@@ -96,6 +96,10 @@ const MOCK_SNAPSHOT = {
 };
 
 describe('AppRouter & CloudX Pages', () => {
+  beforeEach(() => {
+    vi.spyOn(cloudService, 'getConnections').mockResolvedValue([]);
+  });
+
   it('renders OverviewPage with Personal Clouds workspace and live provider snapshot', async () => {
     vi.spyOn(systemService, 'getPlatformSnapshot').mockResolvedValue(MOCK_SNAPSHOT);
 
