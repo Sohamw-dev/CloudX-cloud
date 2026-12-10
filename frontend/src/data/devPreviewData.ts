@@ -1,4 +1,4 @@
-import type { ProviderCardKey } from '../types/cloudx';
+import type { CloudProviderKey, ProviderCardKey } from '../types/cloudx';
 
 export interface DevProviderSample {
   usedLabel: string;
@@ -50,21 +50,15 @@ export interface DevCategorySample {
   filesCount: string;
   sizeLabel: string;
   percent: number;
-  dotsFilled: number;
-  extraMembers: number;
-  tone: 'cyan' | 'blue' | 'slate' | 'ice';
 }
 
 export const DEV_PREVIEW_CATEGORIES: DevCategorySample[] = [
   {
     id: 'images',
     title: 'Images',
-    filesCount: '1 221',
+    filesCount: '1,221',
     sizeLabel: '30 GB',
     percent: 31,
-    dotsFilled: 2,
-    extraMembers: 12,
-    tone: 'cyan',
   },
   {
     id: 'video',
@@ -72,67 +66,63 @@ export const DEV_PREVIEW_CATEGORIES: DevCategorySample[] = [
     filesCount: '863',
     sizeLabel: '30 GB',
     percent: 42,
-    dotsFilled: 3,
-    extraMembers: 6,
-    tone: 'blue',
   },
   {
     id: 'apps',
     title: 'Apps',
-    filesCount: '1 243',
+    filesCount: '1,243',
     sizeLabel: '30 GB',
     percent: 28,
-    dotsFilled: 2,
-    extraMembers: 11,
-    tone: 'ice',
   },
   {
     id: 'audio',
     title: 'Audio',
-    filesCount: '6 743',
+    filesCount: '6,743',
     sizeLabel: '30 GB',
     percent: 54,
-    dotsFilled: 4,
-    extraMembers: 4,
-    tone: 'slate',
   },
 ];
 
-export const DEV_PREVIEW_WORKLOAD = [
+export interface DevWorkloadRow {
+  id: string;
+  name: string;
+  provider: CloudProviderKey;
+  category: 'video' | 'apps' | 'audio' | 'images';
+  size: string;
+  modifiedAt: string;
+}
+
+export const DEV_PREVIEW_WORKLOAD: DevWorkloadRow[] = [
   {
     id: 'wl-1',
-    name: 'vid00933243443324.mp4',
-    provider: 'google_drive' as const,
-    category: 'video' as const,
+    name: 'CloudX_Architecture_Demo.mp4',
+    provider: 'google_drive',
+    category: 'video',
     size: '454 MB',
-    duration: '32 min',
-    date: '12.12.2026',
-    owner: 'Sample User',
+    modifiedAt: '12 Dec 2026',
   },
   {
     id: 'wl-2',
     name: 'ML_Semester_Notes_Bundle.zip',
-    provider: 'dropbox' as const,
-    category: 'apps' as const,
+    provider: 'dropbox',
+    category: 'apps',
     size: '182 MB',
-    duration: '14 min',
-    date: '12.12.2026',
-    owner: 'Sample User',
+    modifiedAt: '11 Dec 2026',
   },
   {
     id: 'wl-3',
-    name: 'CloudX_Architecture_Brief.wav',
-    provider: 'onedrive' as const,
-    category: 'audio' as const,
+    name: 'Quarterly_Infra_Review.wav',
+    provider: 'onedrive',
+    category: 'audio',
     size: '96 MB',
-    duration: '08 min',
-    date: '12.12.2026',
-    owner: 'Sample User',
+    modifiedAt: '09 Dec 2026',
   },
-];
-
-export const WORKSPACE_AVATARS = [
-  { id: 'u1', initials: 'SW', gradient: 'from-[#00B8F4] to-[#2563eb]' },
-  { id: 'u2', initials: 'AK', gradient: 'from-slate-700 to-slate-900' },
-  { id: 'u3', initials: 'MR', gradient: 'from-sky-500 to-blue-700' },
+  {
+    id: 'wl-4',
+    name: 'UI_Spec_Export_v2.png',
+    provider: 'icloud',
+    category: 'images',
+    size: '24 MB',
+    modifiedAt: '08 Dec 2026',
+  },
 ];

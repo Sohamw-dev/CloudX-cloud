@@ -123,17 +123,15 @@ export function OverviewPage() {
 
             <div
               aria-label="File categories"
-              className="rounded-md border border-slate-200 bg-white/80 p-3.5 shadow-sm dark:border-white/[0.05] dark:bg-[#101319]"
+              className="grid grid-cols-2 gap-3.5 xl:grid-cols-4"
             >
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
-                {DEV_PREVIEW_CATEGORIES.map((category) => (
-                  <CategoryCard
-                    key={category.id}
-                    category={category}
-                    showSampleMetrics={showDevPreview}
-                  />
-                ))}
-              </div>
+              {DEV_PREVIEW_CATEGORIES.map((category) => (
+                <CategoryCard
+                  key={category.id}
+                  category={category}
+                  showSampleMetrics={showDevPreview}
+                />
+              ))}
             </div>
 
             <CloudWorkloadCard showSampleMetrics={showDevPreview} />
