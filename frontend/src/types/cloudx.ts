@@ -91,6 +91,44 @@ export interface CloudFileEntry {
   checksum?: string;
 }
 
+export type UnifiedFileCategory = 'folders' | 'images' | 'video' | 'audio' | 'apps' | 'docs';
+export type UnifiedSortBy = 'name' | 'size' | 'modifiedAt';
+export type UnifiedSortOrder = 'asc' | 'desc';
+
+export interface UnifiedFileItem extends CloudFileEntry {
+  providerKey: CloudProviderKey;
+  providerLabel: string;
+  category: UnifiedFileCategory;
+}
+
+export interface UnifiedFilesResponse {
+  items: UnifiedFileItem[];
+  totalItems: number;
+  page: number;
+  pageSize: number;
+  totalPages: number;
+  connectedProviders: CloudProviderKey[];
+  providerErrors: Array<{ providerKey: CloudProviderKey; message: string }>;
+}
+
+export interface DuplicateCheckResult {
+  checked: boolean;
+  isDuplicate: boolean;
+  matches: CloudFileEntry[];
+  reason?: string;
+}
+
+export interface FileActivityRecord {
+  id: string;
+  action: string;
+  provider: CloudProviderKey | 'system';
+  fileName: string;
+  size?: number;
+  status: 'success' | 'failure' | 'pending';
+  errorMessage?: string;
+  timestamp: string;
+}
+
 export interface SystemInfoData {
   platform: string;
   brandName: string;

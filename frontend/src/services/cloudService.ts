@@ -4,6 +4,12 @@ import type {
   CloudFileEntry,
   CloudProviderKey,
   CloudQuotaReport,
+  DuplicateCheckResult,
+  FileActivityRecord,
+  UnifiedFileCategory,
+  UnifiedFilesResponse,
+  UnifiedSortBy,
+  UnifiedSortOrder,
 } from '../types/cloudx';
 
 interface ApiEnvelope<T> {
@@ -46,6 +52,43 @@ export const cloudService = {
 
   async disconnect(provider: CloudProviderKey): Promise<void> {
     await apiClient.delete(`/clouds/${provider}/connection`);
+  },
+
+  async listUnifiedFiles(params: {
+    provider?: CloudProviderKey | 'all';
+    q?: string;
+    type?: UnifiedFileCategory | 'all';
+    sortBy?: UnifiedSortBy;
+    sortOrder?: UnifiedSortOrder;
+    page?: number;
+    pageSize?: number;
+    folderId?: string;
+    folderPath?: string;
+  } = {}): Promise<UnifiedFilesResponse> {
+    const res = await apiClient.get<ApiEnvelope<UnifiedFilesResponse>>('/files', { params });
+    return res.data.data;
+  },
+
+  async getFileActivity(limit = 20): Promise<FileActivityRecord[]> {
+    const res = await apiClient.get<ApiEnvelope<{ items: FileActivityRecord[] }>>(
+      '/files/activity',
+      { params: { limit } }
+    );
+    return res.data.data.items;
+  },
+
+  async checkDuplicate(payload: {
+    provider: CloudProviderKey;
+    fileName: string;
+    size?: number;
+    folderId?: string;
+    folderPath?: string;
+  }): Promise<DuplicateCheckResult> {
+    const res = await apiClient.post<ApiEnvelope<DuplicateCheckResult>>(
+      '/files/check-duplicate',
+      payload
+    );
+    return res.data.data;
   },
 
   async listCloudFiles(
@@ -134,6 +177,27 @@ export const cloudService = {
       { params: { path: fileId } }
     );
     return res.data.data;
+  },
+
+  async downloadCloudFileBlob(
+    provider: CloudProviderKey,
+    fileId: string,
+    fallbackName: string
+  ): Promise<{ blob: Blob; fileName: string; mimeType: string }> {
+    const encodedId = encodeURIComponent(fileId);
+    const res = await apiClient.get<Blob>(`/files/${provider}/${encodedId}/download`, {
+      params: { path: fileId },
+      responseType: 'blob',
+      timeout: 60000,
+    });
+    const headerName = res.headers['x-file-name'];
+    const resolvedName =
+      typeof headerName === 'string' && headerName ? decodeURIComponent(headerName) : fallbackName;
+    const mimeType =
+      (typeof res.headers['content-type'] === 'string' && res.headers['content-type']) ||
+      res.data.type ||
+      'application/octet-stream';
+    return { blob: res.data, fileName: resolvedName, mimeType };
   },
 
   getDownloadUrl(provider: CloudProviderKey, fileId: string): string {

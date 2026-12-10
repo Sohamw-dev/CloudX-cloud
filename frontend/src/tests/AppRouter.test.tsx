@@ -98,6 +98,16 @@ const MOCK_SNAPSHOT = {
 describe('AppRouter & CloudX Pages', () => {
   beforeEach(() => {
     vi.spyOn(cloudService, 'getConnections').mockResolvedValue([]);
+    vi.spyOn(cloudService, 'getFileActivity').mockResolvedValue([]);
+    vi.spyOn(cloudService, 'listUnifiedFiles').mockResolvedValue({
+      items: [],
+      totalItems: 0,
+      page: 1,
+      pageSize: 15,
+      totalPages: 1,
+      connectedProviders: [],
+      providerErrors: [],
+    });
   });
 
   it('renders OverviewPage with Personal Clouds workspace and live provider snapshot', async () => {

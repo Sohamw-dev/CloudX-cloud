@@ -22,9 +22,9 @@ const MOCK_CONNECTIONS = [
     providerKey: 'dropbox' as const,
     displayName: 'Dropbox',
     authProtocol: 'oauth2' as const,
-    credentialsConfigured: false,
-    connected: false,
-    missingEnvKeys: ['DROPBOX_CLIENT_ID', 'DROPBOX_CLIENT_SECRET', 'DROPBOX_REDIRECT_URI'],
+    credentialsConfigured: true,
+    connected: true,
+    missingEnvKeys: [],
     developerConsoleUrl: 'https://www.dropbox.com/developers/apps',
     webPortalUrl: 'https://www.dropbox.com/home',
     supportsDirectOAuthUpload: true,
@@ -44,15 +44,39 @@ const MOCK_CONNECTIONS = [
   },
 ];
 
-describe('FilesPage Folder Access & Multi-Cloud Upload Workspace', () => {
+describe('FilesPage Phase 3 Unified Explorer & Smart Upload', () => {
   afterEach(() => {
     cleanup();
     vi.restoreAllMocks();
   });
 
-  it('loads selected folder files, navigates subfolders, and uploads to connected Google Drive', async () => {
+  it('loads selected folder files, warns on duplicate, and uploads to connected Google Drive', async () => {
     vi.spyOn(cloudService, 'getConnections').mockResolvedValue(MOCK_CONNECTIONS);
-    vi.spyOn(cloudService, 'listCloudFiles').mockResolvedValue([]);
+    vi.spyOn(cloudService, 'listUnifiedFiles').mockResolvedValue({
+      items: [],
+      totalItems: 0,
+      page: 1,
+      pageSize: 15,
+      totalPages: 1,
+      connectedProviders: ['google_drive', 'dropbox'],
+      providerErrors: [],
+    });
+    vi.spyOn(cloudService, 'getFileActivity').mockResolvedValue([]);
+    vi.spyOn(cloudService, 'checkDuplicate').mockResolvedValue({
+      checked: true,
+      isDuplicate: true,
+      matches: [
+        {
+          id: 'existing-1',
+          name: 'lecture-notes.pdf',
+          mimeType: 'application/pdf',
+          size: 5,
+          isFolder: false,
+          modifiedAt: new Date().toISOString(),
+        },
+      ],
+    });
+
     const uploadSpy = vi.spyOn(cloudService, 'uploadFileToCloud').mockResolvedValue({
       id: 'gd-1',
       name: 'lecture-notes.pdf',
@@ -63,7 +87,7 @@ describe('FilesPage Folder Access & Multi-Cloud Upload Workspace', () => {
     });
 
     const { container } = render(
-      <ThemeProvider initialMode="dark">
+      <ThemeProvider initialMode="light">
         <AuthProvider>
           <MemoryRouter initialEntries={['/files?provider=google_drive']}>
             <FilesPage />
@@ -84,6 +108,7 @@ describe('FilesPage Folder Access & Multi-Cloud Upload Workspace', () => {
 
     await waitFor(() => {
       expect(screen.getByText(/Loaded folder 'Semester' \(1 file\)/i)).toBeInTheDocument();
+      expect(screen.getByText(/Duplicate notice: 'lecture-notes.pdf'/i)).toBeInTheDocument();
     });
 
     // Click into child subfolder 'Notes'
@@ -100,12 +125,116 @@ describe('FilesPage Folder Access & Multi-Cloud Upload Workspace', () => {
     });
   });
 
-  it('displays honest CloudKit/sync guidance when iCloud is selected as upload target', async () => {
+  it('renders Unified Cloud Explorer items across providers and supports Rename & Delete confirmation modals', async () => {
     vi.spyOn(cloudService, 'getConnections').mockResolvedValue(MOCK_CONNECTIONS);
-    vi.spyOn(cloudService, 'listCloudFiles').mockResolvedValue([]);
+    vi.spyOn(cloudService, 'getFileActivity').mockResolvedValue([]);
+    vi.spyOn(cloudService, 'checkDuplicate').mockResolvedValue({
+      checked: true,
+      isDuplicate: false,
+      matches: [],
+    });
+
+    vi.spyOn(cloudService, 'listUnifiedFiles').mockResolvedValue({
+      items: [
+        {
+          id: 'gd-doc-1',
+          name: 'quarterly-report.pdf',
+          mimeType: 'application/pdf',
+          size: 4096,
+          isFolder: false,
+          modifiedAt: '2026-12-10T10:00:00.000Z',
+          providerKey: 'google_drive',
+          providerLabel: 'Google Drive',
+          category: 'docs',
+        },
+        {
+          id: 'db-img-1',
+          name: 'architecture-diagram.png',
+          mimeType: 'image/png',
+          size: 2048,
+          isFolder: false,
+          modifiedAt: '2026-12-09T10:00:00.000Z',
+          providerKey: 'dropbox',
+          providerLabel: 'Dropbox',
+          category: 'images',
+        },
+      ],
+      totalItems: 2,
+      page: 1,
+      pageSize: 15,
+      totalPages: 1,
+      connectedProviders: ['google_drive', 'dropbox'],
+      providerErrors: [],
+    });
+
+    const renameSpy = vi.spyOn(cloudService, 'renameCloudFile').mockResolvedValue({
+      id: 'gd-doc-1',
+      name: 'q4-final-report.pdf',
+      mimeType: 'application/pdf',
+      size: 4096,
+      isFolder: false,
+      modifiedAt: new Date().toISOString(),
+    });
+
+    const deleteSpy = vi
+      .spyOn(cloudService, 'deleteCloudFile')
+      .mockResolvedValue({ deleted: true, id: 'db-img-1' });
 
     render(
-      <ThemeProvider initialMode="dark">
+      <ThemeProvider initialMode="light">
+        <AuthProvider>
+          <MemoryRouter initialEntries={['/files']}>
+            <FilesPage />
+          </MemoryRouter>
+        </AuthProvider>
+      </ThemeProvider>
+    );
+
+    await waitFor(() => {
+      expect(screen.getByText(/Unified Cloud Explorer \(2\)/i)).toBeInTheDocument();
+      expect(screen.getByText('quarterly-report.pdf')).toBeInTheDocument();
+      expect(screen.getByText('architecture-diagram.png')).toBeInTheDocument();
+    });
+
+    // Open Rename modal on first item
+    const renameButtons = screen.getAllByRole('button', { name: /^Rename$/i });
+    fireEvent.click(renameButtons[0]);
+
+    const input = await screen.findByLabelText(/new file or folder name/i);
+    fireEvent.change(input, { target: { value: 'q4-final-report.pdf' } });
+    fireEvent.click(screen.getByRole('button', { name: /save name/i }));
+
+    await waitFor(() => {
+      expect(renameSpy).toHaveBeenCalledWith('google_drive', 'gd-doc-1', 'q4-final-report.pdf');
+    });
+
+    // Open Delete confirmation modal on second item
+    const deleteButtons = screen.getAllByRole('button', { name: /^Delete$/i });
+    fireEvent.click(deleteButtons[1]);
+
+    expect(await screen.findByText(/Confirm Cloud File Deletion/i)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /delete file/i }));
+
+    await waitFor(() => {
+      expect(deleteSpy).toHaveBeenCalledWith('dropbox', 'db-img-1');
+    });
+  });
+
+  it('displays honest CloudKit/sync guidance when iCloud is selected as upload target', async () => {
+    vi.spyOn(cloudService, 'getConnections').mockResolvedValue(MOCK_CONNECTIONS);
+    vi.spyOn(cloudService, 'listUnifiedFiles').mockResolvedValue({
+      items: [],
+      totalItems: 0,
+      page: 1,
+      pageSize: 15,
+      totalPages: 1,
+      connectedProviders: [],
+      providerErrors: [],
+    });
+    vi.spyOn(cloudService, 'getFileActivity').mockResolvedValue([]);
+
+    render(
+      <ThemeProvider initialMode="light">
         <AuthProvider>
           <MemoryRouter initialEntries={['/files?provider=icloud']}>
             <FilesPage />
@@ -115,9 +244,7 @@ describe('FilesPage Folder Access & Multi-Cloud Upload Workspace', () => {
     );
 
     await waitFor(() => {
-      expect(
-        screen.getByText(/Authorize Cloud Sync Folder/i)
-      ).toBeInTheDocument();
+      expect(screen.getByText(/Authorize Cloud Sync Folder/i)).toBeInTheDocument();
     });
     expect(screen.getByRole('link', { name: /open icloud web drive/i })).toHaveAttribute(
       'href',

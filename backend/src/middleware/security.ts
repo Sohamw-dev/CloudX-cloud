@@ -41,7 +41,7 @@ export function applySecurityMiddleware(app: Express, config: AppEnv): void {
         'X-Folder-Id',
         'X-Folder-Path',
       ],
-      exposedHeaders: ['X-Request-Id'],
+      exposedHeaders: ['X-Request-Id', 'X-File-Name'],
     })
   );
 

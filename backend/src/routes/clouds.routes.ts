@@ -17,6 +17,7 @@ import {
   resolveOwnerKey,
   syncProviderQuota,
 } from '../services/cloudOAuth.service.js';
+import { recordSessionFileActivity } from '../services/unifiedFiles.service.js';
 import { sendSuccess } from '../utils/ApiResponse.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
 
@@ -267,6 +268,13 @@ export function createCloudRoutes({
         { userId: ownerKey, connectionId: provider, accessToken },
         body
       );
+
+      recordSessionFileActivity(ownerKey, {
+        action: 'cloud.folder.created',
+        provider,
+        fileName: body.name,
+        status: 'success',
+      });
 
       await recordCloudActivity({
         ownerKey,

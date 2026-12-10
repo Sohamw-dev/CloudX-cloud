@@ -1,15 +1,13 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import {
   AppIconTile,
   TileAppsGridIcon,
   TileAudioWaveIcon,
   TileDocsNoteIcon,
-  TileExternalLinkIcon,
   TileFolderIcon,
   TileGridIcon,
   TileImagesPetalIcon,
-  TileKeyOAuthIcon,
   TileListIcon,
   TileRefreshIcon,
   TileSearchLensIcon,
@@ -17,14 +15,23 @@ import {
   TileVideoDisplayIcon,
 } from '../components/common/AppIcons';
 import { ProviderBrandIcon } from '../components/common/ProviderIcons';
-import { StatusBadge } from '../components/common/StatusBadge';
-import { PROVIDER_FREE_TIERS } from '../data/devPreviewData';
+import { CloudUploadDock, type UploadJobStatus } from '../components/files/CloudUploadDock';
+import {
+  DeleteConfirmModal,
+  FilePreviewDetailsModal,
+  RenameFileModal,
+  type PreviewTarget,
+} from '../components/files/FileActionModals';
 import { cloudService } from '../services/cloudService';
 import type {
   CloudConnectionStatus,
-  CloudFileEntry,
   CloudProviderKey,
+  FileActivityRecord,
   NormalizedApiError,
+  UnifiedFileCategory,
+  UnifiedFileItem,
+  UnifiedSortBy,
+  UnifiedSortOrder,
 } from '../types/cloudx';
 import {
   copyFilesToAuthorizedDirectory,
@@ -42,6 +49,8 @@ const TAB_TITLES: Record<string, string> = {
   recent: 'Recent Files',
   starred: 'Starred Files',
 };
+
+const MAX_UPLOAD_BYTES = 50 * 1024 * 1024; // 50 MB limit matching backend express.raw
 
 const FALLBACK_PROVIDERS: CloudConnectionStatus[] = [
   {
@@ -93,8 +102,10 @@ const FALLBACK_PROVIDERS: CloudConnectionStatus[] = [
   },
 ];
 
-function renderItemIcon(category: LocalFolderItem['category']) {
+function renderCategoryIcon(category: UnifiedFileCategory | LocalFolderItem['category']) {
   switch (category) {
+    case 'folders':
+      return <TileFolderIcon className="h-4 w-4" />;
     case 'images':
       return <TileImagesPetalIcon className="h-4 w-4" />;
     case 'video':
@@ -111,9 +122,9 @@ function renderItemIcon(category: LocalFolderItem['category']) {
 export function FilesPage() {
   const [searchParams] = useSearchParams();
   const activeTab = searchParams.get('tab');
-  const paramProvider = searchParams.get('provider') as CloudProviderKey | 'all' | null;
-  const paramCategory = searchParams.get('category') || 'all';
-  const initialQuery = searchParams.get('q') || '';
+  const paramProvider = (searchParams.get('provider') || 'all') as CloudProviderKey | 'all';
+  const paramCategory = (searchParams.get('category') || 'all') as UnifiedFileCategory | 'all';
+  const paramQuery = searchParams.get('q') || '';
   const connectedNotice = searchParams.get('connected');
   const oauthErrorNotice = searchParams.get('oauth_error');
 
@@ -121,28 +132,40 @@ export function FilesPage() {
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('list');
+  const [providerFilter, setProviderFilter] = useState<CloudProviderKey | 'all'>(paramProvider);
   const [targetProvider, setTargetProvider] = useState<CloudProviderKey>(
-    paramProvider && paramProvider !== 'all' ? paramProvider : 'google_drive'
+    paramProvider !== 'all' ? paramProvider : 'google_drive'
   );
-  const [categoryFilter, setCategoryFilter] = useState<string>(paramCategory);
-  const [searchQuery, setSearchQuery] = useState(initialQuery);
+  const [categoryFilter, setCategoryFilter] = useState<UnifiedFileCategory | 'all'>(paramCategory);
+  const [searchQuery, setSearchQuery] = useState(paramQuery);
+  const [sortBy, setSortBy] = useState<UnifiedSortBy>('modifiedAt');
+  const [sortOrder, setSortOrder] = useState<UnifiedSortOrder>('desc');
+  const [page, setPage] = useState(1);
+
+  // Unified Cloud Files state
+  const [connections, setConnections] = useState<CloudConnectionStatus[]>(FALLBACK_PROVIDERS);
+  const [unifiedItems, setUnifiedItems] = useState<UnifiedFileItem[]>([]);
+  const [totalUnifiedItems, setTotalUnifiedItems] = useState(0);
+  const [totalPages, setTotalPages] = useState(1);
+  const [unifiedLoading, setUnifiedLoading] = useState(false);
+  const [providerErrors, setProviderErrors] = useState<
+    Array<{ providerKey: CloudProviderKey; message: string }>
+  >([]);
+  const [cloudFolderStack, setCloudFolderStack] = useState<Array<{ id: string; name: string }>>([]);
+  const [newCloudFolderName, setNewCloudFolderName] = useState('');
 
   // Local folder workspace state
   const [folderRootName, setFolderRootName] = useState<string | null>(null);
   const [currentSubfolder, setCurrentSubfolder] = useState<string>('');
   const [localItems, setLocalItems] = useState<LocalFolderItem[]>([]);
   const [selectedIds, setSelectedIds] = useState<Record<string, boolean>>({});
-  const [previewItem, setPreviewItem] = useState<{ item: LocalFolderItem; url: string } | null>(null);
 
-  // Remote / OAuth / Destination Folder state
-  const [connections, setConnections] = useState<CloudConnectionStatus[]>(FALLBACK_PROVIDERS);
-  const [remoteItems, setRemoteItems] = useState<CloudFileEntry[]>([]);
-  const [remoteLoading, setRemoteLoading] = useState(false);
-  const [remoteFolderStack, setRemoteFolderStack] = useState<Array<{ id: string; name: string }>>([]);
-  const [newRemoteFolderName, setNewRemoteFolderName] = useState('');
-  const [remoteSearchTerm, setRemoteSearchTerm] = useState('');
+  // Smart Upload & Activity state
   const [remotePathInput, setRemotePathInput] = useState<string>('');
   const [authorizedTargetDir, setAuthorizedTargetDir] = useState<DirectoryHandleLike | null>(null);
+  const [uploadJobs, setUploadJobs] = useState<UploadJobStatus[]>([]);
+  const [duplicateWarning, setDuplicateWarning] = useState<string | null>(null);
+  const [activityLogs, setActivityLogs] = useState<FileActivityRecord[]>([]);
   const [uploadStatus, setUploadStatus] = useState<{
     busy: boolean;
     progress: number;
@@ -151,100 +174,174 @@ export function FilesPage() {
     missingKeys?: string[];
   }>({ busy: false, progress: 0 });
 
+  // Clean Modals (Preview/Details, Rename, Delete Confirmation)
+  const [previewTarget, setPreviewTarget] = useState<PreviewTarget | null>(null);
+  const [renameTarget, setRenameTarget] = useState<UnifiedFileItem | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<UnifiedFileItem | null>(null);
+  const [modalBusy, setModalBusy] = useState(false);
+
   useEffect(() => {
-    if (paramProvider && paramProvider !== 'all') {
+    setProviderFilter(paramProvider);
+    if (paramProvider !== 'all') {
       setTargetProvider(paramProvider);
-      setRemoteFolderStack([]);
     }
+    setCloudFolderStack([]);
+    setPage(1);
   }, [paramProvider]);
 
   useEffect(() => {
-    if (paramCategory) {
-      setCategoryFilter(paramCategory);
-    }
+    setCategoryFilter(paramCategory);
+    setPage(1);
   }, [paramCategory]);
 
   useEffect(() => {
+    setSearchQuery(paramQuery);
+    setPage(1);
+  }, [paramQuery]);
+
+  useEffect(() => {
+    if (activeTab === 'recent') {
+      setSortBy('modifiedAt');
+      setSortOrder('desc');
+    }
+  }, [activeTab]);
+
+  const currentCloudFolder = cloudFolderStack[cloudFolderStack.length - 1];
+
+  const loadConnectionsAndActivity = useCallback(async () => {
+    try {
+      const [providers, activity] = await Promise.all([
+        cloudService.getConnections(),
+        cloudService.getFileActivity(20),
+      ]);
+      if (providers.length > 0) setConnections(providers);
+      setActivityLogs(activity);
+    } catch {
+      // Ignore offline API errors cleanly; system banners handle connectivity
+    }
+  }, []);
+
+  useEffect(() => {
     let active = true;
-    cloudService
-      .getConnections()
-      .then((providers) => {
-        if (active && providers.length > 0) {
-          setConnections(providers);
-        }
-      })
-      .catch(() => {
-        // Fallback metadata already covers unreachable API cleanly
-      });
+    Promise.all([
+      cloudService.getConnections().catch(() => [] as CloudConnectionStatus[]),
+      cloudService.getFileActivity(20).catch(() => [] as FileActivityRecord[]),
+    ]).then(([providers, activity]) => {
+      if (!active) return;
+      if (providers.length > 0) setConnections(providers);
+      setActivityLogs(activity);
+    });
     return () => {
       active = false;
     };
   }, []);
 
+  const refreshUnifiedFiles = useCallback(async () => {
+    const anyConnected = connections.some((c) => c.connected);
+    if (!anyConnected) {
+      setUnifiedItems([]);
+      setTotalUnifiedItems(0);
+      setTotalPages(1);
+      setProviderErrors([]);
+      return;
+    }
+
+    setUnifiedLoading(true);
+    try {
+      const res = await cloudService.listUnifiedFiles({
+        provider: providerFilter,
+        q: searchQuery.trim() || undefined,
+        type: categoryFilter,
+        sortBy,
+        sortOrder,
+        page,
+        pageSize: 15,
+        folderId: providerFilter !== 'dropbox' ? currentCloudFolder?.id : undefined,
+        folderPath: providerFilter === 'dropbox' ? currentCloudFolder?.id : undefined,
+      });
+      setUnifiedItems(res.items);
+      setTotalUnifiedItems(res.totalItems);
+      setTotalPages(res.totalPages);
+      setProviderErrors(res.providerErrors);
+    } catch {
+      setUnifiedItems([]);
+    } finally {
+      setUnifiedLoading(false);
+    }
+  }, [
+    connections,
+    providerFilter,
+    searchQuery,
+    categoryFilter,
+    sortBy,
+    sortOrder,
+    page,
+    currentCloudFolder?.id,
+  ]);
+
+  useEffect(() => {
+    void refreshUnifiedFiles();
+  }, [refreshUnifiedFiles]);
+
+  // Clean up object URLs on preview close/change
   useEffect(() => {
     return () => {
-      if (previewItem?.url) {
-        URL.revokeObjectURL(previewItem.url);
+      if (previewTarget?.objectUrl) {
+        URL.revokeObjectURL(previewTarget.objectUrl);
       }
     };
-  }, [previewItem]);
+  }, [previewTarget]);
 
   const activeConnection = useMemo(
     () => connections.find((c) => c.providerKey === targetProvider) || FALLBACK_PROVIDERS[0],
     [connections, targetProvider]
   );
 
-  const currentRemoteFolder = remoteFolderStack[remoteFolderStack.length - 1];
+  const hasAnyConnectedCloud = useMemo(() => connections.some((c) => c.connected), [connections]);
 
-  const reloadRemoteItems = async (providerKey = targetProvider, q?: string) => {
-    setRemoteLoading(true);
-    try {
-      const items = q?.trim()
-        ? await cloudService.searchCloudFiles(providerKey, q.trim())
-        : await cloudService.listCloudFiles(providerKey, {
-            folderId: providerKey !== 'dropbox' ? currentRemoteFolder?.id : undefined,
-            folderPath: providerKey === 'dropbox' ? currentRemoteFolder?.id || remotePathInput : undefined,
-          });
-      setRemoteItems(items);
-    } catch {
-      setRemoteItems([]);
-    } finally {
-      setRemoteLoading(false);
-    }
-  };
+  const selectedFiles = useMemo(
+    () => localItems.filter((item) => selectedIds[item.id]),
+    [localItems, selectedIds]
+  );
 
-  // Load remote cloud folder list when selected provider is OAuth-connected
+  // Automatic pre-upload duplicate check when staged files + connected target provider exist
   useEffect(() => {
     let active = true;
-    if (!activeConnection.connected) {
-      setRemoteItems([]);
+    if (!activeConnection.connected || selectedFiles.length === 0) {
+      setDuplicateWarning(null);
       return () => {
         active = false;
       };
     }
 
-    setRemoteLoading(true);
+    const sampleFile = selectedFiles[0];
     cloudService
-      .listCloudFiles(targetProvider, {
-        folderId: targetProvider !== 'dropbox' ? currentRemoteFolder?.id : undefined,
-        folderPath: targetProvider === 'dropbox' ? currentRemoteFolder?.id || remotePathInput : undefined,
+      .checkDuplicate({
+        provider: targetProvider,
+        fileName: sampleFile.name,
+        size: sampleFile.size,
+        folderPath: targetProvider === 'dropbox' ? remotePathInput || undefined : undefined,
       })
-      .then((items) => {
-        if (active) setRemoteItems(items);
+      .then((res) => {
+        if (!active) return;
+        if (res.isDuplicate) {
+          setDuplicateWarning(
+            `Duplicate notice: '${sampleFile.name}' already exists in ${activeConnection.displayName}.`
+          );
+        } else {
+          setDuplicateWarning(null);
+        }
       })
       .catch(() => {
-        if (active) setRemoteItems([]);
-      })
-      .finally(() => {
-        if (active) setRemoteLoading(false);
+        if (active) setDuplicateWarning(null);
       });
 
     return () => {
       active = false;
     };
-  }, [activeConnection.connected, targetProvider, currentRemoteFolder?.id, remotePathInput]);
+  }, [activeConnection.connected, activeConnection.displayName, targetProvider, selectedFiles, remotePathInput]);
 
-  // Subfolders directly beneath currentSubfolder
+  // Local folder hierarchy
   const childSubfolders = useMemo(() => {
     const names = new Set<string>();
     const prefix = currentSubfolder ? `${currentSubfolder}/` : '';
@@ -263,22 +360,25 @@ export function FilesPage() {
   }, [localItems, currentSubfolder]);
 
   const visibleLocalItems = useMemo(() => {
-    return localItems.filter((item) => {
-      const inFolder = searchQuery.trim()
-        ? true
-        : item.folderPath === currentSubfolder;
+    const filtered = localItems.filter((item) => {
+      const inFolder = searchQuery.trim() ? true : item.folderPath === currentSubfolder;
       const matchesCat = categoryFilter === 'all' || item.category === categoryFilter;
       const matchesQuery =
         !searchQuery.trim() ||
         item.relativePath.toLowerCase().includes(searchQuery.trim().toLowerCase());
       return inFolder && matchesCat && matchesQuery;
     });
-  }, [localItems, currentSubfolder, categoryFilter, searchQuery]);
 
-  const selectedFiles = useMemo(
-    () => localItems.filter((item) => selectedIds[item.id]),
-    [localItems, selectedIds]
-  );
+    filtered.sort((a, b) => {
+      let cmp = 0;
+      if (sortBy === 'name') cmp = a.name.localeCompare(b.name);
+      else if (sortBy === 'size') cmp = a.size - b.size;
+      else cmp = a.lastModified - b.lastModified;
+      return sortOrder === 'asc' ? cmp : -cmp;
+    });
+
+    return filtered;
+  }, [localItems, currentSubfolder, categoryFilter, searchQuery, sortBy, sortOrder]);
 
   const pageTitle = (activeTab && TAB_TITLES[activeTab]) || 'My Files';
 
@@ -324,7 +424,7 @@ export function FilesPage() {
           busy: false,
           progress: 0,
           error:
-            'Your browser does not support File System Access write mode. Open CloudX in Chrome, Arc, or Edge on localhost to write straight to a chosen iCloud/Drive sync folder, or authorize OAuth 2.0 above.',
+            'Your browser does not support File System Access write mode. Use Chrome, Arc, or Edge on localhost, or authorize OAuth 2.0 above.',
         });
         return;
       }
@@ -334,7 +434,7 @@ export function FilesPage() {
         setUploadStatus({
           busy: false,
           progress: 0,
-          message: `Authorized write access to destination folder '${handle.name}'. You can now save selected files directly into it.`,
+          message: `Authorized write access to '${handle.name}'. Ready to copy selected files.`,
         });
       }
     } catch (err) {
@@ -367,7 +467,7 @@ export function FilesPage() {
       setUploadStatus({
         busy: false,
         progress: 0,
-        error: err instanceof Error ? err.message : 'Failed to write files to folder.',
+        error: err instanceof Error ? err.message : 'Failed to save files to folder.',
       });
     }
   };
@@ -389,7 +489,115 @@ export function FilesPage() {
     }
   };
 
-  const handleUploadToCloud = async () => {
+  const executeUploadBatch = async (filesToProcess: LocalFolderItem[]) => {
+    if (filesToProcess.length === 0) return;
+
+    // File size validation before streaming
+    const oversized = filesToProcess.filter((f) => f.size > MAX_UPLOAD_BYTES);
+    if (oversized.length > 0) {
+      setUploadStatus({
+        busy: false,
+        progress: 0,
+        error: `'${oversized[0].name}' exceeds the 50 MB single-request limit. Use a smaller file or chunked Phase 6 transfer.`,
+      });
+      return;
+    }
+
+    setUploadJobs((prev) => {
+      const byId = new Map(prev.map((j) => [j.fileId, j]));
+      for (const f of filesToProcess) {
+        const existing = byId.get(f.id);
+        byId.set(f.id, {
+          fileId: f.id,
+          fileName: f.name,
+          size: f.size,
+          status: 'queued',
+          progress: 0,
+          retries: existing ? existing.retries : 0,
+        });
+      }
+      return Array.from(byId.values());
+    });
+
+    setUploadStatus({ busy: true, progress: 5 });
+    let successCount = 0;
+    let firstError: NormalizedApiError | null = null;
+
+    for (let i = 0; i < filesToProcess.length; i += 1) {
+      const entry = filesToProcess[i];
+      setUploadJobs((prev) =>
+        prev.map((j) => (j.fileId === entry.id ? { ...j, status: 'uploading', progress: 10 } : j))
+      );
+
+      let uploaded = false;
+      for (let attempt = 0; attempt < 2 && !uploaded; attempt += 1) {
+        try {
+          await cloudService.uploadFileToCloud({
+            provider: targetProvider,
+            file: entry.file,
+            folderId:
+              targetProvider !== 'dropbox' && providerFilter === targetProvider
+                ? currentCloudFolder?.id
+                : undefined,
+            folderPath:
+              targetProvider === 'dropbox'
+                ? remotePathInput || currentCloudFolder?.id || undefined
+                : undefined,
+            onProgress: (filePct) => {
+              const overall = Math.round(((i + filePct / 100) / filesToProcess.length) * 100);
+              setUploadStatus({ busy: true, progress: overall });
+              setUploadJobs((prev) =>
+                prev.map((j) => (j.fileId === entry.id ? { ...j, progress: filePct } : j))
+              );
+            },
+          });
+          uploaded = true;
+          successCount += 1;
+          setUploadJobs((prev) =>
+            prev.map((j) => (j.fileId === entry.id ? { ...j, status: 'completed', progress: 100 } : j))
+          );
+        } catch (err) {
+          const apiErr = err as NormalizedApiError;
+          // Auto-retry once only for transient network/5xx errors
+          if (attempt === 0 && (apiErr.statusCode === 0 || apiErr.statusCode >= 500)) {
+            continue;
+          }
+          firstError = apiErr;
+          setUploadJobs((prev) =>
+            prev.map((j) =>
+              j.fileId === entry.id
+                ? { ...j, status: 'failed', retries: j.retries + 1, error: apiErr.message }
+                : j
+            )
+          );
+        }
+      }
+    }
+
+    await Promise.all([refreshUnifiedFiles(), loadConnectionsAndActivity()]);
+
+    if (firstError) {
+      const details = firstError.details as CloudConnectionStatus | null;
+      setUploadStatus({
+        busy: false,
+        progress: 0,
+        error:
+          firstError.message || `Upload to ${activeConnection.displayName} failed.`,
+        missingKeys: details?.missingEnvKeys,
+      });
+      return;
+    }
+
+    setUploadStatus({
+      busy: false,
+      progress: 100,
+      message: `Uploaded ${successCount} file${successCount === 1 ? '' : 's'} to ${
+        activeConnection.displayName
+      }.`,
+    });
+  };
+
+  const handleUploadToCloud = () => {
     if (selectedFiles.length === 0) {
       setUploadStatus({
         busy: false,
@@ -398,99 +606,113 @@ export function FilesPage() {
       });
       return;
     }
+    void executeUploadBatch(selectedFiles);
+  };
 
-    setUploadStatus({ busy: true, progress: 5 });
-    try {
-      for (let i = 0; i < selectedFiles.length; i += 1) {
-        const entry = selectedFiles[i];
-        await cloudService.uploadFileToCloud({
-          provider: targetProvider,
-          file: entry.file,
-          folderPath: remotePathInput || undefined,
-          onProgress: (filePct) => {
-            const overall = Math.round(((i + filePct / 100) / selectedFiles.length) * 100);
-            setUploadStatus({ busy: true, progress: overall });
-          },
-        });
-      }
-
-      setUploadStatus({
-        busy: false,
-        progress: 100,
-        message: `Uploaded ${selectedFiles.length} file${selectedFiles.length === 1 ? '' : 's'} to ${
-          activeConnection.displayName
-        }.`,
-      });
-
-      const refreshed = await cloudService.listCloudFiles(targetProvider, {
-        folderId: targetProvider !== 'dropbox' ? currentRemoteFolder?.id : undefined,
-        folderPath: targetProvider === 'dropbox' ? currentRemoteFolder?.id || remotePathInput : undefined,
-      });
-      setRemoteItems(refreshed);
-    } catch (err) {
-      const apiErr = err as NormalizedApiError;
-      const details = apiErr.details as CloudConnectionStatus | null;
-      setUploadStatus({
-        busy: false,
-        progress: 0,
-        error:
-          apiErr.message || `Upload to ${activeConnection.displayName} requires OAuth authorization.`,
-        missingKeys: details?.missingEnvKeys,
-      });
-    }
+  const handleRetryFailed = () => {
+    const failedIds = new Set(uploadJobs.filter((j) => j.status === 'failed').map((j) => j.fileId));
+    const retryFiles = localItems.filter((f) => failedIds.has(f.id));
+    void executeUploadBatch(retryFiles);
   };
 
   const handleCreateRemoteFolder = async () => {
-    if (!newRemoteFolderName.trim()) return;
+    if (!newCloudFolderName.trim() || providerFilter === 'all') return;
     try {
-      await cloudService.createCloudFolder(targetProvider, {
-        name: newRemoteFolderName.trim(),
-        parentId: targetProvider !== 'dropbox' ? currentRemoteFolder?.id : undefined,
-        parentPath:
-          targetProvider === 'dropbox' ? currentRemoteFolder?.id || remotePathInput : undefined,
+      await cloudService.createCloudFolder(providerFilter, {
+        name: newCloudFolderName.trim(),
+        parentId: providerFilter !== 'dropbox' ? currentCloudFolder?.id : undefined,
+        parentPath: providerFilter === 'dropbox' ? currentCloudFolder?.id : undefined,
       });
-      setNewRemoteFolderName('');
-      await reloadRemoteItems();
+      setNewCloudFolderName('');
+      await Promise.all([refreshUnifiedFiles(), loadConnectionsAndActivity()]);
     } catch (err) {
       const apiErr = err as NormalizedApiError;
       setUploadStatus({ busy: false, progress: 0, error: apiErr.message });
     }
   };
 
-  const handleRenameRemoteFile = async (entry: CloudFileEntry) => {
-    const proposed = window.prompt(`Rename '${entry.name}' to:`, entry.name);
-    if (!proposed || proposed.trim() === entry.name) return;
+  const handleDownloadCloudItem = async (item: UnifiedFileItem) => {
     try {
-      await cloudService.renameCloudFile(targetProvider, entry.id, proposed.trim());
-      await reloadRemoteItems(targetProvider, remoteSearchTerm);
+      const { blob, fileName } = await cloudService.downloadCloudFileBlob(
+        item.providerKey,
+        item.id,
+        item.name
+      );
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = fileName;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      await loadConnectionsAndActivity();
     } catch (err) {
       const apiErr = err as NormalizedApiError;
-      setUploadStatus({ busy: false, progress: 0, error: apiErr.message });
+      setUploadStatus({ busy: false, progress: 0, error: apiErr.message || 'Download failed.' });
     }
   };
 
-  const handleDeleteRemoteFile = async (entry: CloudFileEntry) => {
-    if (!window.confirm(`Delete '${entry.name}' from ${activeConnection.displayName}?`)) return;
-    try {
-      await cloudService.deleteCloudFile(targetProvider, entry.id);
-      await reloadRemoteItems(targetProvider, remoteSearchTerm);
-    } catch (err) {
-      const apiErr = err as NormalizedApiError;
-      setUploadStatus({ busy: false, progress: 0, error: apiErr.message });
+  const handlePreviewCloudItem = async (item: UnifiedFileItem) => {
+    if (previewTarget?.objectUrl) URL.revokeObjectURL(previewTarget.objectUrl);
+
+    const isPreviewableImage = item.mimeType.startsWith('image/');
+    const isPreviewableText =
+      item.mimeType.startsWith('text/') ||
+      item.mimeType === 'application/json' ||
+      /\.(md|txt|json|csv|ts|tsx|js|py|log)$/i.test(item.name);
+
+    if (!item.isFolder && (isPreviewableImage || isPreviewableText) && item.size < 5 * 1024 * 1024) {
+      try {
+        const { blob } = await cloudService.downloadCloudFileBlob(
+          item.providerKey,
+          item.id,
+          item.name
+        );
+        if (isPreviewableImage) {
+          setPreviewTarget({
+            ...item,
+            objectUrl: URL.createObjectURL(blob),
+          });
+          return;
+        }
+        const text = await blob.text();
+        setPreviewTarget({
+          ...item,
+          textSnippet: text.slice(0, 4000),
+        });
+        return;
+      } catch {
+        // Fallback cleanly to metadata details modal if stream unavailable
+      }
     }
+
+    setPreviewTarget(item);
   };
 
-  const handleOpenPreview = (item: LocalFolderItem) => {
-    if (previewItem?.url) {
-      URL.revokeObjectURL(previewItem.url);
+  const handleOpenLocalPreview = async (item: LocalFolderItem) => {
+    if (previewTarget?.objectUrl) URL.revokeObjectURL(previewTarget.objectUrl);
+    const isText =
+      item.mimeType.startsWith('text/') ||
+      /\.(md|txt|json|csv|ts|tsx|js|py)$/i.test(item.name);
+    let textSnippet: string | undefined;
+    if (isText && item.size < 512 * 1024) {
+      textSnippet = (await item.file.text()).slice(0, 4000);
     }
-    const url = URL.createObjectURL(item.file);
-    setPreviewItem({ item, url });
+    setPreviewTarget({
+      id: item.id,
+      name: item.name,
+      size: item.size,
+      mimeType: item.mimeType,
+      modifiedAt: new Date(item.lastModified).toISOString(),
+      objectUrl: item.category === 'images' ? URL.createObjectURL(item.file) : undefined,
+      textSnippet,
+    });
   };
 
   return (
     <div className="space-y-5">
-      {/* Hidden Folder & File Inputs (cross-browser guaranteed fallback) */}
+      {/* Hidden Folder & File Inputs */}
       <input
         ref={(el) => {
           folderInputRef.current = el;
@@ -525,14 +747,14 @@ export function FilesPage() {
         }}
       />
 
-      {/* Page Header + Direct Folder Access Triggers */}
+      {/* Page Header */}
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
             {pageTitle}
           </h1>
           <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
-            Grant access to a folder on your Mac and upload files to Google Drive, Dropbox, OneDrive, or iCloud.
+            Unified file explorer across connected cloud providers and authorized local folders.
           </p>
         </div>
 
@@ -576,256 +798,291 @@ export function FilesPage() {
         </div>
       )}
 
-      {/* Search, Category Filter & View Controls */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-slate-200 bg-white p-3.5 dark:border-white/[0.06] dark:bg-[#14171d]">
-        <div className="relative min-w-[220px] flex-1">
-          <TileSearchLensIcon className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2" />
-          <input
-            type="text"
-            role="searchbox"
-            name="cloudx-files-filter"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search"
-            aria-label="Search files"
-            autoComplete="off"
-            autoCorrect="off"
-            autoCapitalize="none"
-            spellCheck={false}
-            data-lpignore="true"
-            data-form-type="other"
-            className="w-full rounded-md border border-slate-200 bg-slate-50 py-2 pr-3 pl-9 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500 dark:border-white/10 dark:bg-[#0b0d11] dark:text-white"
-          />
+      {(activeTab === 'shared' || activeTab === 'starred') && (
+        <div className="rounded-md border border-slate-200 bg-slate-50 px-4 py-2.5 text-xs text-slate-600 dark:border-white/10 dark:bg-white/[0.03] dark:text-slate-300">
+          Showing provider-scoped view for <strong>{pageTitle}</strong>. Permission metadata syncs
+          live once cloud accounts are OAuth-authorized.
+        </div>
+      )}
+
+      {/* Search, Provider Filter, Type Filter, Sort & View Controls */}
+      <div className="space-y-3 rounded-md border border-slate-200 bg-white p-4 dark:border-white/[0.06] dark:bg-[#14171d]">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="relative min-w-[220px] flex-1">
+            <TileSearchLensIcon className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2" />
+            <input
+              type="text"
+              role="searchbox"
+              name="cloudx-files-filter"
+              value={searchQuery}
+              onChange={(e) => {
+                setSearchQuery(e.target.value);
+                setPage(1);
+              }}
+              placeholder="Search"
+              aria-label="Search files"
+              autoComplete="off"
+              autoCorrect="off"
+              autoCapitalize="none"
+              spellCheck={false}
+              data-lpignore="true"
+              data-form-type="other"
+              className="w-full rounded-md border border-slate-200 bg-[#f1f3f4] py-2 pr-3 pl-9 text-sm text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500 dark:border-white/10 dark:bg-[#0b0d11] dark:text-white"
+            />
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <select
+              aria-label="Sort files by"
+              value={sortBy}
+              onChange={(e) => setSortBy(e.target.value as UnifiedSortBy)}
+              className="rounded-md border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 dark:border-white/10 dark:bg-[#0b0d11] dark:text-slate-200"
+            >
+              <option value="modifiedAt">Sort: Modified</option>
+              <option value="name">Sort: Name</option>
+              <option value="size">Sort: Size</option>
+            </select>
+
+            <button
+              type="button"
+              onClick={() => setSortOrder((o) => (o === 'asc' ? 'desc' : 'asc'))}
+              className="rounded-md border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-white/10 dark:bg-[#0b0d11] dark:text-slate-200"
+            >
+              {sortOrder === 'asc' ? 'Asc ↑' : 'Desc ↓'}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => void Promise.all([refreshUnifiedFiles(), loadConnectionsAndActivity()])}
+              aria-label="Refresh files"
+              className="rounded-md border border-slate-200 bg-white p-1.5 text-slate-700 hover:bg-slate-50 dark:border-white/10 dark:bg-[#0b0d11]"
+            >
+              <TileRefreshIcon className={`h-4 w-4 ${unifiedLoading ? 'animate-spin' : ''}`} />
+            </button>
+
+            <div className="flex rounded-md border border-slate-200 p-0.5 dark:border-white/10">
+              <button
+                type="button"
+                aria-label="Grid view"
+                onClick={() => setViewMode('grid')}
+                className={`rounded-sm p-1.5 ${
+                  viewMode === 'grid' ? 'bg-sky-500/20 text-sky-500' : 'text-slate-400'
+                }`}
+              >
+                <TileGridIcon className="h-4 w-4" />
+              </button>
+              <button
+                type="button"
+                aria-label="List view"
+                onClick={() => setViewMode('list')}
+                className={`rounded-sm p-1.5 ${
+                  viewMode === 'list' ? 'bg-sky-500/20 text-sky-500' : 'text-slate-400'
+                }`}
+              >
+                <TileListIcon className="h-4 w-4" />
+              </button>
+            </div>
+          </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-1.5">
-          {(['all', 'images', 'video', 'apps', 'audio', 'docs'] as const).map((cat) => (
-            <button
-              key={cat}
-              type="button"
-              onClick={() => setCategoryFilter(cat)}
-              className={`rounded-md px-2.5 py-1.5 text-xs font-medium capitalize transition ${
-                categoryFilter === cat
-                  ? 'bg-[#2563eb] text-white'
-                  : 'bg-slate-100 text-slate-600 hover:bg-slate-200/70 dark:bg-white/5 dark:text-slate-300 dark:hover:bg-white/10'
-              }`}
-            >
-              {cat}
-            </button>
-          ))}
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-2.5 dark:border-white/[0.05]">
+          <div className="flex flex-wrap items-center gap-1.5">
+            {(['all', 'google_drive', 'onedrive', 'dropbox', 'icloud'] as const).map((key) => (
+              <button
+                key={key}
+                type="button"
+                onClick={() => {
+                  setProviderFilter(key);
+                  if (key !== 'all') setTargetProvider(key);
+                  setCloudFolderStack([]);
+                  setPage(1);
+                }}
+                className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition ${
+                  providerFilter === key
+                    ? 'bg-[#2563eb] text-white'
+                    : 'bg-slate-100 text-slate-600 hover:bg-slate-200/70 dark:bg-white/5 dark:text-slate-300'
+                }`}
+              >
+                {key !== 'all' && <ProviderBrandIcon providerKey={key} className="h-3.5 w-3.5" />}
+                <span>{key === 'all' ? 'All Providers' : getProviderLabel(key)}</span>
+              </button>
+            ))}
+          </div>
 
-          <div className="ml-2 flex rounded-md border border-slate-200 p-0.5 dark:border-white/10">
-            <button
-              type="button"
-              aria-label="Grid view"
-              onClick={() => setViewMode('grid')}
-              className={`rounded-sm p-1.5 ${
-                viewMode === 'grid' ? 'bg-sky-500/20 text-sky-400' : 'text-slate-400'
-              }`}
-            >
-              <TileGridIcon className="h-4 w-4" />
-            </button>
-            <button
-              type="button"
-              aria-label="List view"
-              onClick={() => setViewMode('list')}
-              className={`rounded-sm p-1.5 ${
-                viewMode === 'list' ? 'bg-sky-500/20 text-sky-400' : 'text-slate-400'
-              }`}
-            >
-              <TileListIcon className="h-4 w-4" />
-            </button>
+          <div className="flex flex-wrap items-center gap-1">
+            {(['all', 'folders', 'images', 'video', 'apps', 'audio', 'docs'] as const).map((cat) => (
+              <button
+                key={cat}
+                type="button"
+                onClick={() => {
+                  setCategoryFilter(cat);
+                  setPage(1);
+                }}
+                className={`rounded-md px-2.5 py-1 text-[11px] font-medium capitalize transition ${
+                  categoryFilter === cat
+                    ? 'bg-sky-500/15 text-sky-700 dark:text-[#00B8F4]'
+                    : 'text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-white/5'
+                }`}
+              >
+                {cat}
+              </button>
+            ))}
           </div>
         </div>
       </div>
 
-      {/* Main Split Workspace: Left = Local Folder Explorer | Right = Multi-Cloud Upload Dock */}
+      {/* Main Split Workspace */}
       <div className="grid grid-cols-1 gap-5 xl:grid-cols-[1fr_390px]">
-        {/* Left: Granted Folder Browser & Drop Zone */}
-        <div
-          onDragOver={(e) => {
-            e.preventDefault();
-          }}
-          onDrop={(e) => {
-            e.preventDefault();
-            if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
-              const parsed = normalizeFileList(e.dataTransfer.files);
-              applyLocalFolderData(folderRootName || 'Dropped Files', [
-                ...localItems,
-                ...parsed.items,
-              ]);
-            }
-          }}
-          className="rounded-md border border-slate-200 bg-white dark:border-white/[0.06] dark:bg-[#13161d]"
-        >
-          {localItems.length === 0 ? (
-            <div className="flex flex-col items-center justify-center p-10 text-center">
-              <AppIconTile size="lg">
-                <TileFolderIcon className="h-6 w-6" />
-              </AppIconTile>
-              <h2 className="mt-4 text-base font-semibold text-slate-900 dark:text-white">
-                Access a Folder or Drop Files Here
-              </h2>
-              <p className="mt-1.5 max-w-md text-xs leading-relaxed text-slate-600 dark:text-slate-300">
-                Click <strong>Open Local Folder</strong> to grant CloudX browser read permission to
-                any folder on your Mac, browse subfolders, select items, and upload them directly to
-                Google Drive, Dropbox, OneDrive, or your iCloud sync folder.
-              </p>
-              <div className="mt-5 flex flex-wrap justify-center gap-2.5">
-                <button
-                  type="button"
-                  onClick={() => void handleOpenFolderAccess()}
-                  className="inline-flex items-center gap-2 rounded-md bg-[#2563eb] px-4 py-2 text-xs font-semibold text-white hover:bg-blue-500"
-                >
-                  <TileFolderIcon className="h-4 w-4" />
-                  Grant Folder Access
-                </button>
-                <button
-                  type="button"
-                  onClick={handlePickFiles}
-                  className="inline-flex items-center gap-2 rounded-md border border-slate-200 bg-slate-50 px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100 dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-200"
-                >
-                  Choose Individual Files
-                </button>
-              </div>
-            </div>
-          ) : (
-            <div>
-              {/* Folder Breadcrumb & Selection Bar */}
+        <div className="space-y-5">
+          {/* Section A: Unified Cloud Files (live when connected) */}
+          {hasAnyConnectedCloud && (
+            <section
+              aria-label="Unified cloud files"
+              className="rounded-md border border-slate-200 bg-white dark:border-white/[0.06] dark:bg-[#13161d]"
+            >
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 px-4 py-3 dark:border-white/[0.06]">
-                <div className="flex flex-wrap items-center gap-1.5 text-xs">
-                  <button
-                    type="button"
-                    onClick={() => setCurrentSubfolder('')}
-                    className="inline-flex items-center gap-1.5 rounded-sm bg-slate-100 px-2 py-1 font-semibold text-slate-800 hover:bg-slate-200 dark:bg-white/[0.06] dark:text-white"
-                  >
-                    <TileFolderIcon className="h-3.5 w-3.5" />
-                    <span>{folderRootName}</span>
-                  </button>
-                  {currentSubfolder
-                    .split('/')
-                    .filter(Boolean)
-                    .map((segment, idx, arr) => {
-                      const pathUpToHere = arr.slice(0, idx + 1).join('/');
-                      return (
-                        <span key={pathUpToHere} className="inline-flex items-center gap-1.5">
-                          <span className="text-slate-400">/</span>
-                          <button
-                            type="button"
-                            onClick={() => setCurrentSubfolder(pathUpToHere)}
-                            className="rounded-sm px-1.5 py-0.5 font-medium text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-white/10"
-                          >
-                            {segment}
-                          </button>
-                        </span>
-                      );
-                    })}
+                <div className="flex flex-wrap items-center gap-2 text-xs">
+                  <span className="font-semibold text-slate-900 dark:text-white">
+                    Unified Cloud Explorer ({totalUnifiedItems})
+                  </span>
+                  {cloudFolderStack.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => setCloudFolderStack((prev) => prev.slice(0, -1))}
+                      className="rounded-sm border border-slate-200 px-2 py-0.5 text-[11px] font-medium text-sky-600 hover:bg-slate-50 dark:border-white/10 dark:text-[#00B8F4]"
+                    >
+                      ← Up ({cloudFolderStack[cloudFolderStack.length - 1]?.name})
+                    </button>
+                  )}
                 </div>
 
-                <div className="flex items-center gap-2 text-xs">
-                  <span className="text-slate-500 dark:text-slate-400">
-                    {selectedFiles.length} selected
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      const allChecked = visibleLocalItems.every((i) => selectedIds[i.id]);
-                      const next = { ...selectedIds };
-                      for (const item of visibleLocalItems) {
-                        next[item.id] = !allChecked;
-                      }
-                      setSelectedIds(next);
-                    }}
-                    className="rounded-sm border border-slate-200 px-2 py-1 text-[11px] font-medium text-slate-700 hover:bg-slate-50 dark:border-white/10 dark:text-slate-200"
-                  >
-                    Toggle Visible
-                  </button>
-                </div>
+                {providerFilter !== 'all' && providerFilter !== 'icloud' && (
+                  <div className="flex items-center gap-1.5">
+                    <input
+                      type="text"
+                      value={newCloudFolderName}
+                      onChange={(e) => setNewCloudFolderName(e.target.value)}
+                      placeholder="New folder name..."
+                      autoComplete="off"
+                      className="w-36 rounded-md border border-slate-200 bg-white px-2.5 py-1 text-xs dark:border-white/10 dark:bg-[#0b0d11] dark:text-white"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => void handleCreateRemoteFolder()}
+                      className="rounded-md bg-[#2563eb] px-2.5 py-1 text-xs font-semibold text-white hover:bg-blue-500"
+                    >
+                      New Folder
+                    </button>
+                  </div>
+                )}
               </div>
 
-              {/* Subfolder Cards */}
-              {childSubfolders.length > 0 && !searchQuery.trim() && (
-                <div className="border-b border-slate-200 px-4 py-3 dark:border-white/[0.06]">
-                  <p className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                    Folders
-                  </p>
-                  <div className="flex flex-wrap gap-2">
-                    {childSubfolders.map((sub) => {
-                      const nextPath = currentSubfolder ? `${currentSubfolder}/${sub}` : sub;
-                      return (
-                        <button
-                          key={nextPath}
-                          type="button"
-                          onClick={() => setCurrentSubfolder(nextPath)}
-                          className="inline-flex items-center gap-2 rounded-md border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-800 hover:border-sky-400/50 dark:border-white/10 dark:bg-[#0b0d11] dark:text-slate-200"
-                        >
-                          <TileFolderIcon className="h-4 w-4" />
-                          <span>{sub}</span>
-                        </button>
-                      );
-                    })}
-                  </div>
+              {providerErrors.length > 0 && (
+                <div className="border-b border-amber-500/20 bg-amber-500/10 px-4 py-2 text-xs text-amber-800 dark:text-amber-300">
+                  {providerErrors.map((pe) => `${getProviderLabel(pe.providerKey)}: ${pe.message}`).join(' · ')}
                 </div>
               )}
 
-              {/* Files Table / Grid */}
-              {visibleLocalItems.length === 0 ? (
+              {unifiedLoading ? (
+                <div className="p-8 text-center text-xs text-slate-500">
+                  Loading unified files from connected clouds...
+                </div>
+              ) : unifiedItems.length === 0 ? (
                 <div className="p-8 text-center text-xs text-slate-500 dark:text-slate-400">
-                  No files match the current subfolder or filter.
+                  No cloud files match the current filter or folder.
                 </div>
               ) : viewMode === 'list' ? (
                 <div className="overflow-x-auto">
                   <table className="w-full border-collapse text-left text-xs">
                     <thead>
                       <tr className="border-b border-slate-200 text-[11px] text-slate-500 dark:border-white/[0.06] dark:text-slate-400">
-                        <th className="py-2.5 pr-2 pl-4">Select</th>
-                        <th className="px-3 py-2.5">Name</th>
-                        <th className="px-3 py-2.5 text-right">Size</th>
-                        <th className="py-2.5 pr-4 pl-3 text-right">Action</th>
+                        <th className="py-2.5 pr-3 pl-4 font-medium">Name</th>
+                        <th className="px-3 py-2.5 font-medium">Cloud</th>
+                        <th className="px-3 py-2.5 text-right font-medium">Size</th>
+                        <th className="px-3 py-2.5 text-right font-medium">Modified</th>
+                        <th className="py-2.5 pr-4 pl-3 text-right font-medium">Actions</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-100 dark:divide-white/[0.05]">
-                      {visibleLocalItems.map((item) => (
-                        <tr key={item.id} className="hover:bg-slate-50 dark:hover:bg-white/[0.02]">
-                          <td className="py-2.5 pr-2 pl-4">
-                            <input
-                              type="checkbox"
-                              checked={Boolean(selectedIds[item.id])}
-                              onChange={(e) =>
-                                setSelectedIds((prev) => ({
-                                  ...prev,
-                                  [item.id]: e.target.checked,
-                                }))
-                              }
-                              aria-label={`Select ${item.name}`}
-                            />
-                          </td>
-                          <td className="px-3 py-2.5">
+                      {unifiedItems.map((item) => (
+                        <tr
+                          key={`${item.providerKey}:${item.id}`}
+                          className="hover:bg-slate-50 dark:hover:bg-white/[0.02]"
+                        >
+                          <td className="py-2.5 pr-3 pl-4">
                             <div className="flex items-center gap-2.5">
-                              <AppIconTile size="sm">{renderItemIcon(item.category)}</AppIconTile>
-                              <div className="min-w-0">
-                                <p className="truncate font-medium text-slate-900 dark:text-slate-100">
+                              <AppIconTile size="sm">{renderCategoryIcon(item.category)}</AppIconTile>
+                              {item.isFolder ? (
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setProviderFilter(item.providerKey);
+                                    setCloudFolderStack((prev) => [
+                                      ...prev,
+                                      { id: item.id, name: item.name },
+                                    ]);
+                                    setPage(1);
+                                  }}
+                                  className="truncate font-semibold text-sky-600 hover:underline dark:text-[#00B8F4]"
+                                >
                                   {item.name}
-                                </p>
-                                {searchQuery.trim() && item.folderPath && (
-                                  <p className="truncate text-[10px] text-slate-500">
-                                    /{item.folderPath}
-                                  </p>
-                                )}
-                              </div>
+                                </button>
+                              ) : (
+                                <button
+                                  type="button"
+                                  onClick={() => void handlePreviewCloudItem(item)}
+                                  className="truncate text-left font-medium text-slate-900 hover:underline dark:text-slate-100"
+                                >
+                                  {item.name}
+                                </button>
+                              )}
                             </div>
                           </td>
+                          <td className="px-3 py-2.5">
+                            <span className="inline-flex items-center gap-1.5 text-slate-600 dark:text-slate-300">
+                              <ProviderBrandIcon providerKey={item.providerKey} className="h-3.5 w-3.5" />
+                              <span>{item.providerLabel}</span>
+                            </span>
+                          </td>
                           <td className="px-3 py-2.5 text-right tabular-nums text-slate-600 dark:text-slate-400">
-                            {formatBytes(item.size)}
+                            {item.isFolder ? '—' : formatBytes(item.size)}
+                          </td>
+                          <td className="px-3 py-2.5 text-right tabular-nums text-slate-500 dark:text-slate-400">
+                            {new Date(item.modifiedAt).toLocaleDateString()}
                           </td>
                           <td className="py-2.5 pr-4 pl-3 text-right">
-                            <button
-                              type="button"
-                              onClick={() => handleOpenPreview(item)}
-                              className="rounded-sm border border-slate-200 px-2 py-1 text-[11px] font-medium text-slate-700 hover:bg-slate-100 dark:border-white/10 dark:text-slate-300 dark:hover:bg-white/10"
-                            >
-                              Preview
-                            </button>
+                            <div className="inline-flex items-center gap-2 text-[11px] font-medium">
+                              <button
+                                type="button"
+                                onClick={() => void handlePreviewCloudItem(item)}
+                                className="text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white"
+                              >
+                                Info
+                              </button>
+                              {!item.isFolder && (
+                                <button
+                                  type="button"
+                                  onClick={() => void handleDownloadCloudItem(item)}
+                                  className="text-sky-600 hover:underline dark:text-[#00B8F4]"
+                                >
+                                  Download
+                                </button>
+                              )}
+                              <button
+                                type="button"
+                                onClick={() => setRenameTarget(item)}
+                                className="text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white"
+                              >
+                                Rename
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setDeleteTarget(item)}
+                                className="text-rose-600 hover:underline"
+                              >
+                                Delete
+                              </button>
+                            </div>
                           </td>
                         </tr>
                       ))}
@@ -834,401 +1091,367 @@ export function FilesPage() {
                 </div>
               ) : (
                 <div className="grid grid-cols-1 gap-3 p-4 sm:grid-cols-2 lg:grid-cols-3">
-                  {visibleLocalItems.map((item) => (
+                  {unifiedItems.map((item) => (
                     <div
-                      key={item.id}
-                      className={`rounded-md border p-3 transition ${
-                        selectedIds[item.id]
-                          ? 'border-sky-500/50 bg-sky-500/5'
-                          : 'border-slate-200 dark:border-white/[0.07]'
-                      }`}
+                      key={`${item.providerKey}:${item.id}`}
+                      className="rounded-md border border-slate-200 p-3 dark:border-white/[0.07]"
                     >
                       <div className="flex items-start justify-between gap-2">
-                        <AppIconTile size="md">{renderItemIcon(item.category)}</AppIconTile>
-                        <input
-                          type="checkbox"
-                          checked={Boolean(selectedIds[item.id])}
-                          onChange={(e) =>
-                            setSelectedIds((prev) => ({
-                              ...prev,
-                              [item.id]: e.target.checked,
-                            }))
-                          }
-                          aria-label={`Select ${item.name}`}
-                        />
+                        <AppIconTile size="md">{renderCategoryIcon(item.category)}</AppIconTile>
+                        <ProviderBrandIcon providerKey={item.providerKey} className="h-4 w-4" />
                       </div>
-                      <p className="mt-2.5 truncate text-xs font-semibold text-slate-900 dark:text-white">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          item.isFolder
+                            ? (() => {
+                                setProviderFilter(item.providerKey);
+                                setCloudFolderStack((prev) => [
+                                  ...prev,
+                                  { id: item.id, name: item.name },
+                                ]);
+                              })()
+                            : void handlePreviewCloudItem(item)
+                        }
+                        className="mt-2.5 block w-full truncate text-left text-xs font-semibold text-slate-900 hover:underline dark:text-white"
+                      >
                         {item.name}
+                      </button>
+                      <p className="mt-0.5 text-[11px] text-slate-500">
+                        {item.providerLabel} · {item.isFolder ? 'Folder' : formatBytes(item.size)}
                       </p>
-                      <div className="mt-1 flex items-center justify-between text-[11px] text-slate-500">
-                        <span>{formatBytes(item.size)}</span>
-                        <button
-                          type="button"
-                          onClick={() => handleOpenPreview(item)}
-                          className="text-sky-500 hover:underline"
-                        >
-                          Preview
-                        </button>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-          )}
-
-          {previewItem && (
-            <div className="border-t border-slate-200 bg-slate-50 p-4 dark:border-white/[0.06] dark:bg-[#0b0d11]">
-              <div className="mb-2 flex items-center justify-between">
-                <p className="text-xs font-semibold text-slate-800 dark:text-white">
-                  Preview: {previewItem.item.name} ({formatBytes(previewItem.item.size)})
-                </p>
-                <button
-                  type="button"
-                  onClick={() => setPreviewItem(null)}
-                  className="text-xs text-sky-500 hover:underline"
-                >
-                  Close preview
-                </button>
-              </div>
-              {previewItem.item.category === 'images' ? (
-                <img
-                  src={previewItem.url}
-                  alt={previewItem.item.name}
-                  className="max-h-56 rounded-md border border-slate-200 object-contain dark:border-white/10"
-                />
-              ) : (
-                <a
-                  href={previewItem.url}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center gap-1.5 text-xs font-medium text-sky-500 hover:underline"
-                >
-                  Open file in browser tab
-                  <TileExternalLinkIcon className="h-3.5 w-3.5" />
-                </a>
-              )}
-            </div>
-          )}
-        </div>
-
-        {/* Right: Cloud Target Selector & Direct Upload Controls */}
-        <aside className="space-y-4">
-          <div className="rounded-md border border-slate-200 bg-white p-5 dark:border-white/[0.06] dark:bg-[#13161d]">
-            <div className="flex items-center justify-between">
-              <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
-                Upload Destination Cloud
-              </h2>
-              <span className="text-[11px] text-slate-500 dark:text-slate-400">
-                {selectedFiles.length} file{selectedFiles.length === 1 ? '' : 's'} ready
-              </span>
-            </div>
-
-            {/* Provider Chooser Cards */}
-            <div className="mt-3 grid grid-cols-2 gap-2">
-              {connections.map((conn) => {
-                const active = targetProvider === conn.providerKey;
-                return (
-                  <button
-                    key={conn.providerKey}
-                    type="button"
-                    onClick={() => setTargetProvider(conn.providerKey)}
-                    className={`flex items-center gap-2 rounded-md border p-2.5 text-left transition ${
-                      active
-                        ? 'border-[#00B8F4]/60 bg-sky-500/10 text-slate-900 dark:text-white'
-                        : 'border-slate-200 bg-slate-50/70 text-slate-700 hover:bg-slate-100 dark:border-white/10 dark:bg-[#0b0d11] dark:text-slate-300'
-                    }`}
-                  >
-                    <ProviderBrandIcon providerKey={conn.providerKey} className="h-5 w-5 shrink-0" />
-                    <div className="min-w-0">
-                      <p className="truncate text-xs font-semibold">{conn.displayName}</p>
-                      <p className="text-[10px] text-slate-500 dark:text-slate-400">
-                        {PROVIDER_FREE_TIERS[conn.providerKey]?.limitLabel}
-                      </p>
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
-
-            {/* Optional Subfolder Path Input */}
-            <div className="mt-3">
-              <label className="block text-[11px] font-medium text-slate-600 dark:text-slate-400">
-                Target Cloud Folder Name (optional)
-              </label>
-              <input
-                type="text"
-                value={remotePathInput}
-                onChange={(e) => setRemotePathInput(e.target.value)}
-                placeholder="e.g. CloudX Uploads"
-                autoComplete="off"
-                className="mt-1 w-full rounded-md border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500 dark:border-white/10 dark:bg-[#0b0d11] dark:text-white"
-              />
-            </div>
-
-            {/* Connection & Upload Action Section */}
-            <div className="mt-4 space-y-2.5 rounded-md border border-slate-200 bg-slate-50/80 p-3.5 dark:border-white/[0.07] dark:bg-[#0b0d11]">
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-semibold text-slate-800 dark:text-white">
-                  {activeConnection.displayName} API
-                </span>
-                <StatusBadge
-                  status={
-                    activeConnection.connected
-                      ? 'connected'
-                      : activeConnection.credentialsConfigured
-                        ? 'ready_to_connect'
-                        : 'missing_credentials'
-                  }
-                />
-              </div>
-
-              {activeConnection.connected ? (
-                <button
-                  type="button"
-                  disabled={uploadStatus.busy || selectedFiles.length === 0}
-                  onClick={() => void handleUploadToCloud()}
-                  className="inline-flex w-full items-center justify-center gap-2 rounded-md bg-[#2563eb] px-3 py-2 text-xs font-semibold text-white transition hover:bg-blue-500 disabled:opacity-50"
-                >
-                  <TileUploadIcon className="h-4 w-4" />
-                  Upload Selected to {activeConnection.displayName}
-                </button>
-              ) : activeConnection.supportsDirectOAuthUpload ? (
-                <div className="space-y-2">
-                  <button
-                    type="button"
-                    onClick={() => void handleAuthorizeProvider()}
-                    className="inline-flex w-full items-center justify-center gap-2 rounded-md bg-[#2563eb] px-3 py-2 text-xs font-semibold text-white transition hover:bg-blue-500"
-                  >
-                    <TileKeyOAuthIcon className="h-4 w-4" />
-                    {activeConnection.credentialsConfigured
-                      ? `Connect ${activeConnection.displayName} (OAuth 2.0)`
-                      : `Check ${activeConnection.displayName} OAuth Setup`}
-                  </button>
-                  {!activeConnection.credentialsConfigured && (
-                    <p className="text-[11px] leading-relaxed text-slate-600 dark:text-slate-400">
-                      Add{' '}
-                      <code className="text-[10px] text-sky-600 dark:text-[#00B8F4]">
-                        {activeConnection.missingEnvKeys.join(', ')}
-                      </code>{' '}
-                      in{' '}
-                      <code className="text-[10px]">backend/.env</code> to enable live API uploads.
-                    </p>
-                  )}
-                </div>
-              ) : (
-                <p className="text-[11px] leading-relaxed text-slate-600 dark:text-slate-300">
-                  {activeConnection.limitationsNote}
-                </p>
-              )}
-
-              <a
-                href={activeConnection.webPortalUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex w-full items-center justify-center gap-1.5 rounded-md border border-slate-200 bg-white px-3 py-1.5 text-[11px] font-medium text-slate-700 hover:bg-slate-100 dark:border-white/10 dark:bg-[#14171d] dark:text-slate-200 dark:hover:bg-[#1c2029]"
-              >
-                <span>Open {activeConnection.displayName} Web Drive</span>
-                <TileExternalLinkIcon className="h-3.5 w-3.5" />
-              </a>
-            </div>
-
-            {/* macOS / Browser Sync Folder Write Bridge (works for iCloud Drive, GDrive Desktop, Dropbox) */}
-            <div className="mt-4 space-y-2.5 rounded-md border border-slate-200 bg-slate-50/80 p-3.5 dark:border-white/[0.07] dark:bg-[#0b0d11]">
-              <p className="text-xs font-semibold text-slate-800 dark:text-white">
-                Direct Mac Sync Folder (iCloud / GDrive / Dropbox)
-              </p>
-              <p className="text-[11px] leading-relaxed text-slate-600 dark:text-slate-400">
-                Grant browser write access to your synced Finder cloud folder (e.g. iCloud Drive,
-                Google Drive, or Dropbox folder) to copy selected files directly:
-              </p>
-
-              <button
-                type="button"
-                onClick={() => void handleSelectTargetFolderWrite()}
-                className="inline-flex w-full items-center justify-center gap-2 rounded-md border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-100 dark:border-white/10 dark:bg-[#14171d] dark:text-white dark:hover:bg-[#1c2029]"
-              >
-                <TileFolderIcon className="h-4 w-4" />
-                {authorizedTargetDir
-                  ? `Target Folder: ${authorizedTargetDir.name}`
-                  : 'Authorize Cloud Sync Folder'}
-              </button>
-
-              {authorizedTargetDir && (
-                <button
-                  type="button"
-                  disabled={uploadStatus.busy || selectedFiles.length === 0}
-                  onClick={() => void handleSaveToAuthorizedFolder()}
-                  className="inline-flex w-full items-center justify-center gap-2 rounded-md bg-emerald-600 px-3 py-2 text-xs font-semibold text-white hover:bg-emerald-500 disabled:opacity-50"
-                >
-                  <TileUploadIcon className="h-4 w-4" />
-                  Copy {selectedFiles.length} File{selectedFiles.length === 1 ? '' : 's'} to{' '}
-                  {authorizedTargetDir.name}
-                </button>
-              )}
-            </div>
-
-            {/* Live Progress / Status / Honest Error Alert */}
-            {uploadStatus.busy && (
-              <div className="mt-3 space-y-1.5">
-                <div className="flex items-center justify-between text-[11px] text-slate-600 dark:text-slate-300">
-                  <span className="inline-flex items-center gap-1.5">
-                    <TileRefreshIcon className="h-3.5 w-3.5 animate-spin" />
-                    Transferring...
-                  </span>
-                  <span>{uploadStatus.progress}%</span>
-                </div>
-                <div className="h-1.5 w-full overflow-hidden rounded-sm bg-slate-200 dark:bg-white/10">
-                  <div
-                    className="h-full bg-[#00B8F4] transition-all"
-                    style={{ width: `${uploadStatus.progress}%` }}
-                  />
-                </div>
-              </div>
-            )}
-
-            {uploadStatus.message && !uploadStatus.error && (
-              <div className="mt-3 rounded-md border border-emerald-500/30 bg-emerald-500/10 px-3 py-2 text-[11px] text-emerald-700 dark:text-emerald-300">
-                {uploadStatus.message}
-              </div>
-            )}
-
-            {uploadStatus.error && (
-              <div
-                role="alert"
-                className="mt-3 rounded-md border border-amber-500/35 bg-amber-500/10 px-3 py-2 text-[11px] text-amber-800 dark:text-amber-300"
-              >
-                <p>{uploadStatus.error}</p>
-                {uploadStatus.missingKeys && uploadStatus.missingKeys.length > 0 && (
-                  <p className="mt-1">
-                    Configure in <code>backend/.env</code>:{' '}
-                    <code>{uploadStatus.missingKeys.join(', ')}</code>
-                  </p>
-                )}
-              </div>
-            )}
-          </div>
-
-          {activeConnection.connected && (
-            <div className="rounded-md border border-slate-200 bg-white p-4 dark:border-white/[0.06] dark:bg-[#13161d]">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <h3 className="text-xs font-semibold text-slate-900 dark:text-white">
-                  Remote Explorer · {activeConnection.displayName}
-                </h3>
-                {remoteFolderStack.length > 0 && (
-                  <button
-                    type="button"
-                    onClick={() => setRemoteFolderStack((prev) => prev.slice(0, -1))}
-                    className="text-[11px] font-medium text-sky-500 hover:underline"
-                  >
-                    ← Back
-                  </button>
-                )}
-              </div>
-
-              <div className="mt-2.5 flex gap-1.5">
-                <input
-                  type="text"
-                  value={newRemoteFolderName}
-                  onChange={(e) => setNewRemoteFolderName(e.target.value)}
-                  placeholder="New remote folder..."
-                  autoComplete="off"
-                  className="min-w-0 flex-1 rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] dark:border-white/10 dark:bg-[#0b0d11] dark:text-white"
-                />
-                <button
-                  type="button"
-                  onClick={() => void handleCreateRemoteFolder()}
-                  className="rounded-md bg-[#2563eb] px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-blue-500"
-                >
-                  Create
-                </button>
-              </div>
-
-              <div className="mt-2 flex gap-1.5">
-                <input
-                  type="text"
-                  role="searchbox"
-                  value={remoteSearchTerm}
-                  onChange={(e) => setRemoteSearchTerm(e.target.value)}
-                  placeholder="Search remote..."
-                  autoComplete="off"
-                  className="min-w-0 flex-1 rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] dark:border-white/10 dark:bg-[#0b0d11] dark:text-white"
-                />
-                <button
-                  type="button"
-                  onClick={() => void reloadRemoteItems(targetProvider, remoteSearchTerm)}
-                  className="rounded-md border border-slate-200 px-2.5 py-1 text-[11px] font-medium dark:border-white/10 dark:text-slate-200"
-                >
-                  Find
-                </button>
-              </div>
-
-              {remoteLoading ? (
-                <p className="mt-3 text-[11px] text-slate-500">Loading remote entries...</p>
-              ) : remoteItems.length === 0 ? (
-                <p className="mt-3 text-[11px] text-slate-500">No items in this cloud folder.</p>
-              ) : (
-                <ul className="mt-3 max-h-64 space-y-2 overflow-y-auto text-xs">
-                  {remoteItems.map((rf) => (
-                    <li
-                      key={rf.id}
-                      className="flex items-center justify-between gap-2 rounded-sm border border-slate-100 px-2 py-1.5 dark:border-white/[0.05]"
-                    >
-                      {rf.isFolder ? (
-                        <button
-                          type="button"
-                          onClick={() =>
-                            setRemoteFolderStack((prev) => [...prev, { id: rf.id, name: rf.name }])
-                          }
-                          className="inline-flex min-w-0 items-center gap-1.5 truncate font-medium text-sky-600 hover:underline dark:text-[#00B8F4]"
-                        >
-                          <TileFolderIcon className="h-3.5 w-3.5 shrink-0" />
-                          <span className="truncate">{rf.name}</span>
-                        </button>
-                      ) : (
-                        <span className="truncate text-slate-800 dark:text-slate-200">
-                          {rf.name}
-                        </span>
-                      )}
-
-                      <div className="flex shrink-0 items-center gap-1.5 text-[10px]">
-                        {!rf.isFolder && (
-                          <a
-                            href={cloudService.getDownloadUrl(targetProvider, rf.id)}
-                            className="text-sky-500 hover:underline"
+                      <div className="mt-2.5 flex items-center gap-2 border-t border-slate-100 pt-2 text-[11px] dark:border-white/5">
+                        {!item.isFolder && (
+                          <button
+                            type="button"
+                            onClick={() => void handleDownloadCloudItem(item)}
+                            className="text-sky-600 hover:underline dark:text-[#00B8F4]"
                           >
-                            DL
-                          </a>
+                            Download
+                          </button>
                         )}
                         <button
                           type="button"
-                          onClick={() => void handleRenameRemoteFile(rf)}
-                          className="text-slate-500 hover:text-slate-800 dark:hover:text-white"
+                          onClick={() => setRenameTarget(item)}
+                          className="text-slate-600 hover:underline dark:text-slate-300"
                         >
                           Rename
                         </button>
                         <button
                           type="button"
-                          onClick={() => void handleDeleteRemoteFile(rf)}
-                          className="text-rose-500 hover:underline"
+                          onClick={() => setDeleteTarget(item)}
+                          className="ml-auto text-rose-600 hover:underline"
                         >
                           Delete
                         </button>
                       </div>
-                    </li>
+                    </div>
                   ))}
-                </ul>
+                </div>
               )}
-            </div>
+
+              {/* Pagination Controls */}
+              {totalPages > 1 && (
+                <div className="flex items-center justify-between border-t border-slate-200 px-4 py-2.5 text-xs dark:border-white/[0.06]">
+                  <span className="text-slate-500">
+                    Page {page} of {totalPages}
+                  </span>
+                  <div className="flex gap-2">
+                    <button
+                      type="button"
+                      disabled={page <= 1}
+                      onClick={() => setPage((p) => Math.max(1, p - 1))}
+                      className="rounded-md border border-slate-200 px-2.5 py-1 disabled:opacity-40 dark:border-white/10"
+                    >
+                      Previous
+                    </button>
+                    <button
+                      type="button"
+                      disabled={page >= totalPages}
+                      onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                      className="rounded-md border border-slate-200 px-2.5 py-1 disabled:opacity-40 dark:border-white/10"
+                    >
+                      Next
+                    </button>
+                  </div>
+                </div>
+              )}
+            </section>
           )}
 
+          {/* Section B: Local Folder Browser & Drag/Drop Workspace */}
+          <div
+            onDragOver={(e) => e.preventDefault()}
+            onDrop={(e) => {
+              e.preventDefault();
+              if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+                const parsed = normalizeFileList(e.dataTransfer.files);
+                applyLocalFolderData(folderRootName || 'Dropped Files', [
+                  ...localItems,
+                  ...parsed.items,
+                ]);
+              }
+            }}
+            className="rounded-md border border-slate-200 bg-white dark:border-white/[0.06] dark:bg-[#13161d]"
+          >
+            {localItems.length === 0 ? (
+              <div className="flex flex-col items-center justify-center p-10 text-center">
+                <AppIconTile size="lg">
+                  <TileFolderIcon className="h-6 w-6" />
+                </AppIconTile>
+                <h2 className="mt-4 text-base font-semibold text-slate-900 dark:text-white">
+                  Access a Folder or Drop Files Here
+                </h2>
+                <p className="mt-1.5 max-w-md text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+                  Grant CloudX read access to any folder on your Mac, browse subfolders, preview
+                  documents/images, and upload selected files directly to Google Drive, Dropbox,
+                  OneDrive, or your synced iCloud folder.
+                </p>
+                <div className="mt-5 flex flex-wrap justify-center gap-2.5">
+                  <button
+                    type="button"
+                    onClick={() => void handleOpenFolderAccess()}
+                    className="inline-flex items-center gap-2 rounded-md bg-[#2563eb] px-4 py-2 text-xs font-semibold text-white hover:bg-blue-500"
+                  >
+                    <TileFolderIcon className="h-4 w-4" />
+                    Grant Folder Access
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handlePickFiles}
+                    className="inline-flex items-center gap-2 rounded-md border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-200"
+                  >
+                    Choose Individual Files
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <div>
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 px-4 py-3 dark:border-white/[0.06]">
+                  <div className="flex flex-wrap items-center gap-1.5 text-xs">
+                    <button
+                      type="button"
+                      onClick={() => setCurrentSubfolder('')}
+                      className="inline-flex items-center gap-1.5 rounded-sm bg-slate-100 px-2 py-1 font-semibold text-slate-800 hover:bg-slate-200 dark:bg-white/[0.06] dark:text-white"
+                    >
+                      <TileFolderIcon className="h-3.5 w-3.5" />
+                      <span>{folderRootName}</span>
+                    </button>
+                    {currentSubfolder
+                      .split('/')
+                      .filter(Boolean)
+                      .map((segment, idx, arr) => {
+                        const pathUpToHere = arr.slice(0, idx + 1).join('/');
+                        return (
+                          <span key={pathUpToHere} className="inline-flex items-center gap-1.5">
+                            <span className="text-slate-400">/</span>
+                            <button
+                              type="button"
+                              onClick={() => setCurrentSubfolder(pathUpToHere)}
+                              className="rounded-sm px-1.5 py-0.5 font-medium text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-white/10"
+                            >
+                              {segment}
+                            </button>
+                          </span>
+                        );
+                      })}
+                  </div>
+
+                  <div className="flex items-center gap-2 text-xs">
+                    <span className="text-slate-500 dark:text-slate-400">
+                      {selectedFiles.length} selected
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const allChecked = visibleLocalItems.every((i) => selectedIds[i.id]);
+                        const next = { ...selectedIds };
+                        for (const item of visibleLocalItems) {
+                          next[item.id] = !allChecked;
+                        }
+                        setSelectedIds(next);
+                      }}
+                      className="rounded-sm border border-slate-200 px-2 py-1 text-[11px] font-medium text-slate-700 hover:bg-slate-50 dark:border-white/10 dark:text-slate-200"
+                    >
+                      Toggle Visible
+                    </button>
+                  </div>
+                </div>
+
+                {childSubfolders.length > 0 && !searchQuery.trim() && (
+                  <div className="border-b border-slate-200 px-4 py-3 dark:border-white/[0.06]">
+                    <p className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                      Folders
+                    </p>
+                    <div className="flex flex-wrap gap-2">
+                      {childSubfolders.map((sub) => {
+                        const nextPath = currentSubfolder ? `${currentSubfolder}/${sub}` : sub;
+                        return (
+                          <button
+                            key={nextPath}
+                            type="button"
+                            onClick={() => setCurrentSubfolder(nextPath)}
+                            className="inline-flex items-center gap-2 rounded-md border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-800 hover:border-sky-400/50 dark:border-white/10 dark:bg-[#0b0d11] dark:text-slate-200"
+                          >
+                            <TileFolderIcon className="h-4 w-4" />
+                            <span>{sub}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+
+                {visibleLocalItems.length === 0 ? (
+                  <div className="p-8 text-center text-xs text-slate-500 dark:text-slate-400">
+                    No local files match the current subfolder or filter.
+                  </div>
+                ) : (
+                  <div className="overflow-x-auto">
+                    <table className="w-full border-collapse text-left text-xs">
+                      <thead>
+                        <tr className="border-b border-slate-200 text-[11px] text-slate-500 dark:border-white/[0.06] dark:text-slate-400">
+                          <th className="py-2.5 pr-2 pl-4">Select</th>
+                          <th className="px-3 py-2.5">Name</th>
+                          <th className="px-3 py-2.5 text-right">Size</th>
+                          <th className="py-2.5 pr-4 pl-3 text-right">Action</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-slate-100 dark:divide-white/[0.05]">
+                        {visibleLocalItems.map((item) => (
+                          <tr key={item.id} className="hover:bg-slate-50 dark:hover:bg-white/[0.02]">
+                            <td className="py-2.5 pr-2 pl-4">
+                              <input
+                                type="checkbox"
+                                checked={Boolean(selectedIds[item.id])}
+                                onChange={(e) =>
+                                  setSelectedIds((prev) => ({
+                                    ...prev,
+                                    [item.id]: e.target.checked,
+                                  }))
+                                }
+                                aria-label={`Select ${item.name}`}
+                              />
+                            </td>
+                            <td className="px-3 py-2.5">
+                              <div className="flex items-center gap-2.5">
+                                <AppIconTile size="sm">{renderCategoryIcon(item.category)}</AppIconTile>
+                                <div className="min-w-0">
+                                  <p className="truncate font-medium text-slate-900 dark:text-slate-100">
+                                    {item.name}
+                                  </p>
+                                  {searchQuery.trim() && item.folderPath && (
+                                    <p className="truncate text-[10px] text-slate-500">
+                                      /{item.folderPath}
+                                    </p>
+                                  )}
+                                </div>
+                              </div>
+                            </td>
+                            <td className="px-3 py-2.5 text-right tabular-nums text-slate-600 dark:text-slate-400">
+                              {formatBytes(item.size)}
+                            </td>
+                            <td className="py-2.5 pr-4 pl-3 text-right">
+                              <button
+                                type="button"
+                                onClick={() => void handleOpenLocalPreview(item)}
+                                className="rounded-sm border border-slate-200 px-2 py-1 text-[11px] font-medium text-slate-700 hover:bg-slate-100 dark:border-white/10 dark:text-slate-300 dark:hover:bg-white/10"
+                              >
+                                Preview
+                              </button>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* Right Smart Upload Dock + Activity Logs */}
+        <div className="space-y-4">
+          <CloudUploadDock
+            connections={connections}
+            targetProvider={targetProvider}
+            onSelectProvider={setTargetProvider}
+            activeConnection={activeConnection}
+            remotePathInput={remotePathInput}
+            onChangeRemotePath={setRemotePathInput}
+            selectedFiles={selectedFiles}
+            authorizedTargetDir={authorizedTargetDir}
+            onSelectTargetFolderWrite={() => void handleSelectTargetFolderWrite()}
+            onSaveToAuthorizedFolder={() => void handleSaveToAuthorizedFolder()}
+            onAuthorizeProvider={() => void handleAuthorizeProvider()}
+            onStartUpload={handleUploadToCloud}
+            onRetryFailed={handleRetryFailed}
+            uploadJobs={uploadJobs}
+            uploadStatus={uploadStatus}
+            duplicateWarning={duplicateWarning}
+            activityLogs={activityLogs}
+          />
           <div className="text-center">
-            <Link to="/clouds" className="text-xs font-medium text-sky-500 hover:underline">
-              Manage All Cloud OAuth Connections →
+            <Link to="/clouds" className="text-xs font-medium text-sky-600 hover:underline dark:text-[#00B8F4]">
+              Manage Connected Cloud Accounts →
             </Link>
           </div>
-        </aside>
+        </div>
       </div>
+
+      {/* Phase 3 Clean Modals */}
+      <RenameFileModal
+        isOpen={Boolean(renameTarget)}
+        initialName={renameTarget?.name || ''}
+        busy={modalBusy}
+        onClose={() => setRenameTarget(null)}
+        onConfirm={async (nextName) => {
+          if (!renameTarget) return;
+          setModalBusy(true);
+          try {
+            await cloudService.renameCloudFile(renameTarget.providerKey, renameTarget.id, nextName);
+            setRenameTarget(null);
+            await Promise.all([refreshUnifiedFiles(), loadConnectionsAndActivity()]);
+          } finally {
+            setModalBusy(false);
+          }
+        }}
+      />
+
+      <DeleteConfirmModal
+        isOpen={Boolean(deleteTarget)}
+        fileName={deleteTarget?.name || ''}
+        providerKey={deleteTarget?.providerKey || 'google_drive'}
+        busy={modalBusy}
+        onClose={() => setDeleteTarget(null)}
+        onConfirm={async () => {
+          if (!deleteTarget) return;
+          setModalBusy(true);
+          try {
+            await cloudService.deleteCloudFile(deleteTarget.providerKey, deleteTarget.id);
+            setDeleteTarget(null);
+            await Promise.all([refreshUnifiedFiles(), loadConnectionsAndActivity()]);
+          } finally {
+            setModalBusy(false);
+          }
+        }}
+      />
+
+      <FilePreviewDetailsModal
+        target={previewTarget}
+        onClose={() => setPreviewTarget(null)}
+        onDownload={
+          previewTarget?.providerKey
+            ? () => {
+                const match = unifiedItems.find(
+                  (u) => u.id === previewTarget.id && u.providerKey === previewTarget.providerKey
+                );
+                if (match) void handleDownloadCloudItem(match);
+              }
+            : undefined
+        }
+      />
     </div>
   );
 }
