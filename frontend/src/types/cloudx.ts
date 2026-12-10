@@ -129,6 +129,38 @@ export interface FileActivityRecord {
   timestamp: string;
 }
 
+export interface DuplicateFileGroup {
+  groupKey: string;
+  matchType: 'checksum' | 'name_and_size';
+  size: number;
+  checksum?: string;
+  files: UnifiedFileItem[];
+}
+
+export interface TypeBreakdownItem {
+  category: UnifiedFileCategory;
+  count: number;
+  totalBytes: number;
+}
+
+export interface StorageAnalyticsSummary {
+  quotas: CloudQuotaReport[];
+  pooled: false;
+  totals: {
+    connectedCount: number;
+    reportedQuotaCount: number;
+    unavailableQuotaCount: number;
+    reportedUsedBytes: number;
+    reportedQuotaBytes: number;
+    totalFilesScanned: number;
+  };
+  typeBreakdown: TypeBreakdownItem[];
+  largestFiles: UnifiedFileItem[];
+  duplicateGroups: DuplicateFileGroup[];
+  recentActivity: FileActivityRecord[];
+  providerErrors: Array<{ providerKey: CloudProviderKey; message: string }>;
+}
+
 export interface SystemInfoData {
   platform: string;
   brandName: string;

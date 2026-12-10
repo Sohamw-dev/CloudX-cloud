@@ -2,6 +2,7 @@ import { act, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { App } from '../App';
 import { SplashLoader } from '../components/common/SplashLoader';
+import { cloudService } from '../services/cloudService';
 import { systemService } from '../services/systemService';
 
 describe('SplashLoader & App Boot Sequence', () => {
@@ -33,6 +34,7 @@ describe('SplashLoader & App Boot Sequence', () => {
   });
 
   it('starts the page smoothly once initial splash loading completes', async () => {
+    vi.spyOn(cloudService, 'getConnections').mockResolvedValue([]);
     vi.spyOn(systemService, 'getPlatformSnapshot').mockResolvedValue({
       health: {
         status: 'ok',

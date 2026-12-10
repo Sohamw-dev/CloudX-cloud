@@ -2,39 +2,39 @@
 
 **One Platform. All Your Clouds.**
 
-**CloudX** is a unified, AI-powered multi-cloud storage management platform built on the MERN stack (**TypeScript**, MongoDB, Express, React, Node.js), **Redis + BullMQ**, **Recharts**, and **CloudX Intelligence** (RAG & semantic search).
+**CloudX** is a unified multi-cloud storage management platform built on TypeScript MERN (MongoDB, Express.js, React 19, Node.js), **Tailwind CSS v4**, **Recharts**, and modular provider adapters.
 
-Users connect existing cloud accounts (**Google Drive**, **Microsoft OneDrive**, and **Dropbox**) via OAuth 2.0 + PKCE to manage files, storage analytics, and document intelligence from one centralized dark SaaS dashboard—without pooling separate provider quotas or copying files out of their original providers.
+Users connect their own **Google Drive**, **Microsoft OneDrive**, **Dropbox**, and **iCloud** (via CloudKit / macOS authorized Finder sync folder) accounts through **OAuth 2.0 + PKCE** without sharing cloud passwords or pooling separate provider storage limits into fake combined pools.
 
-> **Current Status:** **Phase 1 — Project Foundation** (TypeScript MERN + Auth Foundation + 6 MongoDB Schemas + Provider Adapter Contracts + Dark Bento Dashboard + Architecture Registry)
+> **Current Status:** **Phases 1–4 Implemented** (Foundation & Auth, OAuth 2.0 + PKCE Provider Integrations, Unified File Explorer & Smart Upload, Storage Analytics & Cross-Provider Duplicate Audit)
 
 ---
 
-## Key Features Implemented in Phase 1
+## Implemented Architecture & Capabilities
 
 ### Backend (`backend/` — Node.js + Express + TypeScript)
-- **Strict TypeScript & Environment Validation:** `tsc --noEmit`, Zod schema parsing (`src/config/env.ts`), and structured Pino logging with automatic secret redaction.
-- **Security & Middleware:** Helmet headers, CORS origin allowlist, `express-rate-limit`, `cookie-parser`, request correlation IDs (`X-Request-Id`), Zod request validation, and normalized error handling.
+- **Strict TypeScript, Validation & Logging:** `tsc --noEmit`, Zod env validation (`src/config/env.ts`), request validation middleware (`src/middleware/validate.ts`), and Pino logging with automatic secret redaction.
+- **Security & Auth (`/api/v1/auth`):**
+  - Helmet headers, strict CORS allowlist, rate limiting (`RATE_LIMIT_MAX` enforced in test/production; higher dev headroom), `bcryptjs` password hashing, JWT access tokens, HttpOnly refresh cookies, RBAC guards (`authorizeRoles`), and **AES-256-GCM** encryption for stored provider OAuth tokens (`src/utils/encryption.ts`).
 - **MongoDB Mongoose Schemas (`src/models/`):**
-  - `Users` (`User.model.ts`)
-  - `ConnectedCloudAccounts` (`ConnectedCloudAccount.model.ts`)
-  - `FileMetadata` (`FileMetadata.model.ts`)
-  - `ActivityLogs` (`ActivityLog.model.ts`)
-  - `AIProcessingJobs` (`AIProcessingJob.model.ts`)
-  - `UserPreferences` (`UserPreference.model.ts`)
-- **Authentication Foundation (`/api/v1/auth`):**
-  - `POST /register`, `POST /login`, `POST /refresh`, `POST /logout`, `GET /me`
-  - `bcryptjs` password hashing, `jsonwebtoken` access tokens, HttpOnly refresh cookies, RBAC middleware (`authorizeRoles`), and AES-256-GCM encryption helper (`src/utils/encryption.ts`).
-  - Returns honest `503 SERVICE_UNAVAILABLE` if `MONGO_URI` / JWT secrets are not configured rather than faking persistence.
+  - `Users`, `ConnectedCloudAccounts`, `FileMetadata`, `ActivityLogs`, `AIProcessingJobs`, and `UserPreferences`.
 - **Provider Adapter Architecture (`src/providers/`):**
-  - `BaseCloudProvider` abstract contract + `ProviderRegistry` + modular folders (`googleDrive/`, `oneDrive/`, `dropbox/`) reporting real environment credential status (`missing_credentials` / `awaiting_oauth_implementation`).
-- **System & Swagger Endpoints:**
-  - `GET /api/v1/health`, `GET /api/v1/health/ready`, `GET /api/v1/system/info`, `GET /api/docs`, `GET /api/docs.json`.
+  - Abstract contract `BaseCloudProvider` + `ProviderRegistry` with `GoogleDriveProvider`, `DropboxProvider`, `OneDriveProvider`, and honest restriction reporting in `ICloudProvider`.
+  - Standardized operations: `getAccountProfile`, `getStorageQuota`, `listFiles` (paginated), `searchFiles`, `createFolder`, `uploadFile`, `downloadFile`, `renameFile`, and `deleteFile`.
+- **OAuth 2.0 + PKCE, Unified Files & Analytics Endpoints:**
+  - `GET /api/v1/clouds/connections`, `GET /api/v1/clouds/quotas`, `GET /api/v1/clouds/:provider/quota`
+  - `GET /api/v1/clouds/:provider/oauth/url`, `GET /api/v1/clouds/:provider/callback`, `POST /api/v1/clouds/:provider/refresh`, `DELETE /api/v1/clouds/:provider/connection`
+  - `GET /api/v1/clouds/:provider/files`, `GET /api/v1/clouds/:provider/search`, `POST /api/v1/clouds/:provider/folders`
+  - `GET /api/v1/files` (unified cross-provider browse/search/filter/sort/pagination), `GET /api/v1/files/activity`, `POST /api/v1/files/check-duplicate`, `POST /api/v1/files/upload` (50 MB binary stream), `GET /api/v1/files/:provider/:fileId/download`, `PATCH /api/v1/files/:provider/:fileId/rename`, `DELETE /api/v1/files/:provider/:fileId`
+  - `GET /api/v1/analytics/summary` (live per-provider quotas, type breakdown, largest files, cross-provider duplicate groups, recent activity)
+  - OpenAPI 3.0 documentation at `GET /api/docs` and `GET /api/docs.json`.
 
 ### Frontend (`frontend/` — React + TypeScript + Vite + Tailwind CSS + Recharts)
-- **CloudX Dark SaaS UI:** Left workspace rail, top 7-item navigation (`Overview`, `My Files`, `Connected Clouds`, `Storage Analytics`, `AI Assistant`, `Architecture & Status`, `API Documentation`), Light/Dark theme toggle, and Sign In / Register modal wired to `/api/v1/auth/*`.
-- **Overview Dashboard (`/`):** Hero section (`Unified, Intelligent Multi-Cloud Storage Management`), 5 honest summary stats, and the `Personal Clouds` Bento grid (`ProviderCard` x4, colored `CategoryCard` x4, Recharts `StorageStatisticCard`, `CloudWorkloadCard`, and live backend health widgets). Sample preview numbers are explicitly labeled `Dev Sample Preview` in development and toggleable to `Live Phase 1 Only`.
-- **Architecture & Status (`/architecture`):** Four architecture cards (`User-Authorized OAuth 2.0`, `Provider Adapter Architecture`, `CloudX Intelligence`, `Tenant & Permission Integrity`), live backend & provider configuration registry, Swagger link, and 7-phase roadmap.
+- **Google Drive–Inspired Pure White Workspace (with Dark Mode Toggle):** Clean `#ffffff` canvas, collapsible `My Files` & `Connected Clouds` sidebar groups, `+ New` action menu, `SplashLoader`, crisp macOS-inspired multi-hue icon tiles (`AppIcons.tsx`), and authentic provider emblems (`ProviderIcons.tsx`).
+- **Personal Clouds Overview (`/`):** Provider storage cards with **Go to Folder** shortcuts, interactive file category strip, **Cloud Workload** table, and live Recharts **Storage** donut cluster.
+- **Unified File Explorer & Local Folder Access (`/files`):** Cross-provider file explorer, type/provider filters, name/size/date sorting, pagination, inline preview & details modal, rename & delete confirmation modals, plus local folder granting (`window.showDirectoryPicker` / `webkitdirectory`), duplicate pre-check, queue progress + retry, and macOS synced folder bridge.
+- **Connected Clouds (`/clouds`):** Honest `.env` configuration checks, OAuth 2.0 + PKCE authorize/callback handling, live quota sync, refresh-token renewal, and account disconnect.
+- **Storage Analytics (`/analytics`):** Interactive Recharts consumption chart, quota integrity breakdown (reported vs. unavailable), file-type distribution, largest files, safe cross-provider duplicate report (manual review only), and activity feed.
 
 ---
 
@@ -43,7 +43,7 @@ Users connect existing cloud accounts (**Google Drive**, **Microsoft OneDrive**,
 ### Prerequisites
 - Node.js `>= 20`
 - npm `>= 10`
-- Optional in Phase 1 standalone mode: MongoDB & Redis (configure `MONGO_URI`, `REDIS_URL`, `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET` in `backend/.env` when enabling DB persistence & JWT authentication).
+- Optional in standalone dev mode: MongoDB & Redis (`MONGO_URI`, `REDIS_URL`, `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET` in `backend/.env` enable user auth & MongoDB persistence; `GOOGLE_*`, `DROPBOX_*`, `ONEDRIVE_*` enable live OAuth).
 
 ### 1. Backend
 ```bash
@@ -67,27 +67,19 @@ npm run dev
 ### 3. Typecheck, Lint, Test & Build
 ```bash
 # Backend
-cd backend
-npm run typecheck
-npm run lint
-npm test
-npm run build
+cd backend && npm run typecheck && npm run lint && npm test && npm run build
 
 # Frontend
-cd frontend
-npm run typecheck
-npm run lint
-npm test
-npm run build
+cd frontend && npm run typecheck && npm run lint && npm test && npm run build
 ```
 
 ---
 
 ## Development Roadmap
-1. **Phase 1 (Completed):** Project foundation (TypeScript MERN, UI design, schemas, health checks, auth foundation)
-2. **Phase 2:** Cloud provider architecture & OAuth 2.0 + PKCE (Google Drive, OneDrive, Dropbox)
-3. **Phase 3:** Unified file management (Explorer, upload/download, search, rename, delete, folders)
-4. **Phase 4:** Storage analytics (Provider quotas, Recharts visualizations, activity dashboard)
-5. **Phase 5:** AI intelligence (Document processing, semantic search, RAG, summarization, duplicate review)
-6. **Phase 6:** Security (Authorization, tenant isolation, audit logging, security testing)
-7. **Phase 7:** DevOps (Docker Compose, GitHub Actions CI/CD, AWS deployment, Prometheus & Grafana)
+1. **Phase 1 (Done):** Project foundation (TypeScript MERN, UI design, schemas, health checks, auth foundation)
+2. **Phase 2 (Done):** Cloud provider architecture & OAuth 2.0 + PKCE (Google Drive, OneDrive, Dropbox, CloudKit restrictions)
+3. **Phase 3 (Done):** Unified file management (Explorer, upload/download, duplicate check, retry queue, search, rename, delete, folders)
+4. **Phase 4 (Done):** Storage analytics (Per-provider quotas, Recharts visualizations, largest files, duplicate review, activity timeline)
+5. **Phase 5 (Planned):** CloudX AI Intelligence (Python FastAPI microservice, document extraction, embeddings, RAG & semantic search)
+6. **Phase 6 (Planned):** Extended security hardening & RBAC organization isolation
+7. **Phase 7 (Planned):** DevOps (Docker Compose, GitHub Actions CI/CD, AWS deployment, Kubernetes & Terraform, Prometheus + Grafana)

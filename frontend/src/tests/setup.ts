@@ -18,3 +18,11 @@ if (!window.matchMedia) {
     dispatchEvent: vi.fn(),
   }));
 }
+
+if (typeof window.ResizeObserver === 'undefined') {
+  window.ResizeObserver = class ResizeObserver {
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+  };
+}

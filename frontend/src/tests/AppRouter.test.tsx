@@ -108,6 +108,23 @@ describe('AppRouter & CloudX Pages', () => {
       connectedProviders: [],
       providerErrors: [],
     });
+    vi.spyOn(cloudService, 'getAnalyticsSummary').mockResolvedValue({
+      quotas: [],
+      pooled: false,
+      totals: {
+        connectedCount: 0,
+        reportedQuotaCount: 0,
+        unavailableQuotaCount: 4,
+        reportedUsedBytes: 0,
+        reportedQuotaBytes: 0,
+        totalFilesScanned: 0,
+      },
+      typeBreakdown: [],
+      largestFiles: [],
+      duplicateGroups: [],
+      recentActivity: [],
+      providerErrors: [],
+    });
   });
 
   it('renders OverviewPage with Personal Clouds workspace and live provider snapshot', async () => {

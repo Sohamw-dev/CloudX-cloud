@@ -44,9 +44,9 @@ const ARCHITECTURE_CARDS = [
 
 const DELIVERY_PHASES = [
   { phase: 1, name: 'Project foundation (MERN + TypeScript + Auth base + Health)', active: true },
-  { phase: 2, name: 'Cloud provider architecture & OAuth 2.0 + PKCE flows', active: false },
-  { phase: 3, name: 'Unified file management (Explorer, upload/download, search)', active: false },
-  { phase: 4, name: 'Storage analytics (Quotas, charts, activity dashboard)', active: false },
+  { phase: 2, name: 'Cloud provider architecture & OAuth 2.0 + PKCE flows', active: true },
+  { phase: 3, name: 'Unified file management (Explorer, upload/download, search, ops)', active: true },
+  { phase: 4, name: 'Storage analytics (Quotas, charts, duplicates, activity audit)', active: true },
   { phase: 5, name: 'AI intelligence (Document extraction, semantic search, RAG)', active: false },
   { phase: 6, name: 'Security hardening (RBAC, tenant isolation, audit & security tests)', active: false },
   { phase: 7, name: 'DevOps (Docker Compose, CI/CD, AWS, Prometheus & Grafana)', active: false },

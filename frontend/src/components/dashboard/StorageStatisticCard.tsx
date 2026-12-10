@@ -1,7 +1,8 @@
-import { AppIconTile, TilePieStatIcon } from '../common/AppIcons';
 import { Cell, Pie, PieChart, Tooltip } from 'recharts';
 import { DEV_PREVIEW_PROVIDERS, PROVIDER_FREE_TIERS } from '../../data/devPreviewData';
-import type { ProviderCardKey } from '../../types/cloudx';
+import type { CloudConnectionStatus, ProviderCardKey } from '../../types/cloudx';
+import { formatBytes } from '../../utils/format';
+import { AppIconTile, TilePieStatIcon } from '../common/AppIcons';
 import { ProviderBrandIcon } from '../common/ProviderIcons';
 
 const CHART_SEGMENTS: Array<{
@@ -27,17 +28,53 @@ export function StorageStatisticCard({
   selectedProvider,
   onSelectProvider,
   showSampleMetrics = true,
+  liveConnections = {},
 }: {
   selectedProvider: ProviderCardKey;
   onSelectProvider: (key: ProviderCardKey) => void;
   showSampleMetrics?: boolean;
+  liveConnections?: Record<string, CloudConnectionStatus>;
 }) {
-  const data = showSampleMetrics
-    ? CHART_SEGMENTS
-    : [{ key: 'google_drive' as const, label: 'Unconnected', value: 1, color: '#cbd5e1' }];
+  const hasAnyConnected = Object.values(liveConnections).some((c) => c.connected);
+
+  const liveSegments = CHART_SEGMENTS.map((seg) => {
+    const conn = liveConnections[seg.key];
+    if (conn?.connected && conn.quota?.usedBytes !== null && conn.quota?.usedBytes !== undefined) {
+      const gb = Number((conn.quota.usedBytes / (1024 * 1024 * 1024)).toFixed(3));
+      return {
+        ...seg,
+        value: Math.max(0.05, gb),
+      };
+    }
+    return { ...seg, value: 0 };
+  }).filter((s) => s.value > 0);
+
+  const data = hasAnyConnected
+    ? liveSegments.length > 0
+      ? liveSegments
+      : [{ key: 'google_drive' as const, label: 'Connected', value: 1, color: '#2563eb' }]
+    : showSampleMetrics
+      ? CHART_SEGMENTS
+      : [{ key: 'google_drive' as const, label: 'Unconnected', value: 1, color: '#cbd5e1' }];
+
   const selectedSample = DEV_PREVIEW_PROVIDERS[selectedProvider];
   const selectedTier = PROVIDER_FREE_TIERS[selectedProvider];
+  const selectedConn = liveConnections[selectedProvider];
   const selectedMeta = CHART_SEGMENTS.find((s) => s.key === selectedProvider) || CHART_SEGMENTS[0];
+
+  const centerReadout = selectedConn?.connected
+    ? `${
+        selectedConn.quota?.usedBytes !== null && selectedConn.quota?.usedBytes !== undefined
+          ? formatBytes(selectedConn.quota.usedBytes)
+          : 'Live'
+      }${
+        selectedConn.quota?.totalBytes !== null && selectedConn.quota?.totalBytes !== undefined
+          ? ` / ${formatBytes(selectedConn.quota.totalBytes)}`
+          : ''
+      }`
+    : showSampleMetrics && !hasAnyConnected
+      ? `${selectedSample.usedLabel} / ${selectedSample.totalLabel}`
+      : `0 / ${selectedTier.limitGb} GB`;
 
   return (
     <section
@@ -96,7 +133,7 @@ export function StorageStatisticCard({
               cy="50%"
               innerRadius={74}
               outerRadius={110}
-              paddingAngle={showSampleMetrics ? 5 : 0}
+              paddingAngle={hasAnyConnected || showSampleMetrics ? 5 : 0}
               stroke="none"
               isAnimationActive={false}
             >
@@ -104,13 +141,17 @@ export function StorageStatisticCard({
                 <Cell
                   key={entry.key}
                   fill={entry.color}
-                  opacity={!showSampleMetrics || selectedProvider === entry.key ? 1 : 0.72}
+                  opacity={
+                    (!hasAnyConnected && !showSampleMetrics) || selectedProvider === entry.key
+                      ? 1
+                      : 0.72
+                  }
                 />
               ))}
             </Pie>
-            {showSampleMetrics && (
+            {(hasAnyConnected || showSampleMetrics) && (
               <Tooltip
-                formatter={(value) => [`${value} GB used (Sample)`, 'Used']}
+                formatter={(value) => [`${value} GB used`, 'Used']}
                 contentStyle={{
                   backgroundColor: '#080a0d',
                   border: '1px solid rgba(255,255,255,0.12)',
@@ -127,9 +168,7 @@ export function StorageStatisticCard({
               {selectedMeta.label}
             </span>
             <span className="mt-0.5 text-lg font-bold tracking-tight text-slate-900 dark:text-white">
-              {showSampleMetrics
-                ? `${selectedSample.usedLabel} / ${selectedSample.totalLabel}`
-                : `0 / ${selectedTier.limitGb} GB`}
+              {centerReadout}
             </span>
           </div>
 
@@ -161,7 +200,22 @@ export function StorageStatisticCard({
         {CHART_SEGMENTS.map((seg) => {
           const sample = DEV_PREVIEW_PROVIDERS[seg.key];
           const freeTier = PROVIDER_FREE_TIERS[seg.key];
+          const conn = liveConnections[seg.key];
           const active = selectedProvider === seg.key;
+
+          const rowQuotaText = conn?.connected
+            ? `${
+                conn.quota?.usedBytes !== null && conn.quota?.usedBytes !== undefined
+                  ? formatBytes(conn.quota.usedBytes)
+                  : 'Live'
+              }${
+                conn.quota?.totalBytes !== null && conn.quota?.totalBytes !== undefined
+                  ? ` / ${formatBytes(conn.quota.totalBytes)}`
+                  : ''
+              }`
+            : showSampleMetrics && !hasAnyConnected
+              ? `${sample.usedLabel} / ${sample.totalLabel}`
+              : `0 / ${freeTier.limitGb} GB`;
 
           return (
             <button
@@ -178,9 +232,7 @@ export function StorageStatisticCard({
                 <ProviderBrandIcon providerKey={seg.key} className="h-4 w-4" />
                 <span>{seg.label}</span>
               </span>
-              <span className="tabular-nums font-medium">
-                {showSampleMetrics ? `${sample.usedLabel} / ${sample.totalLabel}` : `0 / ${freeTier.limitGb} GB`}
-              </span>
+              <span className="tabular-nums font-medium">{rowQuotaText}</span>
             </button>
           );
         })}

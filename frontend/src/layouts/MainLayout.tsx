@@ -23,6 +23,9 @@ import { AuthModal } from '../components/common/AuthModal';
 import { CloudXBrandLockup, ProviderBrandIcon } from '../components/common/ProviderIcons';
 import { ThemeToggle } from '../components/common/ThemeToggle';
 import { useAuth } from '../hooks/useAuth';
+import { cloudService } from '../services/cloudService';
+import type { CloudConnectionStatus } from '../types/cloudx';
+import { formatBytes } from '../utils/format';
 
 const API_DOCS_URL = import.meta.env.VITE_API_DOCS_URL || 'http://localhost:5001/api/docs';
 
@@ -36,7 +39,35 @@ export function MainLayout({ children }: { children: ReactNode }) {
   const [filesExpanded, setFilesExpanded] = useState(true);
   const [cloudsExpanded, setCloudsExpanded] = useState(false);
   const [headerSearch, setHeaderSearch] = useState('');
+  const [sidebarConnections, setSidebarConnections] = useState<CloudConnectionStatus[]>([]);
   const newMenuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    let active = true;
+    cloudService
+      .getConnections()
+      .then((list) => {
+        if (active) setSidebarConnections(list);
+      })
+      .catch(() => {
+        // Silent in sidebar so offline state doesn't spam UI
+      });
+    return () => {
+      active = false;
+    };
+  }, [location.pathname]);
+
+  const connectedClouds = sidebarConnections.filter((c) => c.connected);
+  const reportedUsed = connectedClouds.reduce(
+    (sum, c) => sum + (c.quota?.reportingStatus === 'reported' && c.quota.usedBytes ? c.quota.usedBytes : 0),
+    0
+  );
+  const reportedTotal = connectedClouds.reduce(
+    (sum, c) => sum + (c.quota?.reportingStatus === 'reported' && c.quota.totalBytes ? c.quota.totalBytes : 0),
+    0
+  );
+  const sidebarFillPct =
+    reportedTotal > 0 ? Math.min(100, Math.round((reportedUsed / reportedTotal) * 100)) : 0;
 
   useEffect(() => {
     const handleOutsideClick = (event: MouseEvent) => {
@@ -51,8 +82,8 @@ export function MainLayout({ children }: { children: ReactNode }) {
   const pillClass = (active: boolean) =>
     `flex w-full items-center gap-3 rounded-md px-2.5 py-1.5 text-[13.5px] transition ${
       active
-        ? 'bg-[#c2e7ff] font-medium text-[#001d35] dark:bg-[#004a77] dark:text-[#c2e7ff]'
-        : 'text-slate-700 hover:bg-slate-200/70 dark:text-slate-300 dark:hover:bg-white/[0.06]'
+        ? 'bg-[#e8f0fe] font-semibold text-[#1967d2] dark:bg-[#004a77] dark:text-[#c2e7ff]'
+        : 'text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-white/[0.06]'
     }`;
 
   const currentFilesTab = new URLSearchParams(location.search).get('tab');
@@ -409,10 +440,17 @@ export function MainLayout({ children }: { children: ReactNode }) {
 
         <div className="px-4 space-y-2">
           <div className="h-1 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-white/10">
-            <div className="h-full w-0 rounded-full bg-[#1a73e8] dark:bg-[#00B8F4]" />
+            <div
+              className="h-full rounded-full bg-[#1a73e8] transition-all duration-300 dark:bg-[#00B8F4]"
+              style={{ width: `${sidebarFillPct}%` }}
+            />
           </div>
           <p className="text-xs text-slate-600 dark:text-slate-400">
-            0 B connected · Per provider
+            {connectedClouds.length > 0
+              ? reportedTotal > 0
+                ? `${formatBytes(reportedUsed)} of ${formatBytes(reportedTotal)} · ${connectedClouds.length} cloud${connectedClouds.length === 1 ? '' : 's'}`
+                : `${connectedClouds.length} cloud${connectedClouds.length === 1 ? '' : 's'} connected`
+              : '0 clouds connected · Per provider'}
           </p>
           <Link
             to="/clouds"

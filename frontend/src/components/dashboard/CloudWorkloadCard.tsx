@@ -1,11 +1,14 @@
 import { ChevronDown } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { DEV_PREVIEW_WORKLOAD } from '../../data/devPreviewData';
-import { getProviderLabel } from '../../utils/format';
+import type { CloudProviderKey, UnifiedFileItem } from '../../types/cloudx';
+import { formatBytes, getProviderLabel } from '../../utils/format';
 import {
   AppIconTile,
   TileAppsGridIcon,
   TileAudioWaveIcon,
+  TileDocsNoteIcon,
+  TileFolderIcon,
   TileImagesPetalIcon,
   TileVideoDisplayIcon,
 } from '../common/AppIcons';
@@ -16,23 +19,64 @@ const CATEGORY_ICONS = {
   apps: TileAppsGridIcon,
   audio: TileAudioWaveIcon,
   images: TileImagesPetalIcon,
+  folders: TileFolderIcon,
+  docs: TileDocsNoteIcon,
 };
 
-export function CloudWorkloadCard({ showSampleMetrics = true }: { showSampleMetrics?: boolean }) {
+interface DisplayWorkloadRow {
+  id: string;
+  name: string;
+  category: keyof typeof CATEGORY_ICONS;
+  provider: CloudProviderKey;
+  size: string;
+  modifiedAt: string;
+}
+
+export function CloudWorkloadCard({
+  showSampleMetrics = true,
+  liveItems = [],
+}: {
+  showSampleMetrics?: boolean;
+  liveItems?: UnifiedFileItem[];
+}) {
   const [providerFilter, setProviderFilter] = useState('all');
 
-  const rows = useMemo(() => {
+  const rows: DisplayWorkloadRow[] = useMemo(() => {
+    if (liveItems.length > 0) {
+      const filtered =
+        providerFilter === 'all'
+          ? liveItems
+          : liveItems.filter((item) => item.providerKey === providerFilter);
+      return filtered.slice(0, 6).map((item) => ({
+        id: `${item.providerKey}:${item.id}`,
+        name: item.name,
+        category: item.category,
+        provider: item.providerKey,
+        size: item.isFolder ? 'Folder' : formatBytes(item.size),
+        modifiedAt: new Date(item.modifiedAt).toLocaleDateString(),
+      }));
+    }
+
     if (!showSampleMetrics) return [];
-    if (providerFilter === 'all') return DEV_PREVIEW_WORKLOAD;
-    return DEV_PREVIEW_WORKLOAD.filter((row) => row.provider === providerFilter);
-  }, [providerFilter, showSampleMetrics]);
+    const base =
+      providerFilter === 'all'
+        ? DEV_PREVIEW_WORKLOAD
+        : DEV_PREVIEW_WORKLOAD.filter((row) => row.provider === providerFilter);
+    return base.map((r) => ({
+      id: r.id,
+      name: r.name,
+      category: r.category,
+      provider: r.provider,
+      size: r.size,
+      modifiedAt: r.modifiedAt,
+    }));
+  }, [liveItems, providerFilter, showSampleMetrics]);
 
   return (
     <section
       aria-labelledby="workload-heading"
       className="overflow-hidden rounded-md border border-slate-200 bg-white dark:border-white/[0.07] dark:bg-[#13161d]"
     >
-      {/* Flat Header Bar */}
       <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-3 border-b border-slate-200 px-5 py-3.5 dark:border-white/[0.06]">
         <div aria-hidden="true" />
         <h2
@@ -47,7 +91,7 @@ export function CloudWorkloadCard({ showSampleMetrics = true }: { showSampleMetr
             aria-label="Filter workload by cloud provider"
             value={providerFilter}
             onChange={(e) => setProviderFilter(e.target.value)}
-            className="appearance-none rounded-md border border-slate-200 bg-slate-50 py-1.5 pr-8 pl-3 text-xs font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#00B8F4] dark:border-white/10 dark:bg-[#0b0d11] dark:text-slate-200"
+            className="appearance-none rounded-md border border-slate-200 bg-white py-1.5 pr-8 pl-3 text-xs font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#00B8F4] dark:border-white/10 dark:bg-[#0b0d11] dark:text-slate-200"
           >
             <option value="all">All Clouds</option>
             <option value="google_drive">Google Drive</option>
@@ -59,12 +103,11 @@ export function CloudWorkloadCard({ showSampleMetrics = true }: { showSampleMetr
         </div>
       </div>
 
-      {/* Flat Google Drive–style File Table */}
       {rows.length === 0 ? (
         <div className="px-5 py-8 text-center text-xs text-slate-500 dark:text-slate-400">
-          {showSampleMetrics
+          {showSampleMetrics && liveItems.length === 0
             ? 'No sample workload entries match the selected provider filter.'
-            : 'Live file workload will appear after connecting Google Drive, OneDrive, or Dropbox in Phase 2.'}
+            : 'Live file workload will appear once you authorize Google Drive, OneDrive, or Dropbox.'}
         </div>
       ) : (
         <div className="overflow-x-auto">

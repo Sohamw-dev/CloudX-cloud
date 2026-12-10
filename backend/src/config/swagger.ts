@@ -36,7 +36,11 @@ const options: swaggerJsdoc.Options = {
       },
       {
         name: 'Files',
-        description: 'Authorized direct file upload streaming to connected cloud providers',
+        description: 'Unified file explorer, duplicate checks, and authorized uploads/downloads',
+      },
+      {
+        name: 'Analytics',
+        description: 'Per-provider storage quotas, file-type breakdowns, and duplicate reports',
       },
     ],
     components: {

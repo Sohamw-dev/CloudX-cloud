@@ -6,6 +6,7 @@ import type {
   CloudQuotaReport,
   DuplicateCheckResult,
   FileActivityRecord,
+  StorageAnalyticsSummary,
   UnifiedFileCategory,
   UnifiedFilesResponse,
   UnifiedSortBy,
@@ -29,6 +30,11 @@ export const cloudService = {
   async getQuotas(): Promise<CloudQuotaReport[]> {
     const res = await apiClient.get<ApiEnvelope<{ quotas: CloudQuotaReport[] }>>('/clouds/quotas');
     return res.data.data.quotas;
+  },
+
+  async getAnalyticsSummary(): Promise<StorageAnalyticsSummary> {
+    const res = await apiClient.get<ApiEnvelope<StorageAnalyticsSummary>>('/analytics/summary');
+    return res.data.data;
   },
 
   async syncProviderQuota(provider: CloudProviderKey): Promise<CloudQuotaReport> {

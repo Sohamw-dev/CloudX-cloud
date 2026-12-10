@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   AppIconTile,
@@ -14,10 +14,15 @@ import {
   DEV_PREVIEW_CATEGORIES,
   DEV_PREVIEW_PROVIDERS,
   PROVIDER_FREE_TIERS,
+  type DevCategorySample,
 } from '../data/devPreviewData';
 import { useSystemSnapshot } from '../hooks/useSystemSnapshot';
 import { cloudService } from '../services/cloudService';
-import type { CloudConnectionStatus, ProviderCardKey } from '../types/cloudx';
+import type {
+  CloudConnectionStatus,
+  ProviderCardKey,
+  UnifiedFileItem,
+} from '../types/cloudx';
 import { formatBytes } from '../utils/format';
 
 const PROVIDER_CARDS_ORDER: Array<{ key: ProviderCardKey; label: string }> = [
@@ -34,18 +39,33 @@ export function OverviewPage() {
   const [liveConnections, setLiveConnections] = useState<Record<string, CloudConnectionStatus>>(
     {}
   );
+  const [liveFiles, setLiveFiles] = useState<UnifiedFileItem[]>([]);
 
   useEffect(() => {
     let active = true;
     cloudService
       .getConnections()
-      .then((providers) => {
+      .then(async (providers) => {
         if (!active) return;
         const map: Record<string, CloudConnectionStatus> = {};
         for (const p of providers) {
           map[p.providerKey] = p;
         }
         setLiveConnections(map);
+
+        if (providers.some((p) => p.connected)) {
+          try {
+            const unified = await cloudService.listUnifiedFiles({
+              page: 1,
+              pageSize: 50,
+              sortBy: 'modifiedAt',
+              sortOrder: 'desc',
+            });
+            if (active) setLiveFiles(unified.items);
+          } catch {
+            // Keep overview responsive even if partial file listing fails
+          }
+        }
       })
       .catch(() => {
         // Offline API errors handled by useSystemSnapshot banner
@@ -54,6 +74,11 @@ export function OverviewPage() {
       active = false;
     };
   }, []);
+
+  const hasConnectedClouds = useMemo(
+    () => Object.values(liveConnections).some((c) => c.connected),
+    [liveConnections]
+  );
 
   const backendProvidersByKey = new Map(
     (info?.providers || []).map((provider) => [provider.providerKey, provider])
@@ -81,7 +106,7 @@ export function OverviewPage() {
       };
     }
 
-    if (showDevPreview) {
+    if (showDevPreview && !hasConnectedClouds) {
       return {
         providerKey: item.key,
         displayName: item.label,
@@ -101,6 +126,37 @@ export function OverviewPage() {
     };
   });
 
+  const categoryCards: DevCategorySample[] = useMemo(() => {
+    if (!hasConnectedClouds) return DEV_PREVIEW_CATEGORIES;
+
+    const cats: Array<DevCategorySample['id']> = ['images', 'video', 'apps', 'audio'];
+    const totalBytes = Math.max(
+      1,
+      liveFiles
+        .filter((f) => cats.includes(f.category as DevCategorySample['id']))
+        .reduce((acc, f) => acc + f.size, 0)
+    );
+
+    const titles: Record<DevCategorySample['id'], string> = {
+      images: 'Images',
+      video: 'Video',
+      apps: 'Apps',
+      audio: 'Audio',
+    };
+
+    return cats.map((id) => {
+      const matched = liveFiles.filter((f) => f.category === id);
+      const bytes = matched.reduce((acc, f) => acc + f.size, 0);
+      return {
+        id,
+        title: titles[id],
+        filesCount: String(matched.length),
+        sizeLabel: formatBytes(bytes),
+        percent: bytes > 0 ? Math.round((bytes / totalBytes) * 100) : 0,
+      };
+    });
+  }, [hasConnectedClouds, liveFiles]);
+
   return (
     <section aria-labelledby="personal-clouds-heading" className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-4">
@@ -112,7 +168,7 @@ export function OverviewPage() {
         </h1>
 
         <div className="flex items-center gap-2.5">
-          {import.meta.env.DEV && (
+          {import.meta.env.DEV && !hasConnectedClouds && (
             <button
               type="button"
               onClick={() => setShowDevPreview((prev) => !prev)}
@@ -122,7 +178,7 @@ export function OverviewPage() {
                   : 'border-[#00B8F4]/35 bg-[#00B8F4]/12 text-[#0284c7] dark:text-[#00B8F4]'
               }`}
             >
-              {showDevPreview ? 'Dev Sample Preview' : 'Live Phase 1 Only'}
+              {showDevPreview ? 'Sample Data' : 'Live Mode'}
             </button>
           )}
 
@@ -182,11 +238,14 @@ export function OverviewPage() {
           </div>
 
           <CategoryPanel
-            categories={DEV_PREVIEW_CATEGORIES}
-            showSampleMetrics={showDevPreview}
+            categories={categoryCards}
+            showSampleMetrics={hasConnectedClouds || showDevPreview}
           />
 
-          <CloudWorkloadCard showSampleMetrics={showDevPreview} />
+          <CloudWorkloadCard
+            showSampleMetrics={hasConnectedClouds || showDevPreview}
+            liveItems={liveFiles}
+          />
         </div>
 
         <div>
@@ -194,6 +253,7 @@ export function OverviewPage() {
             selectedProvider={selectedProvider}
             onSelectProvider={setSelectedProvider}
             showSampleMetrics={showDevPreview}
+            liveConnections={liveConnections}
           />
         </div>
       </div>

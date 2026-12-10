@@ -89,8 +89,8 @@ export function createSystemController({
         assistantName: 'CloudX Intelligence',
         apiVersion: config.API_VERSION,
         currentPhase: {
-          number: 3,
-          name: 'Unified File Explorer, Operations & Smart Upload',
+          number: 4,
+          name: 'Unified Explorer, Storage Analytics & Duplicate Audit',
         },
         securityConfig: {
           jwtConfigured: Boolean(config.JWT_ACCESS_SECRET && config.JWT_REFRESH_SECRET),
