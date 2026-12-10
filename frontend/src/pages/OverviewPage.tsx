@@ -1,7 +1,7 @@
 import { RefreshCw, Settings } from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { CategoryCard } from '../components/dashboard/CategoryCard';
+import { CategoryPanel } from '../components/dashboard/CategoryCard';
 import { CloudWorkloadCard } from '../components/dashboard/CloudWorkloadCard';
 import { ProviderCard } from '../components/dashboard/ProviderCard';
 import { StorageStatisticCard } from '../components/dashboard/StorageStatisticCard';
@@ -130,18 +130,10 @@ export function OverviewPage() {
             ))}
           </div>
 
-          <div
-            aria-label="File categories"
-            className="grid grid-cols-2 gap-3.5 xl:grid-cols-4"
-          >
-            {DEV_PREVIEW_CATEGORIES.map((category) => (
-              <CategoryCard
-                key={category.id}
-                category={category}
-                showSampleMetrics={showDevPreview}
-              />
-            ))}
-          </div>
+          <CategoryPanel
+            categories={DEV_PREVIEW_CATEGORIES}
+            showSampleMetrics={showDevPreview}
+          />
 
           <CloudWorkloadCard showSampleMetrics={showDevPreview} />
         </div>
