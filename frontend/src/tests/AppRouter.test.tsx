@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { AuthProvider } from '../context/AuthContext';
@@ -142,6 +142,14 @@ describe('AppRouter & CloudX Pages', () => {
     await waitFor(() => {
       expect(screen.getAllByText('6.4 / 15 GB').length).toBeGreaterThan(0);
     });
+
+    const sidebar = screen.getByRole('complementary', { name: /primary sidebar/i });
+    expect(within(sidebar).getByRole('button', { name: /sign in/i })).toBeInTheDocument();
+    expect(within(sidebar).getByRole('button', { name: /switch to light theme/i })).toBeInTheDocument();
+
+    const header = screen.getByRole('banner');
+    expect(within(header).queryByRole('button', { name: /sign in/i })).not.toBeInTheDocument();
+    expect(within(header).queryByRole('button', { name: /switch to/i })).not.toBeInTheDocument();
 
     const [dropboxCardBtn] = screen.getAllByRole('button', { name: /dropbox/i });
     fireEvent.click(dropboxCardBtn);

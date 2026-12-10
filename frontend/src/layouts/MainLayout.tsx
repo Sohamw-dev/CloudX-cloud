@@ -419,8 +419,8 @@ export function MainLayout({ children }: { children: ReactNode }) {
         </nav>
       </div>
 
-      {/* Bottom Storage Section matching Google Drive reference */}
-      <div className="mt-6 space-y-2.5 pt-3">
+      {/* Bottom Storage & Workspace Controls Footer */}
+      <div className="mt-4 space-y-3 pt-3">
         <div className="pl-5">
           <NavLink
             to="/analytics"
@@ -438,7 +438,7 @@ export function MainLayout({ children }: { children: ReactNode }) {
           </NavLink>
         </div>
 
-        <div className="px-4 space-y-2">
+        <div className="space-y-2 px-4">
           <div className="h-1 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-white/10">
             <div
               className="h-full rounded-full bg-[#1a73e8] transition-all duration-300 dark:bg-[#00B8F4]"
@@ -459,6 +459,57 @@ export function MainLayout({ children }: { children: ReactNode }) {
           >
             Connect clouds
           </Link>
+        </div>
+
+        {/* Appearance & Workspace Account */}
+        <div className="space-y-1.5 border-t border-slate-200/80 px-2 pt-3 dark:border-white/[0.08]">
+          <ThemeToggle variant="sidebar" />
+
+          {user ? (
+            <div className="flex items-center justify-between gap-2 rounded-md border border-slate-200/90 bg-slate-50/70 px-2.5 py-2 dark:border-white/[0.08] dark:bg-[#13161d]">
+              <div className="flex min-w-0 items-center gap-2.5">
+                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-slate-900 text-xs font-semibold text-white dark:bg-[#1a73e8]">
+                  {user.name.trim().charAt(0).toUpperCase() || 'U'}
+                </span>
+                <div className="min-w-0">
+                  <p className="truncate text-xs font-semibold text-slate-900 dark:text-white">
+                    {user.name}
+                  </p>
+                  <p className="truncate text-[11px] text-slate-500 dark:text-slate-400">
+                    {user.email}
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => void signOut()}
+                aria-label="Sign out"
+                title="Sign out"
+                className="shrink-0 rounded-md p-1.5 text-slate-500 transition hover:bg-slate-200/70 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/10 dark:hover:text-white"
+              >
+                <TileSignOutIcon className="h-4 w-4" />
+              </button>
+            </div>
+          ) : (
+            <button
+              type="button"
+              onClick={() => {
+                onNavigate?.();
+                setAuthModalOpen(true);
+              }}
+              className="flex w-full items-center justify-between rounded-md border border-slate-200 bg-white px-2.5 py-2 text-left transition hover:border-slate-300 hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-sky-500 dark:border-white/[0.08] dark:bg-[#13161d] dark:hover:border-white/15 dark:hover:bg-[#191d26]"
+            >
+              <span className="inline-flex items-center gap-2.5">
+                <AppIconTile size="sm">
+                  <TileSignInIcon className="h-4 w-4" />
+                </AppIconTile>
+                <span className="text-[13px] font-semibold text-slate-900 dark:text-white">
+                  Sign in
+                </span>
+              </span>
+              <ChevronRight className="h-4 w-4 text-slate-400 dark:text-slate-500" aria-hidden="true" />
+            </button>
+          )}
         </div>
       </div>
     </div>
@@ -498,67 +549,41 @@ export function MainLayout({ children }: { children: ReactNode }) {
       )}
 
       <div className="flex min-w-0 flex-1 flex-col">
-        {/* Clean Google Drive-style Top Search & Account Bar */}
+        {/* Clean Google Drive-style Top Search Bar */}
         <header className="sticky top-0 z-30 border-b border-slate-200/70 bg-white px-4 py-2.5 sm:px-7 dark:border-white/[0.05] dark:bg-[#0b0d11]/90">
-          <div className="flex items-center justify-between gap-3">
-            <div className="flex flex-1 items-center gap-3">
-              <button
-                type="button"
-                onClick={() => setMobileOpen(true)}
-                aria-label="Open navigation menu"
-                className="rounded-md border border-slate-200 p-2 text-slate-700 md:hidden dark:border-white/10 dark:text-slate-200"
-              >
-                <Menu className="h-4 w-4" />
-              </button>
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={() => setMobileOpen(true)}
+              aria-label="Open navigation menu"
+              className="rounded-md border border-slate-200 p-2 text-slate-700 md:hidden dark:border-white/10 dark:text-slate-200"
+            >
+              <Menu className="h-4 w-4" />
+            </button>
 
-              <form
-                onSubmit={handleHeaderSearch}
+            <form
+              onSubmit={handleHeaderSearch}
+              autoComplete="off"
+              className="relative w-full max-w-2xl"
+            >
+              <TileSearchLensIcon className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2" />
+              <input
+                type="text"
+                role="searchbox"
+                name="cloudx-top-filter"
+                value={headerSearch}
+                onChange={(e) => setHeaderSearch(e.target.value)}
+                placeholder="Search in CloudX"
+                aria-label="Search in CloudX"
                 autoComplete="off"
-                className="relative w-full max-w-xl"
-              >
-                <TileSearchLensIcon className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2" />
-                <input
-                  type="text"
-                  role="searchbox"
-                  name="cloudx-top-filter"
-                  value={headerSearch}
-                  onChange={(e) => setHeaderSearch(e.target.value)}
-                  placeholder="Search"
-                  aria-label="Search in CloudX"
-                  autoComplete="off"
-                  autoCorrect="off"
-                  autoCapitalize="none"
-                  spellCheck={false}
-                  data-lpignore="true"
-                  data-form-type="other"
-                  className="w-full rounded-md border border-slate-200 bg-[#f1f3f4] py-2 pr-4 pl-10 text-sm text-slate-900 placeholder:text-slate-500 focus:border-sky-500 focus:bg-white focus:outline-none dark:border-white/[0.06] dark:bg-[#14171d] dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:border-sky-500/60 dark:focus:bg-[#181c24]"
-                />
-              </form>
-            </div>
-
-            <div className="flex items-center gap-2">
-              <ThemeToggle />
-
-              {user ? (
-                <button
-                  type="button"
-                  onClick={() => void signOut()}
-                  className="inline-flex items-center gap-1.5 rounded-md border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-white/10 dark:bg-[#14171d] dark:text-slate-200"
-                >
-                  <TileSignOutIcon className="h-3.5 w-3.5" />
-                  <span className="hidden sm:inline">{user.name}</span>
-                </button>
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => setAuthModalOpen(true)}
-                  className="inline-flex items-center gap-1.5 rounded-md bg-[#2563eb] px-3.5 py-1.5 text-xs font-medium text-white transition hover:bg-blue-500"
-                >
-                  <TileSignInIcon className="h-3.5 w-3.5" />
-                  <span>Sign In</span>
-                </button>
-              )}
-            </div>
+                autoCorrect="off"
+                autoCapitalize="none"
+                spellCheck={false}
+                data-lpignore="true"
+                data-form-type="other"
+                className="w-full rounded-md border border-slate-200/80 bg-[#f1f3f4] py-2 pr-4 pl-10 text-sm text-slate-900 placeholder:text-slate-500 transition focus:border-slate-300 focus:bg-white focus:shadow-xs focus:outline-none dark:border-white/[0.06] dark:bg-[#14171d] dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:border-sky-500/60 dark:focus:bg-[#181c24]"
+              />
+            </form>
           </div>
         </header>
 

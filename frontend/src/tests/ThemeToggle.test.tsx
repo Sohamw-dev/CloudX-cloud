@@ -22,4 +22,19 @@ describe('ThemeToggle', () => {
     expect(document.documentElement.classList.contains('dark')).toBe(true);
     expect(window.localStorage.getItem('cloudx-theme')).toBe('dark');
   });
+
+  it('supports sidebar toggle variant with aria-pressed state', () => {
+    render(
+      <ThemeProvider initialMode="light">
+        <ThemeToggle variant="sidebar" />
+      </ThemeProvider>
+    );
+
+    const sidebarToggle = screen.getByRole('button', { name: /switch to dark theme/i });
+    expect(sidebarToggle).toHaveAttribute('aria-pressed', 'false');
+    expect(sidebarToggle).toHaveTextContent('Dark mode');
+
+    fireEvent.click(sidebarToggle);
+    expect(document.documentElement.classList.contains('dark')).toBe(true);
+  });
 });
