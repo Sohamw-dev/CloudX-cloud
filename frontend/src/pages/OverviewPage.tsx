@@ -3,10 +3,8 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { CategoryCard } from '../components/dashboard/CategoryCard';
 import { CloudWorkloadCard } from '../components/dashboard/CloudWorkloadCard';
-import { HeroBanner } from '../components/dashboard/HeroBanner';
 import { ProviderCard } from '../components/dashboard/ProviderCard';
 import { StorageStatisticCard } from '../components/dashboard/StorageStatisticCard';
-import { SummaryStatsRow } from '../components/dashboard/SummaryStatsRow';
 import {
   DEV_PREVIEW_CATEGORIES,
   DEV_PREVIEW_PROVIDERS,
@@ -63,105 +61,99 @@ export function OverviewPage() {
   });
 
   return (
-    <div className="space-y-8">
-      {/* Primary Personal Clouds Bento Workspace */}
-      <section aria-labelledby="personal-clouds-heading" className="space-y-5">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <h1
-            id="personal-clouds-heading"
-            className="text-2xl font-semibold tracking-tight text-slate-900 sm:text-3xl dark:text-white"
-          >
-            Personal Clouds
-          </h1>
+    <section aria-labelledby="personal-clouds-heading" className="space-y-5">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <h1
+          id="personal-clouds-heading"
+          className="text-2xl font-semibold tracking-tight text-slate-900 sm:text-3xl dark:text-white"
+        >
+          Personal Clouds
+        </h1>
 
-          <div className="flex items-center gap-2.5">
-            {import.meta.env.DEV && (
-              <button
-                type="button"
-                onClick={() => setShowDevPreview((prev) => !prev)}
-                className={`rounded-md border px-3 py-1.5 text-[11px] font-medium transition ${
-                  showDevPreview
-                    ? 'border-white/15 bg-white/[0.05] text-slate-700 dark:text-slate-200'
-                    : 'border-[#00B8F4]/35 bg-[#00B8F4]/12 text-[#0284c7] dark:text-[#00B8F4]'
-                }`}
-              >
-                {showDevPreview ? 'Dev Sample Preview' : 'Live Phase 1 Only'}
-              </button>
-            )}
-
+        <div className="flex items-center gap-2.5">
+          {import.meta.env.DEV && (
             <button
               type="button"
-              onClick={() => void refresh()}
-              disabled={status === 'loading'}
-              aria-label="Refresh backend connection"
-              title="Refresh backend connection"
-              className="flex h-10 w-10 items-center justify-center rounded-md border border-slate-200 bg-white text-slate-700 transition hover:bg-slate-50 disabled:opacity-60 dark:border-white/[0.08] dark:bg-[#13161d] dark:text-slate-200 dark:hover:bg-[#1b2029]"
+              onClick={() => setShowDevPreview((prev) => !prev)}
+              className={`rounded-md border px-3 py-1.5 text-[11px] font-medium transition ${
+                showDevPreview
+                  ? 'border-white/15 bg-white/[0.05] text-slate-700 dark:text-slate-200'
+                  : 'border-[#00B8F4]/35 bg-[#00B8F4]/12 text-[#0284c7] dark:text-[#00B8F4]'
+              }`}
             >
-              <RefreshCw className={`h-4 w-4 ${status === 'loading' ? 'animate-spin' : ''}`} />
+              {showDevPreview ? 'Dev Sample Preview' : 'Live Phase 1 Only'}
             </button>
+          )}
 
-            <Link
-              to="/architecture"
-              aria-label="Architecture and Status Settings"
-              title="Architecture & System Status"
-              className="flex h-10 w-10 items-center justify-center rounded-md border border-slate-200 bg-white text-slate-700 transition hover:bg-slate-50 dark:border-white/[0.08] dark:bg-[#13161d] dark:text-slate-200 dark:hover:bg-[#1b2029]"
-            >
-              <Settings className="h-4 w-4" />
-            </Link>
-          </div>
-        </div>
-
-        {status === 'failed' && (
-          <div
-            role="alert"
-            className="rounded-md border border-slate-300 bg-white px-4 py-3 text-xs text-slate-800 dark:border-white/15 dark:bg-[#13161d] dark:text-slate-200"
+          <button
+            type="button"
+            onClick={() => void refresh()}
+            disabled={status === 'loading'}
+            aria-label="Refresh backend connection"
+            title="Refresh backend connection"
+            className="flex h-10 w-10 items-center justify-center rounded-md border border-slate-200 bg-white text-slate-700 transition hover:bg-slate-50 disabled:opacity-60 dark:border-white/[0.08] dark:bg-[#13161d] dark:text-slate-200 dark:hover:bg-[#1b2029]"
           >
-            <span className="font-semibold">Backend API Unavailable:</span>{' '}
-            <span>{error?.message}</span>
-          </div>
-        )}
+            <RefreshCw className={`h-4 w-4 ${status === 'loading' ? 'animate-spin' : ''}`} />
+          </button>
 
-        <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1fr_324px]">
-          <div className="space-y-4">
-            <div aria-label="Cloud providers" className="grid grid-cols-2 gap-3.5 xl:grid-cols-4">
-              {providerCards.map((card) => (
-                <ProviderCard
-                  key={card.providerKey}
-                  {...card}
-                  isSelected={selectedProvider === card.providerKey}
-                  onSelect={setSelectedProvider}
-                />
-              ))}
-            </div>
-
-            <div
-              aria-label="File categories"
-              className="grid grid-cols-2 gap-3.5 xl:grid-cols-4"
-            >
-              {DEV_PREVIEW_CATEGORIES.map((category) => (
-                <CategoryCard
-                  key={category.id}
-                  category={category}
-                  showSampleMetrics={showDevPreview}
-                />
-              ))}
-            </div>
-
-            <CloudWorkloadCard showSampleMetrics={showDevPreview} />
-          </div>
-
-          <div>
-            <StorageStatisticCard
-              selectedProvider={selectedProvider}
-              onSelectProvider={setSelectedProvider}
-              showSampleMetrics={showDevPreview}
-            />
-          </div>
+          <Link
+            to="/architecture"
+            aria-label="Architecture and Status Settings"
+            title="Architecture & System Status"
+            className="flex h-10 w-10 items-center justify-center rounded-md border border-slate-200 bg-white text-slate-700 transition hover:bg-slate-50 dark:border-white/[0.08] dark:bg-[#13161d] dark:text-slate-200 dark:hover:bg-[#1b2029]"
+          >
+            <Settings className="h-4 w-4" />
+          </Link>
         </div>
-      </section>
+      </div>
 
-      <SummaryStatsRow showDevPreview={showDevPreview} />
-      <HeroBanner status={status} onRefresh={() => void refresh()} />
-    </div>
+      {status === 'failed' && (
+        <div
+          role="alert"
+          className="rounded-md border border-slate-300 bg-white px-4 py-3 text-xs text-slate-800 dark:border-white/15 dark:bg-[#13161d] dark:text-slate-200"
+        >
+          <span className="font-semibold">Backend API Unavailable:</span>{' '}
+          <span>{error?.message}</span>
+        </div>
+      )}
+
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1fr_324px]">
+        <div className="space-y-4">
+          <div aria-label="Cloud providers" className="grid grid-cols-2 gap-3.5 xl:grid-cols-4">
+            {providerCards.map((card) => (
+              <ProviderCard
+                key={card.providerKey}
+                {...card}
+                isSelected={selectedProvider === card.providerKey}
+                onSelect={setSelectedProvider}
+              />
+            ))}
+          </div>
+
+          <div
+            aria-label="File categories"
+            className="grid grid-cols-2 gap-3.5 xl:grid-cols-4"
+          >
+            {DEV_PREVIEW_CATEGORIES.map((category) => (
+              <CategoryCard
+                key={category.id}
+                category={category}
+                showSampleMetrics={showDevPreview}
+              />
+            ))}
+          </div>
+
+          <CloudWorkloadCard showSampleMetrics={showDevPreview} />
+        </div>
+
+        <div>
+          <StorageStatisticCard
+            selectedProvider={selectedProvider}
+            onSelectProvider={setSelectedProvider}
+            showSampleMetrics={showDevPreview}
+          />
+        </div>
+      </div>
+    </section>
   );
 }

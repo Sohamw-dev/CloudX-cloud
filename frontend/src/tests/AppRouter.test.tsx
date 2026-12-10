@@ -95,20 +95,17 @@ const MOCK_SNAPSHOT = {
 };
 
 describe('AppRouter & CloudX Pages', () => {
-  it('renders OverviewPage with Hero, Stats, Bento grid, and live backend status', async () => {
+  it('renders OverviewPage with Personal Clouds workspace and live provider snapshot', async () => {
     vi.spyOn(systemService, 'getPlatformSnapshot').mockResolvedValue(MOCK_SNAPSHOT);
 
     renderAtRoute('/');
 
-    expect(
-      screen.getByRole('heading', { name: /unified, intelligent multi-cloud storage management/i })
-    ).toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 1, name: /personal clouds/i })).toBeInTheDocument();
-    expect(screen.getByText('Total Connected Accounts')).toBeInTheDocument();
     expect(screen.getByText('Images')).toBeInTheDocument();
     expect(screen.getByText('Storage Statistic')).toBeInTheDocument();
     expect(screen.getByText('Cloud workload')).toBeInTheDocument();
     expect(screen.queryByText('Backend API')).not.toBeInTheDocument();
+    expect(screen.queryByText('Total Connected Accounts')).not.toBeInTheDocument();
 
     await waitFor(() => {
       expect(screen.getByText('6.4 / 15 GB')).toBeInTheDocument();
