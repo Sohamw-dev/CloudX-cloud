@@ -27,8 +27,8 @@ export function AppIconTile({
     <span
       className={`inline-flex shrink-0 items-center justify-center rounded-md border transition ${TILE_SIZES[size]} ${
         active
-          ? 'border-sky-400/60 bg-gradient-to-b from-[#232b3b] to-[#11151d] shadow-[inset_0_1px_0_rgba(255,255,255,0.28),0_2px_10px_rgba(14,165,233,0.28)]'
-          : 'border-slate-200/90 bg-gradient-to-b from-white to-slate-100 shadow-xs dark:border-white/[0.11] dark:bg-gradient-to-b dark:from-[#262932] dark:to-[#111318] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.16),0_2px_6px_rgba(0,0,0,0.48)]'
+          ? 'border-sky-300 bg-[#e8f0fe] shadow-xs dark:border-sky-400/60 dark:bg-gradient-to-b dark:from-[#232b3b] dark:to-[#11151d] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.28),0_2px_10px_rgba(14,165,233,0.28)]'
+          : 'border-slate-200/80 bg-[#f8fafd] shadow-xs dark:border-white/[0.11] dark:bg-gradient-to-b dark:from-[#262932] dark:to-[#111318] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.16),0_2px_6px_rgba(0,0,0,0.48)]'
       } ${className}`}
     >
       {children}

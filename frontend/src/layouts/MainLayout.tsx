@@ -427,11 +427,11 @@ export function MainLayout({ children }: { children: ReactNode }) {
   );
 
   return (
-    <div className="flex min-h-screen bg-slate-50 text-slate-900 dark:bg-[#0b0d11] dark:text-slate-100">
+    <div className="flex min-h-screen bg-white text-slate-900 dark:bg-[#0b0d11] dark:text-slate-100">
       {/* Desktop Google Drive-style Left Sidebar */}
       <aside
         aria-label="Primary sidebar"
-        className="hidden w-[256px] shrink-0 border-r border-slate-200/80 bg-[#f8fafd] md:block dark:border-white/[0.06] dark:bg-[#0e1015]"
+        className="hidden w-[256px] shrink-0 border-r border-slate-200/80 bg-white md:block dark:border-white/[0.06] dark:bg-[#0e1015]"
       >
         <div className="sticky top-0 h-screen overflow-y-auto">{renderSidebarContent()}</div>
       </aside>
@@ -443,7 +443,7 @@ export function MainLayout({ children }: { children: ReactNode }) {
             className="fixed inset-0 bg-black/60 backdrop-blur-xs"
             onClick={() => setMobileOpen(false)}
           />
-          <aside className="relative z-10 h-full w-[264px] overflow-y-auto bg-[#f8fafd] shadow-2xl dark:bg-[#0e1015]">
+          <aside className="relative z-10 h-full w-[264px] overflow-y-auto bg-white shadow-2xl dark:bg-[#0e1015]">
             <div className="flex justify-end px-3 pt-3">
               <button
                 type="button"
@@ -461,7 +461,7 @@ export function MainLayout({ children }: { children: ReactNode }) {
 
       <div className="flex min-w-0 flex-1 flex-col">
         {/* Clean Google Drive-style Top Search & Account Bar */}
-        <header className="sticky top-0 z-30 border-b border-slate-200/70 bg-white/85 px-4 py-2.5 backdrop-blur-md sm:px-7 dark:border-white/[0.05] dark:bg-[#0b0d11]/85">
+        <header className="sticky top-0 z-30 border-b border-slate-200/70 bg-white px-4 py-2.5 sm:px-7 dark:border-white/[0.05] dark:bg-[#0b0d11]/90">
           <div className="flex items-center justify-between gap-3">
             <div className="flex flex-1 items-center gap-3">
               <button
@@ -493,7 +493,7 @@ export function MainLayout({ children }: { children: ReactNode }) {
                   spellCheck={false}
                   data-lpignore="true"
                   data-form-type="other"
-                  className="w-full rounded-md border border-slate-200 bg-slate-100/90 py-2 pr-4 pl-10 text-sm text-slate-900 placeholder:text-slate-500 focus:border-sky-500 focus:bg-white focus:outline-none dark:border-white/[0.06] dark:bg-[#14171d] dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:border-sky-500/60 dark:focus:bg-[#181c24]"
+                  className="w-full rounded-md border border-slate-200 bg-[#f1f3f4] py-2 pr-4 pl-10 text-sm text-slate-900 placeholder:text-slate-500 focus:border-sky-500 focus:bg-white focus:outline-none dark:border-white/[0.06] dark:bg-[#14171d] dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:border-sky-500/60 dark:focus:bg-[#181c24]"
                 />
               </form>
             </div>

@@ -32,14 +32,14 @@ export function ProviderCard({
       <div
         className={`group relative flex w-full flex-col justify-between overflow-hidden rounded-md border transition duration-200 ${
           isSelected
-            ? 'border-[#00B8F4]/50 bg-gradient-to-br from-[#0e2342] via-[#0c182b] to-[#0a0f18] text-white shadow-[0_10px_28px_-12px_rgba(0,184,244,0.35)]'
+            ? 'border-sky-500/70 bg-[#f0f7ff] text-slate-900 shadow-xs dark:border-[#00B8F4]/50 dark:bg-gradient-to-br dark:from-[#0e2342] dark:via-[#0c182b] dark:to-[#0a0f18] dark:text-white dark:shadow-[0_10px_28px_-12px_rgba(0,184,244,0.35)]'
             : 'border-slate-200 bg-white text-slate-900 hover:border-slate-300 dark:border-white/[0.08] dark:bg-[#13161d] dark:text-white dark:hover:border-[#00B8F4]/35'
         }`}
       >
         <span
           aria-hidden="true"
           className={`pointer-events-none absolute inset-x-0 top-0 h-[2px] ${
-            isSelected ? 'bg-[#00B8F4]' : 'bg-[#2563eb]/60'
+            isSelected ? 'bg-[#1a73e8] dark:bg-[#00B8F4]' : 'bg-[#2563eb]/60'
           }`}
         />
 
@@ -54,8 +54,8 @@ export function ProviderCard({
               <span
                 className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-md border ${
                   isSelected
-                    ? 'border-[#00B8F4]/40 bg-[#080a0d]/85'
-                    : 'border-slate-200 bg-slate-50 dark:border-white/10 dark:bg-[#080a0d]'
+                    ? 'border-sky-300 bg-white dark:border-[#00B8F4]/40 dark:bg-[#080a0d]/85'
+                    : 'border-slate-200 bg-white dark:border-white/10 dark:bg-[#080a0d]'
                 }`}
               >
                 <ProviderBrandIcon providerKey={providerKey} className="h-9 w-9" />
@@ -65,7 +65,7 @@ export function ProviderCard({
                 {badgeLabel && (
                   <span
                     className={`block text-[11px] font-medium ${
-                      isSelected ? 'text-sky-200/75' : 'text-slate-500 dark:text-slate-400'
+                      isSelected ? 'text-sky-700 dark:text-sky-200/75' : 'text-slate-500 dark:text-slate-400'
                     }`}
                   >
                     {badgeLabel}
@@ -80,7 +80,7 @@ export function ProviderCard({
               <div className="flex items-baseline gap-0.5 tracking-tight">
                 <span
                   className={`text-2xl font-bold ${
-                    isSelected ? 'text-[#00B8F4]' : 'text-slate-900 dark:text-white'
+                    isSelected ? 'text-[#1a73e8] dark:text-[#00B8F4]' : 'text-slate-900 dark:text-white'
                   }`}
                 >
                   {usedLabel}
@@ -88,7 +88,7 @@ export function ProviderCard({
                 {totalLabel && (
                   <span
                     className={`text-base font-semibold ${
-                      isSelected ? 'text-sky-100/50' : 'text-slate-400 dark:text-slate-500'
+                      isSelected ? 'text-slate-500 dark:text-sky-100/50' : 'text-slate-400 dark:text-slate-500'
                     }`}
                   >
                     /{totalLabel}
@@ -97,7 +97,7 @@ export function ProviderCard({
               </div>
               <span
                 className={`text-xs font-semibold ${
-                  isSelected ? 'text-sky-200/80' : 'text-slate-500 dark:text-slate-400'
+                  isSelected ? 'text-sky-700 dark:text-sky-200/80' : 'text-slate-500 dark:text-slate-400'
                 }`}
               >
                 {clampedPercent}%
@@ -106,7 +106,7 @@ export function ProviderCard({
 
             <div className="h-1 w-full overflow-hidden rounded-sm bg-slate-200 dark:bg-white/10">
               <div
-                className="h-full bg-[#00B8F4] transition-all duration-300"
+                className="h-full bg-[#1a73e8] transition-all duration-300 dark:bg-[#00B8F4]"
                 style={{ width: `${clampedPercent}%` }}
               />
             </div>
@@ -117,7 +117,7 @@ export function ProviderCard({
           to={`/files?provider=${providerKey}`}
           className={`flex items-center justify-between border-t px-4 py-2 text-[11px] font-medium transition ${
             isSelected
-              ? 'border-white/10 text-sky-200 hover:bg-white/[0.06] hover:text-white'
+              ? 'border-sky-200 text-sky-700 hover:bg-sky-100/60 dark:border-white/10 dark:text-sky-200 dark:hover:bg-white/[0.06] dark:hover:text-white'
               : 'border-slate-200/80 text-slate-600 hover:bg-slate-50 dark:border-white/[0.06] dark:text-slate-300 dark:hover:bg-white/[0.04]'
           }`}
         >
@@ -137,7 +137,7 @@ export function ProviderCard({
     <div
       className={`group flex w-full flex-col justify-between overflow-hidden rounded-md border transition duration-200 ${
         isSelected
-          ? 'border-[#00B8F4]/40 bg-gradient-to-b from-[#163567] via-[#11274d] to-[#0d182d] text-white shadow-[0_14px_34px_-12px_rgba(0,184,244,0.32)]'
+          ? 'border-sky-500/70 bg-[#f0f7ff] text-slate-900 shadow-xs dark:border-[#00B8F4]/40 dark:bg-gradient-to-b dark:from-[#163567] dark:via-[#11274d] dark:to-[#0d182d] dark:text-white dark:shadow-[0_14px_34px_-12px_rgba(0,184,244,0.32)]'
           : 'border-slate-200 bg-white text-slate-900 hover:border-slate-300 dark:border-white/[0.06] dark:bg-[#13161d] dark:text-white dark:hover:border-white/15'
       }`}
     >
@@ -151,8 +151,8 @@ export function ProviderCard({
           <span
             className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-md border ${
               isSelected
-                ? 'border-[#00B8F4]/35 bg-[#080a0d]/85'
-                : 'border-slate-200 bg-slate-50 dark:border-white/10 dark:bg-[#0b0d11]'
+                ? 'border-sky-300 bg-white dark:border-[#00B8F4]/35 dark:bg-[#080a0d]/85'
+                : 'border-slate-200 bg-white dark:border-white/10 dark:bg-[#0b0d11]'
             }`}
           >
             <ProviderBrandIcon providerKey={providerKey} className="h-6 w-6" />
@@ -162,7 +162,7 @@ export function ProviderCard({
             {badgeLabel && (
               <span
                 className={`block text-[11px] font-medium ${
-                  isSelected ? 'text-sky-200/75' : 'text-slate-500 dark:text-slate-400'
+                  isSelected ? 'text-sky-700 dark:text-sky-200/75' : 'text-slate-500 dark:text-slate-400'
                 }`}
               >
                 {badgeLabel}
@@ -176,7 +176,7 @@ export function ProviderCard({
             <div className="flex items-baseline gap-0.5 tracking-tight">
               <span
                 className={`text-2xl font-bold ${
-                  isSelected ? 'text-[#00B8F4]' : 'text-slate-900 dark:text-white'
+                  isSelected ? 'text-[#1a73e8] dark:text-[#00B8F4]' : 'text-slate-900 dark:text-white'
                 }`}
               >
                 {usedLabel}
@@ -184,7 +184,7 @@ export function ProviderCard({
               {totalLabel && (
                 <span
                   className={`text-lg font-semibold ${
-                    isSelected ? 'text-sky-100/50' : 'text-slate-400 dark:text-slate-500'
+                    isSelected ? 'text-slate-500 dark:text-sky-100/50' : 'text-slate-400 dark:text-slate-500'
                   }`}
                 >
                   /{totalLabel}
@@ -193,7 +193,7 @@ export function ProviderCard({
             </div>
             <span
               className={`text-xs font-semibold ${
-                isSelected ? 'text-sky-200/80' : 'text-slate-500 dark:text-slate-400'
+                isSelected ? 'text-sky-700 dark:text-sky-200/80' : 'text-slate-500 dark:text-slate-400'
               }`}
             >
               {clampedPercent}%
@@ -202,7 +202,7 @@ export function ProviderCard({
 
           <div className="h-1 w-full overflow-hidden rounded-sm bg-slate-200 dark:bg-white/10">
             <div
-              className="h-full bg-[#2563eb] transition-all duration-300"
+              className="h-full bg-[#1a73e8] transition-all duration-300 dark:bg-[#2563eb]"
               style={{ width: `${clampedPercent}%` }}
             />
           </div>
@@ -213,7 +213,7 @@ export function ProviderCard({
         to={`/files?provider=${providerKey}`}
         className={`flex items-center justify-between border-t px-4 py-2 text-[11px] font-medium transition ${
           isSelected
-            ? 'border-white/10 text-sky-200 hover:bg-white/[0.06] hover:text-white'
+            ? 'border-sky-200 text-sky-700 hover:bg-sky-100/60 dark:border-white/10 dark:text-sky-200 dark:hover:bg-white/[0.06] dark:hover:text-white'
             : 'border-slate-200/80 text-slate-600 hover:bg-slate-50 dark:border-white/[0.06] dark:text-slate-300 dark:hover:bg-white/[0.04]'
         }`}
       >

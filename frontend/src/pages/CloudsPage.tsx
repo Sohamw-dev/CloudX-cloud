@@ -214,8 +214,8 @@ export function CloudsPage() {
                   <span
                     className={`flex items-center justify-center rounded-md border ${
                       provider.providerKey === 'google_drive'
-                        ? 'h-14 w-14 border-sky-400/35 bg-[#080a0d]'
-                        : 'h-12 w-12 border-slate-200 bg-slate-50 dark:border-white/10 dark:bg-[#0b0d11]'
+                        ? 'h-14 w-14 border-sky-200 bg-white dark:border-sky-400/35 dark:bg-[#080a0d]'
+                        : 'h-12 w-12 border-slate-200 bg-white dark:border-white/10 dark:bg-[#0b0d11]'
                     }`}
                   >
                     <ProviderBrandIcon

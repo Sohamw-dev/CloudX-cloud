@@ -118,7 +118,7 @@ export function OverviewPage() {
               onClick={() => setShowDevPreview((prev) => !prev)}
               className={`rounded-md border px-3 py-1.5 text-[11px] font-medium transition ${
                 showDevPreview
-                  ? 'border-white/15 bg-white/[0.05] text-slate-700 dark:text-slate-200'
+                  ? 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-white/15 dark:bg-white/[0.05] dark:text-slate-200'
                   : 'border-[#00B8F4]/35 bg-[#00B8F4]/12 text-[#0284c7] dark:text-[#00B8F4]'
               }`}
             >

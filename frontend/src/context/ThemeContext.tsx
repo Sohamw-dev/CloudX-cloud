@@ -2,12 +2,18 @@ import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { ThemeContext, type ThemeContextValue, type ThemeMode } from './contexts';
 
 const STORAGE_KEY = 'cloudx-theme';
+const LIGHT_DEFAULT_VERSION_KEY = 'cloudx-theme-v2';
 
 function getInitialTheme(): ThemeMode {
-  if (typeof window === 'undefined') return 'dark';
+  if (typeof window === 'undefined') return 'light';
+  if (window.localStorage.getItem(LIGHT_DEFAULT_VERSION_KEY) !== '1') {
+    window.localStorage.setItem(LIGHT_DEFAULT_VERSION_KEY, '1');
+    window.localStorage.setItem(STORAGE_KEY, 'light');
+    return 'light';
+  }
   const saved = window.localStorage.getItem(STORAGE_KEY);
   if (saved === 'dark' || saved === 'light') return saved;
-  return 'dark';
+  return 'light';
 }
 
 function applyThemeToDom(mode: ThemeMode): void {
