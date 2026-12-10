@@ -1,6 +1,7 @@
 import { KeyRound, RefreshCw } from 'lucide-react';
 import { ProviderBrandIcon } from '../components/common/ProviderIcons';
 import { StatusBadge } from '../components/common/StatusBadge';
+import { PROVIDER_FREE_TIERS } from '../data/devPreviewData';
 import { useSystemSnapshot } from '../hooks/useSystemSnapshot';
 
 export function CloudsPage() {
@@ -65,6 +66,9 @@ export function CloudsPage() {
               <h2 className="mt-4 text-lg font-semibold text-slate-900 dark:text-white">
                 {provider.displayName}
               </h2>
+              <p className="mt-1 text-xs font-medium text-sky-700 dark:text-[#00B8F4]">
+                Official Free Plan: {PROVIDER_FREE_TIERS[provider.providerKey]?.limitLabel}
+              </p>
               <p className="mt-1.5 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
                 {provider.limitationsNote
                   ? provider.limitationsNote

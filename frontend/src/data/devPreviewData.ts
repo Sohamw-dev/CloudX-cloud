@@ -3,43 +3,57 @@ import type { CloudProviderKey, ProviderCardKey } from '../types/cloudx';
 export interface DevProviderSample {
   usedLabel: string;
   totalLabel: string;
+  freeTierGb: number;
   percent: number;
   badgeLabel: string;
   badgeTone: 'cyan' | 'blue' | 'slate';
 }
 
 /**
- * Clearly labeled Development Preview sample data matching the CloudX dark UI.
- * Shown only during development preview; live backend readiness and provider integration
- * states come directly from GET /api/v1/health, /health/ready, and /system/info.
+ * Official free-tier storage limits offered by each provider (not pooled across accounts).
+ */
+export const PROVIDER_FREE_TIERS: Record<CloudProviderKey, { limitLabel: string; limitGb: number }> = {
+  google_drive: { limitLabel: '15 GB free', limitGb: 15 },
+  onedrive: { limitLabel: '5 GB free', limitGb: 5 },
+  icloud: { limitLabel: '5 GB free', limitGb: 5 },
+  dropbox: { limitLabel: '2 GB free', limitGb: 2 },
+};
+
+/**
+ * Clearly labeled Development Preview sample data aligned to each provider's real free tier.
+ * Live readiness and provider integration states come directly from backend API endpoints.
  */
 export const DEV_PREVIEW_PROVIDERS: Record<ProviderCardKey, DevProviderSample> = {
   dropbox: {
-    usedLabel: '30',
-    totalLabel: '120GB',
-    percent: 25,
-    badgeLabel: 'SAMPLE',
+    usedLabel: '0.8',
+    totalLabel: '2 GB',
+    freeTierGb: 2,
+    percent: 40,
+    badgeLabel: 'FREE · 2 GB',
     badgeTone: 'slate',
   },
   google_drive: {
-    usedLabel: '112',
-    totalLabel: '300GB',
-    percent: 37,
-    badgeLabel: 'SAMPLE',
+    usedLabel: '6.4',
+    totalLabel: '15 GB',
+    freeTierGb: 15,
+    percent: 43,
+    badgeLabel: 'FREE · 15 GB',
     badgeTone: 'cyan',
   },
   onedrive: {
-    usedLabel: '19',
-    totalLabel: '20GB',
-    percent: 95,
-    badgeLabel: 'SAMPLE',
+    usedLabel: '2.1',
+    totalLabel: '5 GB',
+    freeTierGb: 5,
+    percent: 42,
+    badgeLabel: 'FREE · 5 GB',
     badgeTone: 'blue',
   },
   icloud: {
-    usedLabel: '30',
-    totalLabel: '59GB',
-    percent: 51,
-    badgeLabel: 'SAMPLE',
+    usedLabel: '1.9',
+    totalLabel: '5 GB',
+    freeTierGb: 5,
+    percent: 38,
+    badgeLabel: 'FREE · 5 GB',
     badgeTone: 'cyan',
   },
 };
@@ -56,30 +70,30 @@ export const DEV_PREVIEW_CATEGORIES: DevCategorySample[] = [
   {
     id: 'images',
     title: 'Images',
-    filesCount: '1,221',
-    sizeLabel: '30 GB',
-    percent: 31,
+    filesCount: '412',
+    sizeLabel: '3.6 GB',
+    percent: 32,
   },
   {
     id: 'video',
     title: 'Video',
-    filesCount: '863',
-    sizeLabel: '30 GB',
-    percent: 42,
+    filesCount: '48',
+    sizeLabel: '4.2 GB',
+    percent: 38,
   },
   {
     id: 'apps',
     title: 'Apps',
-    filesCount: '1,243',
-    sizeLabel: '30 GB',
-    percent: 28,
+    filesCount: '124',
+    sizeLabel: '2.1 GB',
+    percent: 19,
   },
   {
     id: 'audio',
     title: 'Audio',
-    filesCount: '6,743',
-    sizeLabel: '30 GB',
-    percent: 54,
+    filesCount: '196',
+    sizeLabel: '1.3 GB',
+    percent: 11,
   },
 ];
 

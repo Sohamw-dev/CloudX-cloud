@@ -8,7 +8,11 @@ import { ProviderCard } from '../components/dashboard/ProviderCard';
 import { RightBottomWidgets } from '../components/dashboard/RightBottomWidgets';
 import { StorageStatisticCard } from '../components/dashboard/StorageStatisticCard';
 import { SummaryStatsRow } from '../components/dashboard/SummaryStatsRow';
-import { DEV_PREVIEW_CATEGORIES, DEV_PREVIEW_PROVIDERS } from '../data/devPreviewData';
+import {
+  DEV_PREVIEW_CATEGORIES,
+  DEV_PREVIEW_PROVIDERS,
+  PROVIDER_FREE_TIERS,
+} from '../data/devPreviewData';
 import { useSystemSnapshot } from '../hooks/useSystemSnapshot';
 import type { ProviderCardKey } from '../types/cloudx';
 
@@ -48,7 +52,7 @@ export function OverviewPage() {
       providerKey: item.key,
       displayName: backendDescriptor?.displayName || item.label,
       usedLabel: '0',
-      totalLabel: 'Connected',
+      totalLabel: `${PROVIDER_FREE_TIERS[item.key].limitGb} GB Free`,
       badgeLabel: backendDescriptor?.credentialsConfigured
         ? 'OAUTH PHASE 2'
         : item.key === 'icloud'

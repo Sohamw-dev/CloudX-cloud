@@ -32,7 +32,7 @@ export function CloudWorkloadCard({ showSampleMetrics = true }: { showSampleMetr
             Cloud workload
           </h2>
           <span className="text-xs font-medium tabular-nums text-slate-500 dark:text-slate-400">
-            {showSampleMetrics ? '53% sample allocation' : '0% active'}
+            {showSampleMetrics ? '11.2 GB sample across free tiers' : '0 B active'}
           </span>
           {showSampleMetrics && (
             <span className="rounded-sm border border-slate-200 bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wider text-slate-500 dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-400">
@@ -58,14 +58,14 @@ export function CloudWorkloadCard({ showSampleMetrics = true }: { showSampleMetr
         </div>
       </div>
 
-      {/* Slim Proportional Bar (clean, zero barcode ticks) */}
+      {/* Slim Proportional Bar */}
       <div className="flex h-1 w-full bg-slate-100 dark:bg-white/[0.04]" aria-hidden="true">
         {showSampleMetrics && (
           <>
             <div className="h-full w-[24%] bg-[#00B8F4]" />
-            <div className="h-full w-[14%] bg-[#2563eb]" />
-            <div className="h-full w-[9%] bg-slate-400 dark:bg-white/70" />
-            <div className="h-full w-[6%] bg-slate-600" />
+            <div className="h-full w-[8%] bg-[#2563eb]" />
+            <div className="h-full w-[7%] bg-slate-400 dark:bg-white/70" />
+            <div className="h-full w-[3%] bg-slate-600" />
           </>
         )}
       </div>

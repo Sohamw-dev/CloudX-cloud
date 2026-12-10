@@ -9,10 +9,10 @@ const CHART_SEGMENTS: Array<{
   value: number;
   color: string;
 }> = [
-  { key: 'google_drive', label: 'Google Drive', value: 112, color: '#00B8F4' },
-  { key: 'dropbox', label: 'Dropbox', value: 30, color: '#2563eb' },
-  { key: 'icloud', label: 'iCloud', value: 30, color: '#cbd5e1' },
-  { key: 'onedrive', label: 'OneDrive', value: 19, color: '#334155' },
+  { key: 'google_drive', label: 'Google Drive', value: 6.4, color: '#00B8F4' },
+  { key: 'onedrive', label: 'OneDrive', value: 2.1, color: '#2563eb' },
+  { key: 'icloud', label: 'iCloud', value: 1.9, color: '#cbd5e1' },
+  { key: 'dropbox', label: 'Dropbox', value: 0.8, color: '#334155' },
 ];
 
 const CALLOUT_POSITIONS: Record<ProviderCardKey, string> = {
@@ -53,7 +53,7 @@ export function StorageStatisticCard({
               Storage Statistic
             </h2>
             <p className="text-[11px] text-slate-500 dark:text-slate-400">
-              {showSampleMetrics ? 'Dev Preview · Per-Provider Sample' : 'Phase 1 · Awaiting OAuth'}
+              {showSampleMetrics ? 'Free Tier Sample (Per Provider)' : 'Phase 1 · Awaiting OAuth'}
             </p>
           </div>
         </div>
@@ -106,7 +106,7 @@ export function StorageStatisticCard({
           </Pie>
           {showSampleMetrics && (
             <Tooltip
-              formatter={(value) => [`${value} GB (Sample)`, 'Used']}
+              formatter={(value) => [`${value} GB used (Free Tier Sample)`, 'Used']}
               contentStyle={{
                 backgroundColor: '#080a0d',
                 border: '1px solid rgba(255,255,255,0.12)',

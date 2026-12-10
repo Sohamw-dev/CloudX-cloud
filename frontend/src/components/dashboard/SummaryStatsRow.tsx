@@ -19,26 +19,26 @@ export function SummaryStatsRow({ showDevPreview }: { showDevPreview: boolean })
   const stats = [
     {
       label: 'Total Connected Accounts',
-      value: showDevPreview ? '3 (Sample)' : '0',
-      note: showDevPreview ? 'Dev preview layout' : 'OAuth activates in Phase 2',
+      value: showDevPreview ? '4 (Sample)' : '0',
+      note: showDevPreview ? 'Official free tier preview' : 'OAuth activates in Phase 2',
       icon: Cloud,
     },
     {
       label: 'Total Files',
-      value: showDevPreview ? '10,070' : '0',
+      value: showDevPreview ? '780' : '0',
       note: showDevPreview ? 'Sample index count' : 'No connected clouds yet',
       icon: Files,
     },
     {
       label: 'Storage Used',
-      value: showDevPreview ? '191 GB' : '0 B',
-      note: showDevPreview ? 'Across sample cards' : 'Reported per provider',
+      value: showDevPreview ? '11.2 GB' : '0 B',
+      note: showDevPreview ? 'Across free-tier samples' : 'Reported per provider',
       icon: HardDrive,
     },
     {
       label: 'Available Storage',
-      value: 'Per Provider',
-      note: 'Quotas are never pooled',
+      value: '15 / 5 / 5 / 2 GB',
+      note: 'Free plans · never pooled',
       icon: ShieldAlert,
     },
     {
