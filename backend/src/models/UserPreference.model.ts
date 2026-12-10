@@ -33,7 +33,7 @@ const userPreferenceSchema = new Schema<IUserPreference>(
     },
     defaultProvider: {
       type: String,
-      enum: ['google_drive', 'onedrive', 'dropbox'],
+      enum: ['google_drive', 'onedrive', 'dropbox', 'icloud'],
       default: null,
     },
     aiProcessingConsent: {

@@ -1,5 +1,5 @@
-export type CloudProviderKey = 'google_drive' | 'onedrive' | 'dropbox';
-export type ProviderCardKey = CloudProviderKey | 'cloudx_core';
+export type CloudProviderKey = 'google_drive' | 'onedrive' | 'dropbox' | 'icloud';
+export type ProviderCardKey = CloudProviderKey;
 
 export interface DependencyHealth {
   configured: boolean;
@@ -28,10 +28,11 @@ export interface ReadinessData {
 export interface ProviderConfigDescriptor {
   providerKey: CloudProviderKey;
   displayName: string;
-  authProtocol: 'oauth2';
+  authProtocol: 'oauth2' | 'cloudkit';
   plannedPhase: number;
   credentialsConfigured: boolean;
   oauthImplemented: boolean;
+  limitationsNote?: string;
   integrationStatus: 'connected_ready' | 'awaiting_oauth_implementation' | 'missing_credentials';
   status: 'registered' | 'planned';
 }

@@ -89,8 +89,23 @@ export function OneDriveIcon({ className = 'h-5 w-5' }: { className?: string }) 
   );
 }
 
-export function CloudCoreIcon({ className = 'h-5 w-5' }: { className?: string }) {
-  return <CloudXLogoMark className={className} />;
+/**
+ * Apple iCloud sleek dual-tone cloud mark in CloudX blue & ice tones.
+ */
+export function ICloudIcon({ className = 'h-5 w-5' }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+      <path
+        d="M6.8 18.8h10.8a4.2 4.2 0 0 0 .8-8.3A5.8 5.8 0 0 0 7.1 8.8a4.6 4.6 0 0 0-.3 10z"
+        fill="#00B8F4"
+      />
+      <path
+        d="M8.1 18.8h9.5a4.2 4.2 0 0 0 3.7-6.1 4.6 4.6 0 0 0-7.2-1.2 3.8 3.8 0 0 0-6 7.3z"
+        fill="#93c5fd"
+        opacity="0.85"
+      />
+    </svg>
+  );
 }
 
 export function ProviderBrandIcon({
@@ -107,7 +122,7 @@ export function ProviderBrandIcon({
       return <GoogleDriveIcon className={className} />;
     case 'onedrive':
       return <OneDriveIcon className={className} />;
-    default:
-      return <CloudCoreIcon className={className} />;
+    case 'icloud':
+      return <ICloudIcon className={className} />;
   }
 }

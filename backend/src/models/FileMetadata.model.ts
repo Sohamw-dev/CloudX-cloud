@@ -49,7 +49,7 @@ const fileMetadataSchema = new Schema<IFileMetadata>(
     },
     provider: {
       type: String,
-      enum: ['google_drive', 'onedrive', 'dropbox'],
+      enum: ['google_drive', 'onedrive', 'dropbox', 'icloud'],
       required: true,
       index: true,
     },

@@ -4,6 +4,7 @@ const EMPTY_PROVIDER_SERIES = [
   { name: 'Google Drive', usedGb: 0 },
   { name: 'OneDrive', usedGb: 0 },
   { name: 'Dropbox', usedGb: 0 },
+  { name: 'iCloud', usedGb: 0 },
 ];
 
 export function AnalyticsPage() {

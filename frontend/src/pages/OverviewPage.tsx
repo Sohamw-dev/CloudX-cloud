@@ -16,7 +16,7 @@ const PROVIDER_CARDS_ORDER: Array<{ key: ProviderCardKey; label: string }> = [
   { key: 'dropbox', label: 'Dropbox' },
   { key: 'google_drive', label: 'Google Drive' },
   { key: 'onedrive', label: 'OneDrive' },
-  { key: 'cloudx_core', label: 'CloudX Core' },
+  { key: 'icloud', label: 'iCloud' },
 ];
 
 export function OverviewPage() {
@@ -30,8 +30,7 @@ export function OverviewPage() {
 
   const providerCards = PROVIDER_CARDS_ORDER.map((item) => {
     const sample = DEV_PREVIEW_PROVIDERS[item.key];
-    const backendDescriptor =
-      item.key !== 'cloudx_core' ? backendProvidersByKey.get(item.key) : undefined;
+    const backendDescriptor = backendProvidersByKey.get(item.key);
 
     if (showDevPreview) {
       return {
@@ -44,24 +43,17 @@ export function OverviewPage() {
       };
     }
 
-    if (item.key === 'cloudx_core') {
-      return {
-        providerKey: item.key,
-        displayName: 'CloudX Core',
-        usedLabel: health?.status === 'ok' ? 'Online' : 'Offline',
-        totalLabel: health?.apiVersion?.toUpperCase() || '',
-        badgeLabel: readiness?.status === 'ready_standalone' ? 'STANDALONE' : 'PHASE 1',
-        badgeTone: health?.status === 'ok' ? 'cyan' : 'slate',
-      };
-    }
-
     return {
       providerKey: item.key,
       displayName: backendDescriptor?.displayName || item.label,
       usedLabel: '0',
       totalLabel: 'Connected',
-      badgeLabel: backendDescriptor?.credentialsConfigured ? 'OAUTH PHASE 2' : 'SETUP NEEDED',
-      badgeTone: 'blue',
+      badgeLabel: backendDescriptor?.credentialsConfigured
+        ? 'OAUTH PHASE 2'
+        : item.key === 'icloud'
+          ? 'CLOUDKIT · SETUP'
+          : 'SETUP NEEDED',
+      badgeTone: item.key === 'icloud' ? 'slate' : 'blue',
     };
   });
 

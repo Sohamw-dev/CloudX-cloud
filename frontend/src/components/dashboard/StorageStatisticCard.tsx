@@ -11,14 +11,14 @@ const CHART_SEGMENTS: Array<{
 }> = [
   { key: 'google_drive', label: 'Google Drive', value: 112, color: '#00B8F4' },
   { key: 'dropbox', label: 'Dropbox', value: 30, color: '#2563eb' },
-  { key: 'cloudx_core', label: 'CloudX Core', value: 30, color: '#cbd5e1' },
+  { key: 'icloud', label: 'iCloud', value: 30, color: '#cbd5e1' },
   { key: 'onedrive', label: 'OneDrive', value: 19, color: '#334155' },
 ];
 
 const CALLOUT_POSITIONS: Record<ProviderCardKey, string> = {
   dropbox: 'top-4 left-1',
   google_drive: 'top-5 right-0',
-  cloudx_core: 'bottom-12 left-0',
+  icloud: 'bottom-12 left-0',
   onedrive: 'bottom-2 left-1/2 -translate-x-1/2',
 };
 
@@ -33,7 +33,7 @@ export function StorageStatisticCard({
 }) {
   const data = showSampleMetrics
     ? CHART_SEGMENTS
-    : [{ key: 'cloudx_core' as const, label: 'Unconnected', value: 1, color: '#334155' }];
+    : [{ key: 'google_drive' as const, label: 'Unconnected', value: 1, color: '#334155' }];
 
   return (
     <section

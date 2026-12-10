@@ -12,5 +12,5 @@ export const objectIdParamSchema = z.object({
 });
 
 export const providerParamSchema = z.object({
-  provider: z.enum(['google_drive', 'onedrive', 'dropbox']),
+  provider: z.enum(['google_drive', 'onedrive', 'dropbox', 'icloud']),
 });

@@ -191,7 +191,7 @@ export function ArchitecturePage() {
               <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
                 Provider Integrations (Actual Configuration State)
               </h3>
-              <div className="mt-3 grid gap-3 sm:grid-cols-3">
+              <div className="mt-3 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
                 {(info?.providers || []).map((provider) => (
                   <div
                     key={provider.providerKey}
@@ -206,7 +206,9 @@ export function ArchitecturePage() {
                           {provider.displayName}
                         </p>
                         <p className="text-xs text-slate-500 dark:text-slate-400">
-                          OAuth 2.0 + PKCE · Phase {provider.plannedPhase}
+                          {provider.authProtocol === 'cloudkit'
+                            ? `CloudKit · Phase ${provider.plannedPhase}`
+                            : `OAuth 2.0 + PKCE · Phase ${provider.plannedPhase}`}
                         </p>
                       </div>
                     </div>

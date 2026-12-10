@@ -4,15 +4,17 @@ import { ApiError } from '../utils/ApiError.js';
 import { BaseCloudProvider, type ProviderCapabilities } from './BaseCloudProvider.js';
 import { getDropboxConfigStatus } from './dropbox/index.js';
 import { getGoogleDriveConfigStatus } from './googleDrive/index.js';
+import { getICloudConfigStatus } from './icloud/index.js';
 import { getOneDriveConfigStatus } from './oneDrive/index.js';
 
 export interface ProviderConfigDescriptor {
   providerKey: CloudProviderKey;
   displayName: string;
-  authProtocol: 'oauth2';
+  authProtocol: 'oauth2' | 'cloudkit';
   plannedPhase: number;
   credentialsConfigured: boolean;
   oauthImplemented: boolean;
+  limitationsNote?: string;
   integrationStatus: 'connected_ready' | 'awaiting_oauth_implementation' | 'missing_credentials';
   status: 'registered' | 'planned';
   capabilities?: ProviderCapabilities;
@@ -48,6 +50,7 @@ export class ProviderRegistry {
       getGoogleDriveConfigStatus(config),
       getOneDriveConfigStatus(config),
       getDropboxConfigStatus(config),
+      getICloudConfigStatus(config),
     ];
 
     return configs.map((item) => {

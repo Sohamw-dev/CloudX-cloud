@@ -30,7 +30,7 @@ const activityLogSchema = new Schema<IActivityLog>(
     },
     provider: {
       type: String,
-      enum: ['google_drive', 'onedrive', 'dropbox', 'system'],
+      enum: ['google_drive', 'onedrive', 'dropbox', 'icloud', 'system'],
       default: null,
     },
     fileId: {

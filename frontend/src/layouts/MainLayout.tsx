@@ -201,7 +201,7 @@ export function MainLayout({ children }: { children: ReactNode }) {
               </div>
               {filesExpanded && (
                 <div className="mt-0.5 ml-6 space-y-0.5 border-l border-slate-200 pl-2.5 dark:border-white/10">
-                  {(['google_drive', 'onedrive', 'dropbox'] as const).map((key) => (
+                  {(['google_drive', 'onedrive', 'dropbox', 'icloud'] as const).map((key) => (
                     <Link
                       key={key}
                       to={`/files?provider=${key}`}
@@ -214,7 +214,9 @@ export function MainLayout({ children }: { children: ReactNode }) {
                           ? 'Google Drive'
                           : key === 'onedrive'
                             ? 'OneDrive'
-                            : 'Dropbox'}
+                            : key === 'dropbox'
+                              ? 'Dropbox'
+                              : 'iCloud'}
                       </span>
                     </Link>
                   ))}
@@ -247,7 +249,7 @@ export function MainLayout({ children }: { children: ReactNode }) {
               </div>
               {cloudsExpanded && (
                 <div className="mt-0.5 ml-6 space-y-0.5 border-l border-slate-200 pl-2.5 text-xs text-slate-500 dark:border-white/10 dark:text-slate-400">
-                  {(['google_drive', 'onedrive', 'dropbox'] as const).map((key) => (
+                  {(['google_drive', 'onedrive', 'dropbox', 'icloud'] as const).map((key) => (
                     <Link
                       key={key}
                       to="/clouds"
@@ -260,7 +262,9 @@ export function MainLayout({ children }: { children: ReactNode }) {
                           ? 'Google Drive'
                           : key === 'onedrive'
                             ? 'OneDrive'
-                            : 'Dropbox'}
+                            : key === 'dropbox'
+                              ? 'Dropbox'
+                              : 'iCloud'}
                       </span>
                     </Link>
                   ))}

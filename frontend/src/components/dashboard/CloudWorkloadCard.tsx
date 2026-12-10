@@ -61,6 +61,7 @@ export function CloudWorkloadCard({ showSampleMetrics = true }: { showSampleMetr
               <option value="google_drive">Google Drive</option>
               <option value="dropbox">Dropbox</option>
               <option value="onedrive">OneDrive</option>
+              <option value="icloud">iCloud</option>
             </select>
             <ChevronDown className="pointer-events-none absolute top-1/2 right-2.5 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
           </div>

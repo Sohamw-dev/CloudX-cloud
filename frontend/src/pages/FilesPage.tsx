@@ -66,7 +66,7 @@ export function FilesPage() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          {(['all', 'google_drive', 'onedrive', 'dropbox'] as const).map((key) => (
+          {(['all', 'google_drive', 'onedrive', 'dropbox', 'icloud'] as const).map((key) => (
             <button
               key={key}
               type="button"
@@ -85,7 +85,9 @@ export function FilesPage() {
                     ? 'Google Drive'
                     : key === 'onedrive'
                       ? 'OneDrive'
-                      : 'Dropbox'}
+                      : key === 'dropbox'
+                        ? 'Dropbox'
+                        : 'iCloud'}
               </span>
             </button>
           ))}

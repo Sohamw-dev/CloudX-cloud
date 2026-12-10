@@ -66,6 +66,8 @@ export const envSchema = z.object({
   DROPBOX_CLIENT_ID: z.string().trim().optional().default(''),
   DROPBOX_CLIENT_SECRET: z.string().trim().optional().default(''),
   DROPBOX_REDIRECT_URI: z.string().trim().optional().default(''),
+  ICLOUD_CONTAINER_ID: z.string().trim().optional().default(''),
+  ICLOUD_API_TOKEN: z.string().trim().optional().default(''),
 });
 
 export type AppEnv = ReturnType<typeof parseEnv>;

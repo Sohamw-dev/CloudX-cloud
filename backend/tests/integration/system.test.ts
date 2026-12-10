@@ -68,6 +68,7 @@ describe('System & Security Integration Tests', () => {
       'google_drive',
       'onedrive',
       'dropbox',
+      'icloud',
     ]);
   });
 

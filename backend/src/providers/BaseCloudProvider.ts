@@ -13,7 +13,7 @@ export interface ProviderCapabilities {
 export interface ProviderDescriptor {
   providerKey: CloudProviderKey;
   displayName: string;
-  authProtocol: 'oauth2';
+  authProtocol: 'oauth2' | 'cloudkit';
   capabilities: ProviderCapabilities;
 }
 
@@ -30,7 +30,7 @@ export interface ProviderContext {
 export abstract class BaseCloudProvider {
   public readonly providerKey: CloudProviderKey;
   public readonly displayName: string;
-  public readonly authProtocol: 'oauth2';
+  public readonly authProtocol: 'oauth2' | 'cloudkit';
   public readonly capabilities: ProviderCapabilities;
 
   constructor({
@@ -41,7 +41,7 @@ export abstract class BaseCloudProvider {
   }: {
     providerKey: CloudProviderKey;
     displayName: string;
-    authProtocol?: 'oauth2';
+    authProtocol?: 'oauth2' | 'cloudkit';
     capabilities?: Partial<ProviderCapabilities>;
   }) {
     if (new.target === BaseCloudProvider) {

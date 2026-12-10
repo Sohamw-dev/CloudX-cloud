@@ -79,6 +79,16 @@ const MOCK_SNAPSHOT = {
         integrationStatus: 'missing_credentials' as const,
         status: 'planned' as const,
       },
+      {
+        providerKey: 'icloud' as const,
+        displayName: 'iCloud',
+        authProtocol: 'cloudkit' as const,
+        plannedPhase: 2,
+        credentialsConfigured: false,
+        oauthImplemented: false,
+        integrationStatus: 'missing_credentials' as const,
+        status: 'planned' as const,
+      },
     ],
     documentationUrl: '/api/docs',
   },
@@ -137,7 +147,7 @@ describe('AppRouter & CloudX Pages', () => {
     expect(screen.getByText('Tenant & Permission Integrity')).toBeInTheDocument();
 
     await waitFor(() => {
-      expect(screen.getAllByText('Missing Credentials')).toHaveLength(3);
+      expect(screen.getAllByText('Missing Credentials')).toHaveLength(4);
     });
   });
 

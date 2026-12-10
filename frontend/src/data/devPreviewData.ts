@@ -35,11 +35,11 @@ export const DEV_PREVIEW_PROVIDERS: Record<ProviderCardKey, DevProviderSample> =
     badgeLabel: 'SAMPLE',
     badgeTone: 'blue',
   },
-  cloudx_core: {
+  icloud: {
     usedLabel: '30',
     totalLabel: '59GB',
     percent: 51,
-    badgeLabel: 'PHASE 1',
+    badgeLabel: 'SAMPLE',
     badgeTone: 'cyan',
   },
 };

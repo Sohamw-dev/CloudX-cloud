@@ -1,6 +1,6 @@
 import mongoose, { Schema, type Document, type Model, type Types } from 'mongoose';
 
-export type CloudProviderKey = 'google_drive' | 'onedrive' | 'dropbox';
+export type CloudProviderKey = 'google_drive' | 'onedrive' | 'dropbox' | 'icloud';
 export type CloudConnectionStatus = 'connected' | 'expired' | 'revoked' | 'error';
 
 export interface IConnectedCloudAccount extends Document {
@@ -35,7 +35,7 @@ const connectedCloudAccountSchema = new Schema<IConnectedCloudAccount>(
     },
     provider: {
       type: String,
-      enum: ['google_drive', 'onedrive', 'dropbox'],
+      enum: ['google_drive', 'onedrive', 'dropbox', 'icloud'],
       required: true,
     },
     providerAccountId: {

@@ -9,7 +9,7 @@ export function formatBytes(bytes: number | null | undefined): string {
   return `${value >= 10 || idx === 0 ? value.toFixed(0) : value.toFixed(1)} ${units[idx]}`;
 }
 
-export function getProviderLabel(provider: CloudProviderKey | 'cloudx_core'): string {
+export function getProviderLabel(provider: CloudProviderKey): string {
   switch (provider) {
     case 'google_drive':
       return 'Google Drive';
@@ -17,7 +17,7 @@ export function getProviderLabel(provider: CloudProviderKey | 'cloudx_core'): st
       return 'Microsoft OneDrive';
     case 'dropbox':
       return 'Dropbox';
-    default:
-      return 'CloudX Core';
+    case 'icloud':
+      return 'iCloud';
   }
 }
