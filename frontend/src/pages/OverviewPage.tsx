@@ -72,10 +72,9 @@ export function OverviewPage() {
         <div className="flex flex-wrap items-center justify-between gap-4">
           <h1
             id="personal-clouds-heading"
-            className="text-3xl font-semibold tracking-tight text-slate-900 sm:text-[34px] sm:leading-[1.12] dark:text-white"
+            className="text-2xl font-semibold tracking-tight text-slate-900 sm:text-3xl dark:text-white"
           >
-            Personal
-            <span className="block font-medium text-slate-700 dark:text-slate-100">Clouds</span>
+            Personal Clouds
           </h1>
 
           <div className="flex items-center gap-2.5">
