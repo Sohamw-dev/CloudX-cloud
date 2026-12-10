@@ -33,8 +33,37 @@ export interface ProviderConfigDescriptor {
   credentialsConfigured: boolean;
   oauthImplemented: boolean;
   limitationsNote?: string;
-  integrationStatus: 'connected_ready' | 'awaiting_oauth_implementation' | 'missing_credentials';
+  integrationStatus:
+    | 'connected_ready'
+    | 'ready_to_connect'
+    | 'awaiting_oauth_implementation'
+    | 'missing_credentials';
   status: 'registered' | 'planned';
+}
+
+export interface CloudConnectionStatus {
+  providerKey: CloudProviderKey;
+  displayName: string;
+  authProtocol: 'oauth2' | 'cloudkit';
+  credentialsConfigured: boolean;
+  connected: boolean;
+  accountEmail?: string;
+  connectedAt?: string;
+  missingEnvKeys: string[];
+  developerConsoleUrl: string;
+  webPortalUrl: string;
+  supportsDirectOAuthUpload: boolean;
+  limitationsNote?: string;
+}
+
+export interface CloudFileEntry {
+  id: string;
+  name: string;
+  mimeType: string;
+  size: number;
+  isFolder: boolean;
+  modifiedAt: string;
+  webViewUrl?: string;
 }
 
 export interface SystemInfoData {

@@ -1,0 +1,82 @@
+import { apiClient } from './apiClient';
+import type { CloudConnectionStatus, CloudFileEntry, CloudProviderKey } from '../types/cloudx';
+
+interface ApiEnvelope<T> {
+  success: boolean;
+  message: string;
+  data: T;
+}
+
+export const cloudService = {
+  async getConnections(): Promise<CloudConnectionStatus[]> {
+    const res = await apiClient.get<ApiEnvelope<{ providers: CloudConnectionStatus[] }>>(
+      '/clouds/connections'
+    );
+    return res.data.data.providers;
+  },
+
+  async getOAuthUrl(provider: CloudProviderKey): Promise<{ authUrl: string; state: string }> {
+    const res = await apiClient.get<ApiEnvelope<{ authUrl: string; state: string }>>(
+      `/clouds/${provider}/oauth/url`
+    );
+    return res.data.data;
+  },
+
+  async disconnect(provider: CloudProviderKey): Promise<void> {
+    await apiClient.delete(`/clouds/${provider}/connection`);
+  },
+
+  async listCloudFiles(
+    provider: CloudProviderKey,
+    options: { folderId?: string; folderPath?: string; q?: string } = {}
+  ): Promise<CloudFileEntry[]> {
+    const res = await apiClient.get<ApiEnvelope<{ items: CloudFileEntry[] }>>(
+      `/clouds/${provider}/files`,
+      { params: options }
+    );
+    return res.data.data.items;
+  },
+
+  async createCloudFolder(
+    provider: CloudProviderKey,
+    payload: { name: string; parentId?: string; parentPath?: string }
+  ): Promise<CloudFileEntry> {
+    const res = await apiClient.post<ApiEnvelope<CloudFileEntry>>(
+      `/clouds/${provider}/folders`,
+      payload
+    );
+    return res.data.data;
+  },
+
+  async uploadFileToCloud({
+    provider,
+    file,
+    folderId,
+    folderPath,
+    onProgress,
+  }: {
+    provider: CloudProviderKey;
+    file: File;
+    folderId?: string;
+    folderPath?: string;
+    onProgress?: (percent: number) => void;
+  }): Promise<CloudFileEntry> {
+    const res = await apiClient.post<ApiEnvelope<CloudFileEntry>>('/files/upload', file, {
+      timeout: 60000,
+      headers: {
+        'Content-Type': 'application/octet-stream',
+        'X-Provider': provider,
+        'X-File-Name': encodeURIComponent(file.name),
+        'X-Mime-Type': file.type || 'application/octet-stream',
+        ...(folderId ? { 'X-Folder-Id': folderId } : {}),
+        ...(folderPath ? { 'X-Folder-Path': folderPath } : {}),
+      },
+      onUploadProgress: (event) => {
+        if (onProgress && event.total && event.total > 0) {
+          onProgress(Math.round((event.loaded * 100) / event.total));
+        }
+      },
+    });
+    return res.data.data;
+  },
+};

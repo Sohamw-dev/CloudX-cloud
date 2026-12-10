@@ -1,4 +1,9 @@
-import { TileRefreshIcon, TileSettingsGearIcon } from '../components/common/AppIcons';
+import {
+  AppIconTile,
+  TileFolderIcon,
+  TileRefreshIcon,
+  TileSettingsGearIcon,
+} from '../components/common/AppIcons';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { CategoryPanel } from '../components/dashboard/CategoryCard';
@@ -84,6 +89,16 @@ export function OverviewPage() {
               {showDevPreview ? 'Dev Sample Preview' : 'Live Phase 1 Only'}
             </button>
           )}
+
+          <Link
+            to="/files?action=open-folder"
+            className="inline-flex items-center gap-2 rounded-md border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-800 shadow-xs transition hover:border-sky-400/50 hover:bg-slate-50 dark:border-white/[0.1] dark:bg-[#13161d] dark:text-white dark:hover:border-sky-400/40 dark:hover:bg-[#1b2029]"
+          >
+            <AppIconTile size="xs">
+              <TileFolderIcon className="h-3.5 w-3.5" />
+            </AppIconTile>
+            <span>Go to Folder</span>
+          </Link>
 
           <button
             type="button"

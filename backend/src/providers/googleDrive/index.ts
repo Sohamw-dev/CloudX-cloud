@@ -11,9 +11,9 @@ export function getGoogleDriveConfigStatus(config: AppEnv) {
     authProtocol: 'oauth2' as const,
     plannedPhase: 2,
     credentialsConfigured,
-    oauthImplemented: false,
+    oauthImplemented: true,
     integrationStatus: credentialsConfigured
-      ? ('awaiting_oauth_implementation' as const)
+      ? ('ready_to_connect' as const)
       : ('missing_credentials' as const),
   };
 }

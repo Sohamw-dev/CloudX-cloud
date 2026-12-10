@@ -130,29 +130,33 @@ export function MainLayout({ children }: { children: ReactNode }) {
               <div className="my-1 border-t border-slate-100 dark:border-white/10" />
               <button
                 type="button"
-                disabled
-                className="flex w-full items-center justify-between rounded-md px-2.5 py-2 text-left text-xs text-slate-400 cursor-not-allowed"
+                role="menuitem"
+                onClick={() => {
+                  setNewMenuOpen(false);
+                  onNavigate?.();
+                  navigate('/files?action=open-folder');
+                }}
+                className="flex w-full items-center gap-2.5 rounded-md px-2.5 py-2 text-left text-xs font-medium text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-white/10"
               >
-                <span className="inline-flex items-center gap-2.5">
-                  <AppIconTile size="xs">
-                    <TileFolderIcon className="h-3.5 w-3.5" />
-                  </AppIconTile>
-                  <span>New folder</span>
-                </span>
-                <span className="text-[10px]">Phase 3</span>
+                <AppIconTile size="xs">
+                  <TileFolderIcon className="h-3.5 w-3.5" />
+                </AppIconTile>
+                <span>Open Folder Workspace</span>
               </button>
               <button
                 type="button"
-                disabled
-                className="flex w-full items-center justify-between rounded-md px-2.5 py-2 text-left text-xs text-slate-400 cursor-not-allowed"
+                role="menuitem"
+                onClick={() => {
+                  setNewMenuOpen(false);
+                  onNavigate?.();
+                  navigate('/files?action=select-files');
+                }}
+                className="flex w-full items-center gap-2.5 rounded-md px-2.5 py-2 text-left text-xs font-medium text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-white/10"
               >
-                <span className="inline-flex items-center gap-2.5">
-                  <AppIconTile size="xs">
-                    <TileUploadIcon className="h-3.5 w-3.5" />
-                  </AppIconTile>
-                  <span>File upload</span>
-                </span>
-                <span className="text-[10px]">Phase 3</span>
+                <AppIconTile size="xs">
+                  <TileUploadIcon className="h-3.5 w-3.5" />
+                </AppIconTile>
+                <span>Upload Files to Clouds</span>
               </button>
             </div>
           )}

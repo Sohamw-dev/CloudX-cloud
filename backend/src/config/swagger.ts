@@ -30,6 +30,14 @@ const options: swaggerJsdoc.Options = {
         name: 'Auth',
         description: 'JWT authentication, registration, refresh cookies, and user session profile',
       },
+      {
+        name: 'Clouds',
+        description: 'OAuth 2.0 PKCE provider connections, folder browsing, and folder creation',
+      },
+      {
+        name: 'Files',
+        description: 'Authorized direct file upload streaming to connected cloud providers',
+      },
     ],
     components: {
       securitySchemes: {

@@ -3,6 +3,7 @@ const VARIANT_STYLES: Record<string, string> = {
   ready: 'border-[#00B8F4]/35 bg-[#00B8F4]/12 text-[#0284c7] dark:text-[#00B8F4]',
   connected: 'border-[#00B8F4]/35 bg-[#00B8F4]/12 text-[#0284c7] dark:text-[#00B8F4]',
   connected_ready: 'border-[#00B8F4]/35 bg-[#00B8F4]/12 text-[#0284c7] dark:text-[#00B8F4]',
+  ready_to_connect: 'border-emerald-500/35 bg-emerald-500/12 text-emerald-700 dark:text-emerald-300',
   ready_standalone: 'border-sky-400/35 bg-sky-500/12 text-sky-700 dark:text-sky-300',
   awaiting_oauth_implementation:
     'border-sky-400/35 bg-sky-500/12 text-sky-700 dark:text-sky-300',
@@ -25,6 +26,7 @@ const LABELS: Record<string, string> = {
   ready: 'Ready',
   connected: 'Connected',
   connected_ready: 'Configured',
+  ready_to_connect: 'Ready · OAuth 2.0',
   ready_standalone: 'Standalone Ready',
   awaiting_oauth_implementation: 'OAuth Phase 2',
   not_configured: 'Not Configured',

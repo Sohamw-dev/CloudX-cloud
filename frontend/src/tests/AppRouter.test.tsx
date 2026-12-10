@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { AuthProvider } from '../context/AuthContext';
 import { ThemeProvider } from '../context/ThemeContext';
 import { AppRouter } from '../routes/AppRouter';
+import { cloudService } from '../services/cloudService';
 import { systemService } from '../services/systemService';
 
 function renderAtRoute(route = '/') {
@@ -151,13 +152,19 @@ describe('AppRouter & CloudX Pages', () => {
 
   it('renders My Files, Connected Clouds, Storage Analytics, AI Assistant, and 404 routes', async () => {
     vi.spyOn(systemService, 'getPlatformSnapshot').mockResolvedValue(MOCK_SNAPSHOT);
+    vi.spyOn(cloudService, 'getConnections').mockResolvedValue([]);
 
     renderAtRoute('/files');
-    expect(screen.getByRole('heading', { level: 1, name: /my files/i })).toBeInTheDocument();
+    await waitFor(() => {
+      expect(screen.getByRole('heading', { level: 1, name: /my files/i })).toBeInTheDocument();
+    });
+    expect(screen.getByRole('button', { name: /open local folder/i })).toBeInTheDocument();
     cleanup();
 
     renderAtRoute('/clouds');
-    expect(screen.getByRole('heading', { level: 1, name: /connected clouds/i })).toBeInTheDocument();
+    await waitFor(() => {
+      expect(screen.getByRole('heading', { level: 1, name: /connected clouds/i })).toBeInTheDocument();
+    });
     cleanup();
 
     renderAtRoute('/analytics');

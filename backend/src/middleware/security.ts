@@ -30,7 +30,17 @@ export function applySecurityMiddleware(app: Express, config: AppEnv): void {
       },
       credentials: true,
       methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
-      allowedHeaders: ['Content-Type', 'Authorization', 'X-Request-Id', 'X-CSRF-Token'],
+      allowedHeaders: [
+        'Content-Type',
+        'Authorization',
+        'X-Request-Id',
+        'X-CSRF-Token',
+        'X-Provider',
+        'X-File-Name',
+        'X-Mime-Type',
+        'X-Folder-Id',
+        'X-Folder-Path',
+      ],
       exposedHeaders: ['X-Request-Id'],
     })
   );

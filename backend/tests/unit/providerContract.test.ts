@@ -60,8 +60,8 @@ describe('BaseCloudProvider & ProviderRegistry', () => {
     const onedrive = descriptors.find((p) => p.providerKey === 'onedrive');
 
     expect(gdrive?.credentialsConfigured).toBe(true);
-    expect(gdrive?.oauthImplemented).toBe(false);
-    expect(gdrive?.integrationStatus).toBe('awaiting_oauth_implementation');
+    expect(gdrive?.oauthImplemented).toBe(true);
+    expect(gdrive?.integrationStatus).toBe('ready_to_connect');
 
     expect(onedrive?.credentialsConfigured).toBe(false);
     expect(onedrive?.integrationStatus).toBe('missing_credentials');

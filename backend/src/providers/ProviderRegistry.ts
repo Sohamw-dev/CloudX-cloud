@@ -2,9 +2,13 @@ import { env, type AppEnv } from '../config/env.js';
 import type { CloudProviderKey } from '../models/ConnectedCloudAccount.model.js';
 import { ApiError } from '../utils/ApiError.js';
 import { BaseCloudProvider, type ProviderCapabilities } from './BaseCloudProvider.js';
+import { DropboxProvider } from './dropbox/DropboxProvider.js';
 import { getDropboxConfigStatus } from './dropbox/index.js';
+import { GoogleDriveProvider } from './googleDrive/GoogleDriveProvider.js';
 import { getGoogleDriveConfigStatus } from './googleDrive/index.js';
+import { ICloudProvider } from './icloud/ICloudProvider.js';
 import { getICloudConfigStatus } from './icloud/index.js';
+import { OneDriveProvider } from './oneDrive/OneDriveProvider.js';
 import { getOneDriveConfigStatus } from './oneDrive/index.js';
 
 export interface ProviderConfigDescriptor {
@@ -15,7 +19,11 @@ export interface ProviderConfigDescriptor {
   credentialsConfigured: boolean;
   oauthImplemented: boolean;
   limitationsNote?: string;
-  integrationStatus: 'connected_ready' | 'awaiting_oauth_implementation' | 'missing_credentials';
+  integrationStatus:
+    | 'connected_ready'
+    | 'ready_to_connect'
+    | 'awaiting_oauth_implementation'
+    | 'missing_credentials';
   status: 'registered' | 'planned';
   capabilities?: ProviderCapabilities;
 }
@@ -61,7 +69,9 @@ export class ProviderRegistry {
           ...adapter.getProviderInfo(),
           status: 'registered',
           integrationStatus: item.credentialsConfigured
-            ? 'connected_ready'
+            ? item.oauthImplemented
+              ? 'ready_to_connect'
+              : 'connected_ready'
             : 'missing_credentials',
         };
       }
@@ -78,3 +88,7 @@ export class ProviderRegistry {
 }
 
 export const providerRegistry = new ProviderRegistry();
+providerRegistry.register(new GoogleDriveProvider());
+providerRegistry.register(new OneDriveProvider());
+providerRegistry.register(new DropboxProvider());
+providerRegistry.register(new ICloudProvider());

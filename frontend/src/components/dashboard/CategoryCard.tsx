@@ -34,7 +34,7 @@ export function CategoryPanel({
         return (
           <Link
             key={category.id}
-            to="/files"
+            to={`/files?category=${category.id}`}
             className="group flex flex-col justify-between p-4 transition hover:bg-slate-50 dark:hover:bg-white/[0.025]"
           >
             <div className="flex items-center justify-between gap-2">
