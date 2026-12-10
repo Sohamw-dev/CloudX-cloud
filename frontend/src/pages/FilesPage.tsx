@@ -1,18 +1,31 @@
 import { Grid, List, Search, Upload } from 'lucide-react';
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
+
+const TAB_TITLES: Record<string, string> = {
+  shared: 'Shared with me',
+  recent: 'Recent Files',
+  starred: 'Starred Files',
+};
 
 export function FilesPage() {
+  const [searchParams] = useSearchParams();
+  const activeTab = searchParams.get('tab');
+  const initialProvider = searchParams.get('provider') || 'all';
+  const initialQuery = searchParams.get('q') || '';
+
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
-  const [providerFilter, setProviderFilter] = useState('all');
-  const [searchQuery, setSearchQuery] = useState('');
+  const [providerFilter, setProviderFilter] = useState(initialProvider);
+  const [searchQuery, setSearchQuery] = useState(initialQuery);
+
+  const pageTitle = (activeTab && TAB_TITLES[activeTab]) || 'My Files';
 
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
-            My Files
+            {pageTitle}
           </h1>
           <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
             Unified explorer across Google Drive, Microsoft OneDrive, and Dropbox.
@@ -31,7 +44,7 @@ export function FilesPage() {
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-3.5 dark:border-white/[0.06] dark:bg-[#14171d]">
-        <div className="relative flex-1 min-w-[220px]">
+        <div className="relative min-w-[220px] flex-1">
           <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-slate-400" />
           <input
             type="search"
@@ -42,7 +55,7 @@ export function FilesPage() {
           />
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           {(['all', 'google_drive', 'onedrive', 'dropbox'] as const).map((key) => (
             <button
               key={key}

@@ -3,156 +3,408 @@ import {
   BarChart3,
   BookOpen,
   Bot,
+  ChevronDown,
+  ChevronRight,
+  Clock,
   Cloud,
   FolderOpen,
-  LayoutDashboard,
+  FolderPlus,
+  Home,
   LogIn,
   LogOut,
   Menu,
   Plus,
+  Search,
+  Star,
+  Upload,
+  Users,
   X,
 } from 'lucide-react';
-import { useState, type ReactNode } from 'react';
-import { Link, NavLink } from 'react-router-dom';
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { AuthModal } from '../components/common/AuthModal';
-import { CloudXBrandLockup, CloudXLogoMark } from '../components/common/ProviderIcons';
+import { CloudXBrandLockup, ProviderBrandIcon } from '../components/common/ProviderIcons';
 import { ThemeToggle } from '../components/common/ThemeToggle';
-import { WORKSPACE_AVATARS } from '../data/devPreviewData';
 import { useAuth } from '../hooks/useAuth';
 
 const API_DOCS_URL = import.meta.env.VITE_API_DOCS_URL || 'http://localhost:5001/api/docs';
 
-const NAV_ITEMS = [
-  { to: '/', label: 'Overview', icon: LayoutDashboard, end: true },
-  { to: '/files', label: 'My Files', icon: FolderOpen, end: false },
-  { to: '/clouds', label: 'Connected Clouds', icon: Cloud, end: false },
-  { to: '/analytics', label: 'Storage Analytics', icon: BarChart3, end: false },
-  { to: '/ai', label: 'AI Assistant', icon: Bot, end: false },
-  { to: '/architecture', label: 'Architecture & Status', icon: Activity, end: false },
-];
-
 export function MainLayout({ children }: { children: ReactNode }) {
   const { user, signOut } = useAuth();
+  const navigate = useNavigate();
+  const location = useLocation();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [authModalOpen, setAuthModalOpen] = useState(false);
+  const [newMenuOpen, setNewMenuOpen] = useState(false);
+  const [filesExpanded, setFilesExpanded] = useState(false);
+  const [cloudsExpanded, setCloudsExpanded] = useState(false);
+  const [headerSearch, setHeaderSearch] = useState('');
+  const newMenuRef = useRef<HTMLDivElement>(null);
 
-  const topLinkClass = ({ isActive }: { isActive: boolean }) =>
-    `inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium whitespace-nowrap transition ${
-      isActive
-        ? 'bg-sky-50 text-sky-700 dark:bg-[#1d3560] dark:text-sky-200'
-        : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/[0.05] dark:hover:text-slate-100'
+  useEffect(() => {
+    const handleOutsideClick = (event: MouseEvent) => {
+      if (newMenuRef.current && !newMenuRef.current.contains(event.target as Node)) {
+        setNewMenuOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleOutsideClick);
+    return () => document.removeEventListener('mousedown', handleOutsideClick);
+  }, []);
+
+  const pillClass = (active: boolean) =>
+    `flex w-full items-center gap-3 rounded-full px-3.5 py-2 text-[13.5px] transition ${
+      active
+        ? 'bg-[#c2e7ff] font-medium text-[#001d35] dark:bg-[#004a77] dark:text-[#c2e7ff]'
+        : 'text-slate-700 hover:bg-slate-200/70 dark:text-slate-300 dark:hover:bg-white/[0.06]'
     }`;
 
-  return (
-    <div className="flex min-h-screen flex-col bg-slate-50 text-slate-900 md:flex-row dark:bg-[#0b0d11] dark:text-slate-100">
-      {/* Left Vertical Rail matching the reference dashboard */}
-      <aside
-        aria-label="Workspace rail"
-        className="hidden w-[96px] shrink-0 flex-col items-center justify-between border-r border-slate-200/80 bg-white py-5 md:flex dark:border-white/[0.05] dark:bg-[#0c0e13]"
-      >
-        <div className="flex flex-col items-center gap-6">
+  const currentFilesTab = new URLSearchParams(location.search).get('tab');
+
+  const handleHeaderSearch = (e: FormEvent) => {
+    e.preventDefault();
+    const q = headerSearch.trim();
+    navigate(q ? `/files?q=${encodeURIComponent(q)}` : '/files');
+  };
+
+  const renderSidebarContent = (onNavigate?: () => void) => (
+    <div className="flex h-full flex-col justify-between px-3 py-4 select-none">
+      <div>
+        {/* Top CloudX Logo & Wordmark */}
+        <div className="px-2 pb-4">
           <Link
             to="/"
+            onClick={onNavigate}
             aria-label="CloudX – Multi-Cloud Platform Home"
-            className="flex h-16 w-16 items-center justify-center transition hover:opacity-85"
+            className="inline-flex items-center transition hover:opacity-90"
           >
-            <CloudXLogoMark className="h-16 w-16" />
+            <CloudXBrandLockup iconClassName="h-9 w-9" textClassName="text-2xl" />
           </Link>
+        </div>
 
-          <div className="flex flex-col items-center gap-3 rounded-full border border-slate-200/80 bg-slate-100/70 p-2 dark:border-white/[0.05] dark:bg-[#13161d]">
+        {/* Google Drive–style "+ New" Pill Button */}
+        <div ref={newMenuRef} className="relative mb-4 px-1">
+          <button
+            type="button"
+            onClick={() => setNewMenuOpen((prev) => !prev)}
+            aria-expanded={newMenuOpen}
+            className="inline-flex items-center gap-3 rounded-2xl border border-slate-200/80 bg-white px-5 py-3.5 text-sm font-medium text-slate-800 shadow-[0_1px_3px_rgba(0,0,0,0.12),0_4px_10px_rgba(0,0,0,0.08)] transition hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-sky-500 dark:border-white/10 dark:bg-[#1a1f29] dark:text-white dark:hover:bg-[#222836]"
+          >
+            <Plus className="h-5 w-5" />
+            <span>New</span>
+          </button>
+
+          {newMenuOpen && (
+            <div
+              role="menu"
+              className="absolute top-full left-1 z-40 mt-2 w-60 rounded-2xl border border-slate-200 bg-white p-1.5 shadow-xl dark:border-white/10 dark:bg-[#181c24]"
+            >
+              <button
+                type="button"
+                role="menuitem"
+                onClick={() => {
+                  setNewMenuOpen(false);
+                  onNavigate?.();
+                  navigate('/clouds');
+                }}
+                className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-xs font-medium text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-white/10"
+              >
+                <Cloud className="h-4 w-4 text-[#00B8F4]" />
+                <span>Connect Cloud Account</span>
+              </button>
+              <button
+                type="button"
+                role="menuitem"
+                onClick={() => {
+                  setNewMenuOpen(false);
+                  onNavigate?.();
+                  navigate('/architecture');
+                }}
+                className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-xs font-medium text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-white/10"
+              >
+                <Activity className="h-4 w-4 text-sky-500" />
+                <span>Inspect System Status</span>
+              </button>
+              <div className="my-1 border-t border-slate-100 dark:border-white/10" />
+              <button
+                type="button"
+                disabled
+                className="flex w-full items-center justify-between rounded-xl px-3 py-2 text-left text-xs text-slate-400 cursor-not-allowed"
+              >
+                <span className="inline-flex items-center gap-2.5">
+                  <FolderPlus className="h-4 w-4" />
+                  <span>New folder</span>
+                </span>
+                <span className="text-[10px]">Phase 3</span>
+              </button>
+              <button
+                type="button"
+                disabled
+                className="flex w-full items-center justify-between rounded-xl px-3 py-2 text-left text-xs text-slate-400 cursor-not-allowed"
+              >
+                <span className="inline-flex items-center gap-2.5">
+                  <Upload className="h-4 w-4" />
+                  <span>File upload</span>
+                </span>
+                <span className="text-[10px]">Phase 3</span>
+              </button>
+            </div>
+          )}
+        </div>
+
+        {/* Navigation Groups matching Google Drive layout */}
+        <nav aria-label="Primary navigation" className="space-y-3.5">
+          {/* Group 1: Overview & AI Assistant */}
+          <div className="space-y-0.5">
             <NavLink
               to="/"
               end
-              title="Overview"
-              aria-label="Overview"
-              className={({ isActive }) =>
-                `flex h-10 w-10 items-center justify-center rounded-full border transition ${
-                  isActive
-                    ? 'border-sky-400/40 bg-[#1e3a6d] text-sky-300 shadow-[0_0_20px_rgba(37,99,235,0.35)]'
-                    : 'border-transparent text-slate-500 hover:bg-white hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/10 dark:hover:text-white'
-                }`
-              }
+              onClick={onNavigate}
+              className={({ isActive }) => pillClass(isActive)}
             >
-              <Cloud className="h-4 w-4" />
+              <Home className="h-[18px] w-[18px] shrink-0" />
+              <span>Overview</span>
             </NavLink>
-
-            {WORKSPACE_AVATARS.map((avatar) => (
-              <span
-                key={avatar.id}
-                title={`Workspace Profile ${avatar.initials}`}
-                className={`flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br text-xs font-bold text-white ring-2 ring-white dark:ring-[#13161d] ${avatar.gradient}`}
-              >
-                {avatar.initials}
-              </span>
-            ))}
-
-            <Link
-              to="/clouds"
-              title="Connect Cloud Providers"
-              aria-label="Connect Cloud Providers"
-              className="flex h-9 w-9 items-center justify-center rounded-full bg-slate-200 text-slate-700 transition hover:bg-slate-300 dark:bg-[#1b1f29] dark:text-slate-300 dark:hover:bg-[#252a37]"
+            <NavLink
+              to="/ai"
+              onClick={onNavigate}
+              className={({ isActive }) => pillClass(isActive)}
             >
-              <Plus className="h-4 w-4" />
+              <Bot className="h-[18px] w-[18px] shrink-0" />
+              <span>AI Assistant</span>
+            </NavLink>
+          </div>
+
+          {/* Group 2: Expandable My Files & Connected Clouds */}
+          <div className="space-y-0.5">
+            <div>
+              <div className="flex items-center">
+                <button
+                  type="button"
+                  aria-label="Toggle My Files providers"
+                  onClick={() => setFilesExpanded((prev) => !prev)}
+                  className="mr-0.5 flex h-6 w-5 items-center justify-center rounded text-slate-500 hover:bg-slate-200/70 dark:text-slate-400 dark:hover:bg-white/10"
+                >
+                  {filesExpanded ? (
+                    <ChevronDown className="h-3.5 w-3.5" />
+                  ) : (
+                    <ChevronRight className="h-3.5 w-3.5" />
+                  )}
+                </button>
+                <NavLink
+                  to="/files"
+                  onClick={onNavigate}
+                  className={({ isActive }) => pillClass(isActive && !currentFilesTab)}
+                >
+                  <FolderOpen className="h-[18px] w-[18px] shrink-0" />
+                  <span>My Files</span>
+                </NavLink>
+              </div>
+              {filesExpanded && (
+                <div className="mt-0.5 ml-6 space-y-0.5 border-l border-slate-200 pl-2.5 dark:border-white/10">
+                  {(['google_drive', 'onedrive', 'dropbox'] as const).map((key) => (
+                    <Link
+                      key={key}
+                      to={`/files?provider=${key}`}
+                      onClick={onNavigate}
+                      className="flex items-center gap-2 rounded-full px-2.5 py-1.5 text-xs text-slate-600 hover:bg-slate-200/60 dark:text-slate-400 dark:hover:bg-white/[0.06]"
+                    >
+                      <ProviderBrandIcon providerKey={key} className="h-3.5 w-3.5" />
+                      <span>
+                        {key === 'google_drive'
+                          ? 'Google Drive'
+                          : key === 'onedrive'
+                            ? 'OneDrive'
+                            : 'Dropbox'}
+                      </span>
+                    </Link>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            <div>
+              <div className="flex items-center">
+                <button
+                  type="button"
+                  aria-label="Toggle Connected Clouds list"
+                  onClick={() => setCloudsExpanded((prev) => !prev)}
+                  className="mr-0.5 flex h-6 w-5 items-center justify-center rounded text-slate-500 hover:bg-slate-200/70 dark:text-slate-400 dark:hover:bg-white/10"
+                >
+                  {cloudsExpanded ? (
+                    <ChevronDown className="h-3.5 w-3.5" />
+                  ) : (
+                    <ChevronRight className="h-3.5 w-3.5" />
+                  )}
+                </button>
+                <NavLink
+                  to="/clouds"
+                  onClick={onNavigate}
+                  className={({ isActive }) => pillClass(isActive)}
+                >
+                  <Cloud className="h-[18px] w-[18px] shrink-0" />
+                  <span>Connected Clouds</span>
+                </NavLink>
+              </div>
+              {cloudsExpanded && (
+                <div className="mt-0.5 ml-6 space-y-0.5 border-l border-slate-200 pl-2.5 text-xs text-slate-500 dark:border-white/10 dark:text-slate-400">
+                  <Link
+                    to="/clouds"
+                    onClick={onNavigate}
+                    className="block rounded-full px-2.5 py-1.5 hover:bg-slate-200/60 dark:hover:bg-white/[0.06]"
+                  >
+                    OAuth 2.0 Providers
+                  </Link>
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* Group 3: Shared, Recent, Starred */}
+          <div className="space-y-0.5 pl-5">
+            <Link
+              to="/files?tab=shared"
+              onClick={onNavigate}
+              className={pillClass(
+                location.pathname === '/files' && currentFilesTab === 'shared'
+              )}
+            >
+              <Users className="h-[18px] w-[18px] shrink-0" />
+              <span>Shared with me</span>
+            </Link>
+            <Link
+              to="/files?tab=recent"
+              onClick={onNavigate}
+              className={pillClass(
+                location.pathname === '/files' && currentFilesTab === 'recent'
+              )}
+            >
+              <Clock className="h-[18px] w-[18px] shrink-0" />
+              <span>Recent</span>
+            </Link>
+            <Link
+              to="/files?tab=starred"
+              onClick={onNavigate}
+              className={pillClass(
+                location.pathname === '/files' && currentFilesTab === 'starred'
+              )}
+            >
+              <Star className="h-[18px] w-[18px] shrink-0" />
+              <span>Starred</span>
             </Link>
           </div>
-        </div>
 
-        <div className="flex flex-col items-center gap-2.5">
-          <NavLink
-            to="/architecture"
-            title="Architecture & Status"
-            aria-label="Architecture & Status"
-            className={({ isActive }) =>
-              `flex h-10 w-10 items-center justify-center rounded-full border transition ${
-                isActive
-                  ? 'border-sky-400/40 bg-[#1e3a6d] text-sky-300'
-                  : 'border-slate-200 bg-slate-100 text-slate-600 hover:text-slate-900 dark:border-white/[0.06] dark:bg-[#13161d] dark:text-slate-400 dark:hover:text-white'
-              }`
-            }
+          {/* Group 4: Architecture & API Documentation */}
+          <div className="space-y-0.5 pl-5">
+            <NavLink
+              to="/architecture"
+              onClick={onNavigate}
+              className={({ isActive }) => pillClass(isActive)}
+            >
+              <Activity className="h-[18px] w-[18px] shrink-0" />
+              <span>Architecture &amp; Status</span>
+            </NavLink>
+            <a
+              href={API_DOCS_URL}
+              target="_blank"
+              rel="noreferrer"
+              className={pillClass(false)}
+            >
+              <BookOpen className="h-[18px] w-[18px] shrink-0" />
+              <span>API Documentation</span>
+            </a>
+          </div>
+        </nav>
+      </div>
+
+      {/* Bottom Storage Section matching Google Drive reference */}
+      <div className="mt-6 space-y-2.5 pt-3">
+        <NavLink
+          to="/analytics"
+          onClick={onNavigate}
+          className={({ isActive }) => `${pillClass(isActive)} pl-5`}
+        >
+          <BarChart3 className="h-[18px] w-[18px] shrink-0" />
+          <span>Storage Analytics</span>
+        </NavLink>
+
+        <div className="px-4 space-y-2">
+          <div className="h-1 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-white/10">
+            <div className="h-full w-0 rounded-full bg-[#1a73e8] dark:bg-[#00B8F4]" />
+          </div>
+          <p className="text-xs text-slate-600 dark:text-slate-400">
+            0 B connected · Per provider
+          </p>
+          <Link
+            to="/clouds"
+            onClick={onNavigate}
+            className="inline-flex w-full items-center justify-center rounded-full border border-slate-300 bg-transparent px-4 py-1.5 text-xs font-medium text-[#0b57d0] transition hover:bg-sky-50 dark:border-white/20 dark:text-[#7cacf8] dark:hover:bg-white/[0.06]"
           >
-            <Activity className="h-4 w-4" />
-          </NavLink>
-          <a
-            href={API_DOCS_URL}
-            target="_blank"
-            rel="noreferrer"
-            title="API Documentation"
-            aria-label="API Documentation"
-            className="flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-slate-100 text-slate-600 transition hover:text-slate-900 dark:border-white/[0.06] dark:bg-[#13161d] dark:text-slate-400 dark:hover:text-white"
-          >
-            <BookOpen className="h-4 w-4" />
-          </a>
+            Connect clouds
+          </Link>
         </div>
+      </div>
+    </div>
+  );
+
+  return (
+    <div className="flex min-h-screen bg-slate-50 text-slate-900 dark:bg-[#0b0d11] dark:text-slate-100">
+      {/* Desktop Google Drive-style Left Sidebar */}
+      <aside
+        aria-label="Primary sidebar"
+        className="hidden w-[256px] shrink-0 border-r border-slate-200/80 bg-[#f8fafd] md:block dark:border-white/[0.06] dark:bg-[#0e1015]"
+      >
+        <div className="sticky top-0 h-screen overflow-y-auto">{renderSidebarContent()}</div>
       </aside>
 
-      <div className="flex min-w-0 flex-1 flex-col">
-        {/* Google Drive-style slim, clean top navigation bar */}
-        <header className="sticky top-0 z-30 border-b border-slate-200/70 bg-white/85 px-4 py-3 backdrop-blur-md sm:px-7 dark:border-white/[0.05] dark:bg-[#0b0d11]/85">
-          <div className="flex w-full items-center justify-between gap-4">
-            <Link to="/" className="flex items-center gap-3 transition hover:opacity-90">
-              <CloudXBrandLockup iconClassName="h-12 w-12 md:hidden" textClassName="text-3xl" />
-            </Link>
-
-            <nav aria-label="Primary navigation" className="hidden items-center gap-1 lg:flex">
-              {NAV_ITEMS.map((item) => {
-                const Icon = item.icon;
-                return (
-                  <NavLink key={item.to} to={item.to} end={item.end} className={topLinkClass}>
-                    <Icon className="h-3.5 w-3.5" />
-                    <span>{item.label}</span>
-                  </NavLink>
-                );
-              })}
-              <a
-                href={API_DOCS_URL}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium whitespace-nowrap text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/[0.05] dark:hover:text-slate-100"
+      {/* Mobile Slide-Over Drawer */}
+      {mobileOpen && (
+        <div className="fixed inset-0 z-50 flex md:hidden">
+          <div
+            className="fixed inset-0 bg-black/60 backdrop-blur-xs"
+            onClick={() => setMobileOpen(false)}
+          />
+          <aside className="relative z-10 h-full w-[264px] overflow-y-auto bg-[#f8fafd] shadow-2xl dark:bg-[#0e1015]">
+            <div className="flex justify-end px-3 pt-3">
+              <button
+                type="button"
+                onClick={() => setMobileOpen(false)}
+                aria-label="Close navigation menu"
+                className="rounded-full p-1.5 text-slate-500 hover:bg-slate-200 dark:text-slate-300 dark:hover:bg-white/10"
               >
-                <BookOpen className="h-3.5 w-3.5" />
-                <span>API Documentation</span>
-              </a>
-            </nav>
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+            {renderSidebarContent(() => setMobileOpen(false))}
+          </aside>
+        </div>
+      )}
+
+      <div className="flex min-w-0 flex-1 flex-col">
+        {/* Clean Google Drive-style Top Search & Account Bar */}
+        <header className="sticky top-0 z-30 border-b border-slate-200/70 bg-white/85 px-4 py-2.5 backdrop-blur-md sm:px-7 dark:border-white/[0.05] dark:bg-[#0b0d11]/85">
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex flex-1 items-center gap-3">
+              <button
+                type="button"
+                onClick={() => setMobileOpen(true)}
+                aria-label="Open navigation menu"
+                className="rounded-full border border-slate-200 p-2 text-slate-700 md:hidden dark:border-white/10 dark:text-slate-200"
+              >
+                <Menu className="h-4 w-4" />
+              </button>
+
+              <form onSubmit={handleHeaderSearch} className="relative w-full max-w-xl">
+                <Search className="pointer-events-none absolute top-1/2 left-4 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                <input
+                  type="search"
+                  value={headerSearch}
+                  onChange={(e) => setHeaderSearch(e.target.value)}
+                  placeholder="Search in CloudX across connected clouds..."
+                  aria-label="Search in CloudX"
+                  className="w-full rounded-full border border-slate-200 bg-slate-100/90 py-2 pr-4 pl-11 text-sm text-slate-900 placeholder:text-slate-500 focus:border-sky-500 focus:bg-white focus:outline-none dark:border-white/[0.06] dark:bg-[#14171d] dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:border-sky-500/60 dark:focus:bg-[#181c24]"
+                />
+              </form>
+            </div>
 
             <div className="flex items-center gap-2">
               <ThemeToggle />
@@ -176,52 +428,11 @@ export function MainLayout({ children }: { children: ReactNode }) {
                   <span>Sign In</span>
                 </button>
               )}
-
-              <button
-                type="button"
-                onClick={() => setMobileOpen((prev) => !prev)}
-                aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
-                className="rounded-full border border-slate-200 p-2 text-slate-700 lg:hidden dark:border-white/10 dark:text-slate-200"
-              >
-                {mobileOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
-              </button>
             </div>
           </div>
-
-          {mobileOpen && (
-            <nav
-              aria-label="Mobile navigation"
-              className="mt-3 flex flex-col gap-1 border-t border-slate-200 pt-2 lg:hidden dark:border-white/10"
-            >
-              {NAV_ITEMS.map((item) => {
-                const Icon = item.icon;
-                return (
-                  <NavLink
-                    key={item.to}
-                    to={item.to}
-                    end={item.end}
-                    onClick={() => setMobileOpen(false)}
-                    className="inline-flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-white/5"
-                  >
-                    <Icon className="h-4 w-4" />
-                    <span>{item.label}</span>
-                  </NavLink>
-                );
-              })}
-              <a
-                href={API_DOCS_URL}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-white/5"
-              >
-                <BookOpen className="h-4 w-4" />
-                <span>API Documentation</span>
-              </a>
-            </nav>
-          )}
         </header>
 
-        <main className="mx-auto w-full max-w-[1320px] flex-1 px-4 py-6 sm:px-7">
+        <main className="mx-auto w-full max-w-[1280px] flex-1 px-4 py-6 sm:px-7">
           {children}
         </main>
       </div>
