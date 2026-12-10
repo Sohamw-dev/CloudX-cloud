@@ -33,22 +33,16 @@ export function CloudWorkloadCard({ showSampleMetrics = true }: { showSampleMetr
       className="overflow-hidden rounded-md border border-slate-200 bg-white dark:border-white/[0.07] dark:bg-[#13161d]"
     >
       {/* Flat Header Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 px-5 py-3.5 dark:border-white/[0.06]">
-        <div className="flex items-center gap-3">
-          <h2 id="workload-heading" className="text-sm font-semibold text-slate-900 dark:text-white">
-            Cloud workload
-          </h2>
-          <span className="text-xs font-medium tabular-nums text-slate-500 dark:text-slate-400">
-            {showSampleMetrics ? '11.2 GB sample across clouds' : '0 B active'}
-          </span>
-          {showSampleMetrics && (
-            <span className="rounded-sm border border-slate-200 bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wider text-slate-500 dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-400">
-              Sample
-            </span>
-          )}
-        </div>
+      <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-3 border-b border-slate-200 px-5 py-3.5 dark:border-white/[0.06]">
+        <div aria-hidden="true" />
+        <h2
+          id="workload-heading"
+          className="text-center text-sm font-semibold text-slate-900 dark:text-white"
+        >
+          Cloud Workload
+        </h2>
 
-        <div className="relative">
+        <div className="relative justify-self-end">
           <select
             aria-label="Filter workload by cloud provider"
             value={providerFilter}
@@ -63,18 +57,6 @@ export function CloudWorkloadCard({ showSampleMetrics = true }: { showSampleMetr
           </select>
           <ChevronDown className="pointer-events-none absolute top-1/2 right-2.5 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
         </div>
-      </div>
-
-      {/* Slim Proportional Bar */}
-      <div className="flex h-1 w-full bg-slate-100 dark:bg-white/[0.04]" aria-hidden="true">
-        {showSampleMetrics && (
-          <>
-            <div className="h-full w-[24%] bg-[#00B8F4]" />
-            <div className="h-full w-[8%] bg-[#2563eb]" />
-            <div className="h-full w-[7%] bg-slate-400 dark:bg-white/70" />
-            <div className="h-full w-[3%] bg-slate-600" />
-          </>
-        )}
       </div>
 
       {/* Flat Google Drive–style File Table */}
