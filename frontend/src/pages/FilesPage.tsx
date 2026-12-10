@@ -47,10 +47,19 @@ export function FilesPage() {
         <div className="relative min-w-[220px] flex-1">
           <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-slate-400" />
           <input
-            type="search"
+            type="text"
+            role="searchbox"
+            name="cloudx-files-filter"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search across connected clouds..."
+            placeholder="Search"
+            aria-label="Search files"
+            autoComplete="off"
+            autoCorrect="off"
+            autoCapitalize="none"
+            spellCheck={false}
+            data-lpignore="true"
+            data-form-type="other"
             className="w-full rounded-md border border-slate-200 bg-slate-50 py-2 pr-3 pl-9 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500 dark:border-white/10 dark:bg-[#0b0d11] dark:text-white"
           />
         </div>

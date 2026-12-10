@@ -393,14 +393,26 @@ export function MainLayout({ children }: { children: ReactNode }) {
                 <Menu className="h-4 w-4" />
               </button>
 
-              <form onSubmit={handleHeaderSearch} className="relative w-full max-w-xl">
+              <form
+                onSubmit={handleHeaderSearch}
+                autoComplete="off"
+                className="relative w-full max-w-xl"
+              >
                 <Search className="pointer-events-none absolute top-1/2 left-4 h-4 w-4 -translate-y-1/2 text-slate-400" />
                 <input
-                  type="search"
+                  type="text"
+                  role="searchbox"
+                  name="cloudx-top-filter"
                   value={headerSearch}
                   onChange={(e) => setHeaderSearch(e.target.value)}
-                  placeholder="Search in CloudX across connected clouds..."
+                  placeholder="Search"
                   aria-label="Search in CloudX"
+                  autoComplete="off"
+                  autoCorrect="off"
+                  autoCapitalize="none"
+                  spellCheck={false}
+                  data-lpignore="true"
+                  data-form-type="other"
                   className="w-full rounded-md border border-slate-200 bg-slate-100/90 py-2 pr-4 pl-11 text-sm text-slate-900 placeholder:text-slate-500 focus:border-sky-500 focus:bg-white focus:outline-none dark:border-white/[0.06] dark:bg-[#14171d] dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:border-sky-500/60 dark:focus:bg-[#181c24]"
                 />
               </form>
