@@ -105,7 +105,7 @@ export function MainLayout({ children }: { children: ReactNode }) {
             aria-label="CloudX – Multi-Cloud Platform Home"
             className="inline-flex items-center transition hover:opacity-90"
           >
-            <CloudXBrandLockup iconClassName="h-9 w-9" textClassName="text-2xl" />
+            <CloudXBrandLockup iconClassName="h-11 w-11" textClassName="text-[34px] leading-none" />
           </Link>
         </div>
 

@@ -113,10 +113,10 @@ export function SplashLoader({
           </div>
 
           <div className="flex flex-col">
-            <span className="text-4xl font-bold tracking-tight text-slate-900 sm:text-5xl dark:text-white">
+            <span className="text-5xl font-bold tracking-tight text-slate-900 sm:text-6xl dark:text-white">
               Cloud<span className="text-[#1a73e8] dark:text-[#00B8F4]">X</span>
             </span>
-            <span className="mt-0.5 text-[11px] font-semibold tracking-[0.2em] text-slate-500 uppercase dark:text-slate-400">
+            <span className="mt-1 text-xs font-semibold tracking-[0.22em] text-slate-500 uppercase dark:text-slate-400">
               Multi-Cloud Platform
             </span>
           </div>
