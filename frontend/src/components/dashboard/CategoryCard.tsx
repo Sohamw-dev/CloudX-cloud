@@ -35,24 +35,24 @@ export function CategoryPanel({
           <Link
             key={category.id}
             to={`/files?category=${category.id}`}
-            className="group flex flex-col justify-between p-4 transition hover:bg-slate-50 dark:hover:bg-white/[0.025]"
+            className="group flex flex-col justify-between p-5 transition hover:bg-slate-50 dark:hover:bg-white/[0.025]"
           >
             <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2.5">
-                <AppIconTile size="md">
-                  <Icon className="h-5 w-5" />
+              <div className="flex items-center gap-3">
+                <AppIconTile size="lg">
+                  <Icon className="h-6 w-6" />
                 </AppIconTile>
-                <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
+                <h3 className="text-base font-semibold text-slate-900 dark:text-white">
                   {category.title}
                 </h3>
               </div>
-              <span className="text-xs font-medium tabular-nums text-slate-500 dark:text-slate-400">
+              <span className="text-xs font-semibold tabular-nums text-slate-500 dark:text-slate-400">
                 {widthPct}%
               </span>
             </div>
 
-            <div className="mt-4 flex items-baseline justify-between text-xs">
-              <span className="font-medium tabular-nums text-slate-900 dark:text-slate-100">
+            <div className="mt-5 flex items-baseline justify-between text-sm">
+              <span className="font-semibold tabular-nums text-slate-900 dark:text-slate-100">
                 {showSampleMetrics ? category.filesCount : '0'}{' '}
                 <span className="font-normal text-slate-500 dark:text-slate-400">files</span>
               </span>
@@ -61,7 +61,7 @@ export function CategoryPanel({
               </span>
             </div>
 
-            <div className="mt-2.5 h-1 w-full overflow-hidden rounded-sm bg-slate-200 dark:bg-white/[0.07]">
+            <div className="mt-3 h-1.5 w-full overflow-hidden rounded-sm bg-slate-200 dark:bg-white/[0.07]">
               <div
                 className="h-full bg-[#2563eb] transition-all duration-300 group-hover:bg-[#00B8F4]"
                 style={{ width: `${widthPct}%` }}

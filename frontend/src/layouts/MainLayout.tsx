@@ -524,7 +524,7 @@ export function MainLayout({ children }: { children: ReactNode }) {
           </div>
         </header>
 
-        <main className="mx-auto w-full max-w-[1280px] flex-1 px-4 py-6 sm:px-7">
+        <main className="mx-auto w-full max-w-[1560px] flex-1 px-5 py-7 sm:px-9">
           {children}
         </main>
       </div>

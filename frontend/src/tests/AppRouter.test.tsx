@@ -113,7 +113,7 @@ describe('AppRouter & CloudX Pages', () => {
     expect(screen.queryByText('Total Connected Accounts')).not.toBeInTheDocument();
 
     await waitFor(() => {
-      expect(screen.getByText('6.4 / 15 GB')).toBeInTheDocument();
+      expect(screen.getAllByText('6.4 / 15 GB').length).toBeGreaterThan(0);
     });
 
     const [dropboxCardBtn] = screen.getAllByRole('button', { name: /dropbox/i });

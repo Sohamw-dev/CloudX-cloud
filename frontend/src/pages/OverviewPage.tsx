@@ -168,9 +168,9 @@ export function OverviewPage() {
         </div>
       )}
 
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1fr_324px]">
-        <div className="space-y-4">
-          <div aria-label="Cloud providers" className="grid grid-cols-2 gap-3.5 xl:grid-cols-4">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_390px] xl:grid-cols-[1fr_430px]">
+        <div className="space-y-5">
+          <div aria-label="Cloud providers" className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
             {providerCards.map((card) => (
               <ProviderCard
                 key={card.providerKey}
