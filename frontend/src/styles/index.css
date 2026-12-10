@@ -18,56 +18,33 @@
   }
 }
 
-@keyframes cloudx-block-pulse {
+@keyframes cloudx-block-assemble {
   0% {
-    opacity: 0.35;
-    transform: scale(0.76);
+    opacity: 0;
+    transform: scale(0.65);
   }
-  50% {
+  65% {
     opacity: 1;
-    transform: scale(1.08);
+    transform: scale(1.06);
   }
   100% {
-    opacity: 0.55;
-    transform: scale(0.92);
+    opacity: 1;
+    transform: scale(1);
   }
 }
 
-@keyframes cloudx-lockup-enter {
+@keyframes cloudx-letter-reveal {
   0% {
-    opacity: 0.9;
-    transform: translateY(6px) scale(0.985);
+    opacity: 0;
+    transform: translateY(18px) scale(0.88);
+  }
+  65% {
+    opacity: 1;
+    transform: translateY(-3px) scale(1.04);
   }
   100% {
     opacity: 1;
     transform: translateY(0) scale(1);
-  }
-}
-
-@keyframes cloudx-orbit-spin {
-  0% {
-    transform: rotate(0deg);
-  }
-  100% {
-    transform: rotate(360deg);
-  }
-}
-
-@keyframes cloudx-progress-fill {
-  0% {
-    transform: translateX(-100%);
-  }
-  100% {
-    transform: translateX(0%);
-  }
-}
-
-@keyframes cloudx-sheen-sweep {
-  0% {
-    transform: translateX(-120%);
-  }
-  100% {
-    transform: translateX(220%);
   }
 }
 
@@ -85,23 +62,11 @@
 .animate-cloudx-block {
   transform-box: fill-box;
   transform-origin: center;
-  animation: cloudx-block-pulse 0.72s cubic-bezier(0.25, 0.1, 0.25, 1) infinite alternate;
+  animation: cloudx-block-assemble 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-.animate-cloudx-lockup {
-  animation: cloudx-lockup-enter 0.24s cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-
-.animate-cloudx-orbit {
-  animation: cloudx-orbit-spin 1.05s linear infinite;
-}
-
-.animate-cloudx-progress {
-  animation: cloudx-progress-fill 1.35s cubic-bezier(0.35, 0, 0.25, 1) forwards;
-}
-
-.animate-cloudx-sheen {
-  animation: cloudx-sheen-sweep 0.85s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+.animate-cloudx-letter {
+  animation: cloudx-letter-reveal 0.48s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .animate-cloudx-workspace {
@@ -110,10 +75,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .animate-cloudx-block,
-  .animate-cloudx-lockup,
-  .animate-cloudx-orbit,
-  .animate-cloudx-progress,
-  .animate-cloudx-sheen,
+  .animate-cloudx-letter,
   .animate-cloudx-workspace {
     animation: none;
   }
