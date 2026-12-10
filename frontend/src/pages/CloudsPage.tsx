@@ -47,8 +47,17 @@ export function CloudsPage() {
           >
             <div>
               <div className="flex items-center justify-between">
-                <span className="flex h-12 w-12 items-center justify-center rounded-md border border-slate-200 bg-slate-50 dark:border-white/10 dark:bg-[#0b0d11]">
-                  <ProviderBrandIcon providerKey={provider.providerKey} className="h-7 w-7" />
+                <span
+                  className={`flex items-center justify-center rounded-md border ${
+                    provider.providerKey === 'google_drive'
+                      ? 'h-14 w-14 border-[#00B8F4]/35 bg-[#080a0d]'
+                      : 'h-12 w-12 border-slate-200 bg-slate-50 dark:border-white/10 dark:bg-[#0b0d11]'
+                  }`}
+                >
+                  <ProviderBrandIcon
+                    providerKey={provider.providerKey}
+                    className={provider.providerKey === 'google_drive' ? 'h-10 w-10' : 'h-7 w-7'}
+                  />
                 </span>
                 <StatusBadge status={provider.integrationStatus} />
               </div>

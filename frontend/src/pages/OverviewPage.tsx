@@ -40,6 +40,7 @@ export function OverviewPage() {
         totalLabel: sample.totalLabel,
         badgeLabel: sample.badgeLabel,
         badgeTone: sample.badgeTone,
+        usagePercent: sample.percent,
       };
     }
 
@@ -54,6 +55,7 @@ export function OverviewPage() {
           ? 'CLOUDKIT · SETUP'
           : 'SETUP NEEDED',
       badgeTone: item.key === 'icloud' ? 'slate' : 'blue',
+      usagePercent: 0,
     };
   });
 
