@@ -36,7 +36,7 @@ export function MainLayout({ children }: { children: ReactNode }) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [newMenuOpen, setNewMenuOpen] = useState(false);
-  const [filesExpanded, setFilesExpanded] = useState(false);
+  const [filesExpanded, setFilesExpanded] = useState(true);
   const [cloudsExpanded, setCloudsExpanded] = useState(false);
   const [headerSearch, setHeaderSearch] = useState('');
   const newMenuRef = useRef<HTMLDivElement>(null);
@@ -247,13 +247,23 @@ export function MainLayout({ children }: { children: ReactNode }) {
               </div>
               {cloudsExpanded && (
                 <div className="mt-0.5 ml-6 space-y-0.5 border-l border-slate-200 pl-2.5 text-xs text-slate-500 dark:border-white/10 dark:text-slate-400">
-                  <Link
-                    to="/clouds"
-                    onClick={onNavigate}
-                    className="block rounded-md px-2.5 py-1.5 hover:bg-slate-200/60 dark:hover:bg-white/[0.06]"
-                  >
-                    OAuth 2.0 Providers
-                  </Link>
+                  {(['google_drive', 'onedrive', 'dropbox'] as const).map((key) => (
+                    <Link
+                      key={key}
+                      to="/clouds"
+                      onClick={onNavigate}
+                      className="flex items-center gap-2 rounded-md px-2.5 py-1.5 hover:bg-slate-200/60 dark:hover:bg-white/[0.06]"
+                    >
+                      <ProviderBrandIcon providerKey={key} className="h-3.5 w-3.5" />
+                      <span>
+                        {key === 'google_drive'
+                          ? 'Google Drive'
+                          : key === 'onedrive'
+                            ? 'OneDrive'
+                            : 'Dropbox'}
+                      </span>
+                    </Link>
+                  ))}
                 </div>
               )}
             </div>

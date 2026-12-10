@@ -198,8 +198,8 @@ export function ArchitecturePage() {
                     className="flex items-center justify-between rounded-md border border-slate-200 px-4 py-3.5 dark:border-white/[0.06]"
                   >
                     <div className="flex items-center gap-3">
-                      <span className="flex h-9 w-9 items-center justify-center rounded-full bg-slate-100 text-slate-700 dark:bg-white/10 dark:text-white">
-                        <ProviderBrandIcon providerKey={provider.providerKey} className="h-4 w-4" />
+                      <span className="flex h-10 w-10 items-center justify-center rounded-md border border-slate-200 bg-slate-50 dark:border-white/10 dark:bg-[#0b0d11]">
+                        <ProviderBrandIcon providerKey={provider.providerKey} className="h-5 w-5" />
                       </span>
                       <div>
                         <p className="text-sm font-semibold text-slate-900 dark:text-white">

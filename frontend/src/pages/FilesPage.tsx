@@ -1,6 +1,7 @@
 import { Grid, List, Search, Upload } from 'lucide-react';
 import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
+import { ProviderBrandIcon } from '../components/common/ProviderIcons';
 
 const TAB_TITLES: Record<string, string> = {
   shared: 'Shared with me',
@@ -70,19 +71,22 @@ export function FilesPage() {
               key={key}
               type="button"
               onClick={() => setProviderFilter(key)}
-              className={`rounded-md px-3 py-1.5 text-xs font-medium transition ${
+              className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition ${
                 providerFilter === key
                   ? 'bg-[#2563eb] text-white'
                   : 'bg-slate-100 text-slate-600 dark:bg-white/5 dark:text-slate-300'
               }`}
             >
-              {key === 'all'
-                ? 'All Providers'
-                : key === 'google_drive'
-                  ? 'Google Drive'
-                  : key === 'onedrive'
-                    ? 'OneDrive'
-                    : 'Dropbox'}
+              {key !== 'all' && <ProviderBrandIcon providerKey={key} className="h-3.5 w-3.5" />}
+              <span>
+                {key === 'all'
+                  ? 'All Providers'
+                  : key === 'google_drive'
+                    ? 'Google Drive'
+                    : key === 'onedrive'
+                      ? 'OneDrive'
+                      : 'Dropbox'}
+              </span>
             </button>
           ))}
 

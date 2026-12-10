@@ -36,36 +36,61 @@ export function CloudXBrandLockup({
   );
 }
 
-export function DropboxIcon({ className = 'h-4 w-4' }: { className?: string }) {
+/**
+ * Dropbox geometric 5-diamond mark styled in crisp blue & cyan.
+ */
+export function DropboxIcon({ className = 'h-5 w-5' }: { className?: string }) {
   return (
-    <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden="true">
-      <path d="M7.5 3.5L2 7l5.5 3.5L12 7 7.5 3.5zm9 0L12 7l4.5 3.5L22 7l-5.5-3.5zM2 14l5.5 3.5L12 14l-4.5-3.5L2 14zm14.5-3.5L12 14l4.5 3.5L22 14l-5.5-3.5zM12 15.2l-4.5 3.3L5.6 17.3v1.4L12 22.5l6.4-3.8v-1.4l-1.9 1.2L12 15.2z" />
+    <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+      <path d="M7.5 3.2L2 6.8l5.5 3.6L12 6.8 7.5 3.2z" fill="#2563eb" />
+      <path d="M16.5 3.2L12 6.8l4.5 3.6L22 6.8l-5.5-3.6z" fill="#00B8F4" />
+      <path d="M2 14l5.5 3.6L12 14l-4.5-3.6L2 14z" fill="#00B8F4" />
+      <path d="M16.5 10.4L12 14l4.5 3.6L22 14l-5.5-3.6z" fill="#2563eb" />
+      <path d="M12 15.3l-4.5 3.1-1.9-1.2v1.3L12 22l6.4-3.5v-1.3l-1.9 1.2-4.5-3.1z" fill="#60a5fa" />
     </svg>
   );
 }
 
-export function GoogleDriveIcon({ className = 'h-4 w-4' }: { className?: string }) {
+/**
+ * Google Drive folded-ribbon triangle mark in CloudX blue/cyan/ice tones.
+ */
+export function GoogleDriveIcon({ className = 'h-5 w-5' }: { className?: string }) {
   return (
-    <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden="true">
-      <path d="M8.7 3.5h6.6l6.2 10.7H15L8.7 3.5zM7.6 5.4L1.5 16l3.3 5.7 6.1-10.6L7.6 5.4zm2.6 10.6l-3.3 5.7h12.3l3.3-5.7H10.2z" />
+    <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+      {/* Right ribbon */}
+      <path d="M9.1 3.5h5.8l7.3 12.6H16.4L9.1 3.5z" fill="#00B8F4" />
+      {/* Left ribbon */}
+      <path d="M8.5 4.4L1.8 16l2.9 5 6.7-11.6L8.5 4.4z" fill="#2563eb" />
+      {/* Bottom ribbon */}
+      <path d="M7.8 16.5l-2.9 5h14.4l2.9-5H7.8z" fill="#93c5fd" />
+      {/* Fold shadow facets */}
+      <path d="M15 16.5h7.2l-2.9 5H15v-5z" fill="#3b82f6" />
     </svg>
   );
 }
 
-export function OneDriveIcon({ className = 'h-4 w-4' }: { className?: string }) {
+/**
+ * Microsoft OneDrive layered overlapping dual-cloud mark in deep royal blue & cyan.
+ */
+export function OneDriveIcon({ className = 'h-5 w-5' }: { className?: string }) {
   return (
-    <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden="true">
-      <path d="M10.3 7.5a5.2 5.2 0 0 1 9.8 1.9 3.8 3.8 0 0 1-.4 7.6H6.5a4.5 4.5 0 0 1-.9-8.9A5.2 5.2 0 0 1 10.3 7.5z" />
+    <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+      {/* Rear left cloud */}
+      <path
+        d="M9.7 7.2a5.1 5.1 0 0 1 9.4 1.6 3.5 3.5 0 0 1-.2 7H6.2a4.1 4.1 0 0 1-.8-8.1 5.1 5.1 0 0 1 4.3-.5z"
+        fill="#1d4ed8"
+      />
+      {/* Front right layered wave */}
+      <path
+        d="M14.8 10.2a4.3 4.3 0 0 1 4.1 2.9 3.2 3.2 0 0 1 .1 6.3H8.1a3.4 3.4 0 0 1-.4-6.8 4.3 4.3 0 0 1 7.1-2.4z"
+        fill="#00B8F4"
+      />
     </svg>
   );
 }
 
-export function CloudCoreIcon({ className = 'h-4 w-4' }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden="true">
-      <path d="M6.8 18.5h10.8a4.2 4.2 0 0 0 .8-8.3A5.8 5.8 0 0 0 7.1 8.5a4.6 4.6 0 0 0-.3 10z" />
-    </svg>
-  );
+export function CloudCoreIcon({ className = 'h-5 w-5' }: { className?: string }) {
+  return <CloudXLogoMark className={className} />;
 }
 
 export function ProviderBrandIcon({

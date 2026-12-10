@@ -47,8 +47,8 @@ export function CloudsPage() {
           >
             <div>
               <div className="flex items-center justify-between">
-                <span className="flex h-11 w-11 items-center justify-center rounded-md bg-sky-500/15 text-sky-500">
-                  <ProviderBrandIcon providerKey={provider.providerKey} className="h-5 w-5" />
+                <span className="flex h-12 w-12 items-center justify-center rounded-md border border-slate-200 bg-slate-50 dark:border-white/10 dark:bg-[#0b0d11]">
+                  <ProviderBrandIcon providerKey={provider.providerKey} className="h-7 w-7" />
                 </span>
                 <StatusBadge status={provider.integrationStatus} />
               </div>

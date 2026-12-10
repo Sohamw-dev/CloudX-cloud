@@ -42,13 +42,13 @@ export function ProviderCard({
     >
       <div className="flex items-center gap-2.5">
         <span
-          className={`flex h-7 w-7 items-center justify-center rounded-full ${
+          className={`flex h-9 w-9 items-center justify-center rounded-md border ${
             isSelected
-              ? 'bg-white text-[#0d182d] shadow-sm'
-              : 'bg-slate-100 text-slate-900 dark:bg-white/10 dark:text-white'
+              ? 'border-white/20 bg-white shadow-sm'
+              : 'border-slate-200 bg-slate-50 dark:border-white/10 dark:bg-[#0b0d11]'
           }`}
         >
-          <ProviderBrandIcon providerKey={providerKey} className="h-3.5 w-3.5" />
+          <ProviderBrandIcon providerKey={providerKey} className="h-5 w-5" />
         </span>
         <span className="truncate text-sm font-semibold">{displayName}</span>
       </div>
