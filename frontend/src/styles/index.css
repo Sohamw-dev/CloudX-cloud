@@ -17,3 +17,37 @@
     @apply min-h-screen transition-colors duration-200;
   }
 }
+
+@keyframes cloudx-block-pulse {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes cloudx-progress-fill {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(0%);
+  }
+}
+
+.animate-cloudx-block {
+  animation: cloudx-block-pulse 1.3s ease-in-out infinite;
+}
+
+.animate-cloudx-progress {
+  animation: cloudx-progress-fill 1.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-cloudx-block,
+  .animate-cloudx-progress {
+    animation: none;
+  }
+}
