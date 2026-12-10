@@ -48,15 +48,15 @@ export function MainLayout({ children }: { children: ReactNode }) {
       {/* Left Vertical Rail matching the reference dashboard */}
       <aside
         aria-label="Workspace rail"
-        className="hidden w-[82px] shrink-0 flex-col items-center justify-between border-r border-slate-200/80 bg-white py-5 md:flex dark:border-white/[0.05] dark:bg-[#0c0e13]"
+        className="hidden w-[96px] shrink-0 flex-col items-center justify-between border-r border-slate-200/80 bg-white py-5 md:flex dark:border-white/[0.05] dark:bg-[#0c0e13]"
       >
         <div className="flex flex-col items-center gap-6">
           <Link
             to="/"
             aria-label="CloudX – Multi-Cloud Platform Home"
-            className="flex h-13 w-13 items-center justify-center transition hover:opacity-85"
+            className="flex h-16 w-16 items-center justify-center transition hover:opacity-85"
           >
-            <CloudXLogoMark className="h-12 w-12" />
+            <CloudXLogoMark className="h-16 w-16" />
           </Link>
 
           <div className="flex flex-col items-center gap-3 rounded-full border border-slate-200/80 bg-slate-100/70 p-2 dark:border-white/[0.05] dark:bg-[#13161d]">
@@ -129,8 +129,8 @@ export function MainLayout({ children }: { children: ReactNode }) {
         {/* Google Drive-style slim, clean top navigation bar */}
         <header className="sticky top-0 z-30 border-b border-slate-200/70 bg-white/85 px-4 py-3 backdrop-blur-md sm:px-7 dark:border-white/[0.05] dark:bg-[#0b0d11]/85">
           <div className="flex w-full items-center justify-between gap-4">
-            <Link to="/" className="flex items-center gap-2.5 transition hover:opacity-90">
-              <CloudXBrandLockup iconClassName="h-10 w-10 md:hidden" textClassName="text-2xl" />
+            <Link to="/" className="flex items-center gap-3 transition hover:opacity-90">
+              <CloudXBrandLockup iconClassName="h-12 w-12 md:hidden" textClassName="text-3xl" />
             </Link>
 
             <nav aria-label="Primary navigation" className="hidden items-center gap-1 lg:flex">

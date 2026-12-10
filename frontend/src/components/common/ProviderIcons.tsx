@@ -1,6 +1,6 @@
 import type { ProviderCardKey } from '../../types/cloudx';
 
-export function CloudXLogoMark({ className = 'h-12 w-12' }: { className?: string }) {
+export function CloudXLogoMark({ className = 'h-16 w-16' }: { className?: string }) {
   return (
     <svg
       viewBox="4 2 56 60"
@@ -20,8 +20,8 @@ export function CloudXLogoMark({ className = 'h-12 w-12' }: { className?: string
 }
 
 export function CloudXBrandLockup({
-  iconClassName = 'h-10 w-10',
-  textClassName = 'text-2xl',
+  iconClassName = 'h-12 w-12',
+  textClassName = 'text-3xl',
 }: {
   iconClassName?: string;
   textClassName?: string;
