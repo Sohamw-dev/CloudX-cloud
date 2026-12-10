@@ -107,7 +107,7 @@ describe('AppRouter & CloudX Pages', () => {
 
     expect(screen.getByRole('heading', { level: 1, name: /personal clouds/i })).toBeInTheDocument();
     expect(screen.getByText('Images')).toBeInTheDocument();
-    expect(screen.getByText('Storage Statistic')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 2, name: /^storage$/i })).toBeInTheDocument();
     expect(screen.getByText('Cloud workload')).toBeInTheDocument();
     expect(screen.queryByText('Backend API')).not.toBeInTheDocument();
     expect(screen.queryByText('Total Connected Accounts')).not.toBeInTheDocument();

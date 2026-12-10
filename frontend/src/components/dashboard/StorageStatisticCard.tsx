@@ -47,17 +47,12 @@ export function StorageStatisticCard({
             <AppIconTile size="md">
               <TilePieStatIcon className="h-5 w-5" />
             </AppIconTile>
-            <div>
-              <h2
-                id="storage-stat-heading"
-                className="text-sm font-semibold text-slate-900 dark:text-white"
-              >
-                Storage Statistic
-              </h2>
-              <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                {showSampleMetrics ? 'Per-Provider Sample' : 'Per-Provider Quota'}
-              </p>
-            </div>
+            <h2
+              id="storage-stat-heading"
+              className="text-sm font-semibold text-slate-900 dark:text-white"
+            >
+              Storage
+            </h2>
           </div>
         </div>
 
