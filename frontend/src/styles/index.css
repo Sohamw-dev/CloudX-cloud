@@ -19,12 +19,28 @@
 }
 
 @keyframes cloudx-block-pulse {
-  0%,
-  100% {
-    opacity: 0.45;
+  0% {
+    opacity: 0.2;
+    transform: scale(0.84);
   }
-  50% {
+  45% {
     opacity: 1;
+    transform: scale(1.05);
+  }
+  100% {
+    opacity: 0.72;
+    transform: scale(0.96);
+  }
+}
+
+@keyframes cloudx-lockup-enter {
+  0% {
+    opacity: 0;
+    transform: translateY(10px) scale(0.97);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
   }
 }
 
@@ -37,17 +53,38 @@
   }
 }
 
+@keyframes cloudx-sheen-sweep {
+  0% {
+    transform: translateX(-120%);
+  }
+  100% {
+    transform: translateX(220%);
+  }
+}
+
 .animate-cloudx-block {
-  animation: cloudx-block-pulse 1.3s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: cloudx-block-pulse 1.25s cubic-bezier(0.22, 1, 0.36, 1) infinite alternate;
+}
+
+.animate-cloudx-lockup {
+  animation: cloudx-lockup-enter 0.65s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .animate-cloudx-progress {
   animation: cloudx-progress-fill 1.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
+.animate-cloudx-sheen {
+  animation: cloudx-sheen-sweep 1.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-cloudx-block,
-  .animate-cloudx-progress {
+  .animate-cloudx-lockup,
+  .animate-cloudx-progress,
+  .animate-cloudx-sheen {
     animation: none;
   }
 }
