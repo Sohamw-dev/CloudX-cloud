@@ -1,4 +1,4 @@
-# CloudX-cloud
+# CloudX-Cloud
 Intelligent &amp; Secure Cloud Storage Platform | MERN + AI + DevOps
 // CloudX ☁️
 
