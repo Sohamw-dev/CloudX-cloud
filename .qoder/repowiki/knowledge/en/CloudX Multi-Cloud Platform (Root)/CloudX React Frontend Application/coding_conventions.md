@@ -1,0 +1,6 @@
+- API access goes through the shared `apiClient` instance in `src/services/apiClient.ts`, which injects a Bearer token from an in-memory store and normalizes all errors into `NormalizedApiError`.
+- Global state is exposed as React Context objects defined in `src/context/contexts.ts` and consumed via custom hooks under `src/hooks/` (e.g. `useAuth`, `useTheme`).
+- Domain request logic is grouped per feature in `src/services/` (`authService`, `cloudService`, `systemService`) rather than calling axios directly from components.
+- Shared data contracts are declared once in `src/types/cloudx.ts` and imported by both services and components instead of redefining inline interfaces.
+- Page-level routes are registered centrally in `src/routes/AppRouter.tsx` using `react-router-dom`'s `Routes`/`Route`, with unknown paths redirected to `/404`.
+- Component directories follow a feature-based layout: `components/common`, `components/dashboard`, `components/files`, each grouping related presentational pieces.

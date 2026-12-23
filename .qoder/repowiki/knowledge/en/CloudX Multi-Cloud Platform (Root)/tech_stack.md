@@ -1,0 +1,1 @@
+TypeScript across both children; backend uses Node.js + Express + Mongoose + Pino, frontend uses React 19 + Vite + Tailwind CSS v4 + Recharts; both share npm ≥ 10 and Node.js ≥ 20.

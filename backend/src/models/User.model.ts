@@ -9,6 +9,8 @@ export interface IUser extends Document {
   role: UserRole;
   isEmailVerified: boolean;
   lastLoginAt: Date | null;
+  /** Monotonic counter embedded in refresh tokens; bumped on every rotation. */
+  refreshTokenVersion: number;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -47,6 +49,10 @@ const userSchema = new Schema<IUser>(
     lastLoginAt: {
       type: Date,
       default: null,
+    },
+    refreshTokenVersion: {
+      type: Number,
+      default: 0,
     },
   },
   {

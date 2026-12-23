@@ -1,0 +1,12 @@
+schema_version: 1
+module_path: backend/unified_files
+title: Unified Cloud Files Service & Routes
+scope:
+    - backend/src/services/unifiedFiles.service.ts
+    - backend/src/routes/files.routes.ts
+    - backend/src/models/FileMetadata.model.ts
+source_files: []
+depends_on: []
+related_to:
+    - path: backend/cloud_storage_providers
+    - path: frontend

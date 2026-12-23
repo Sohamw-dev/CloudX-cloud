@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { PROVIDER_FREE_TIERS } from '../../data/devPreviewData';
+import { PROVIDER_FREE_TIERS } from '../../data/providerTiers';
 import type {
   CloudConnectionStatus,
   CloudProviderKey,

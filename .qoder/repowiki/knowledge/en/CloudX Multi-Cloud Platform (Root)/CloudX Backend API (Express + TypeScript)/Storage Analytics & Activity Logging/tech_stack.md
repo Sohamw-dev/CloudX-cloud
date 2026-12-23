@@ -1,0 +1,1 @@
+Express Router + Mongoose (mongoose.models singleton pattern) + TypeScript; OpenAPI annotations embedded as JSDoc comments above the route handler.

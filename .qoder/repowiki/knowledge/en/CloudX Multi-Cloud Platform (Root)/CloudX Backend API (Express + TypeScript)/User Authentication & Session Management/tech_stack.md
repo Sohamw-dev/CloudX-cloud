@@ -1,0 +1,1 @@
+Express Router + Mongoose (MongoDB) + bcryptjs for password hashing + JWT issued by `token.service`; refresh tokens are delivered as HttpOnly cookies named `REFRESH_COOKIE_NAME`.

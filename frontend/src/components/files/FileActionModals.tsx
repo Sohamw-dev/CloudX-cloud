@@ -1,6 +1,8 @@
 import { X } from 'lucide-react';
 import { useEffect, useState, type FormEvent } from 'react';
+import { useDialogA11y } from '../../hooks/useDialogA11y';
 import type { CloudProviderKey } from '../../types/cloudx';
+import { resolvePreviewKind } from '../../utils/filePreview';
 import { formatBytes, getProviderLabel } from '../../utils/format';
 import { TileAlertIcon, TileExternalLinkIcon, TileUploadIcon } from '../common/AppIcons';
 import { ProviderBrandIcon } from '../common/ProviderIcons';
@@ -32,6 +34,7 @@ export function RenameFileModal({
   onConfirm: (nextName: string) => Promise<void>;
 }) {
   const [name, setName] = useState(initialName);
+  const panelRef = useDialogA11y<HTMLDivElement>({ onClose, active: isOpen });
 
   useEffect(() => {
     setName(initialName);
@@ -53,7 +56,11 @@ export function RenameFileModal({
       aria-labelledby="rename-modal-title"
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs"
     >
-      <div className="w-full max-w-md rounded-md border border-slate-200 bg-white p-5 shadow-xl dark:border-white/10 dark:bg-[#13161d]">
+      <div
+        ref={panelRef}
+        tabIndex={-1}
+        className="w-full max-w-md rounded-md border border-slate-200 bg-white p-5 shadow-xl outline-none dark:border-white/10 dark:bg-[#13161d]"
+      >
         <div className="flex items-center justify-between">
           <h2 id="rename-modal-title" className="text-base font-semibold text-slate-900 dark:text-white">
             Rename Item
@@ -122,6 +129,8 @@ export function DeleteConfirmModal({
   onClose: () => void;
   onConfirm: () => Promise<void>;
 }) {
+  const panelRef = useDialogA11y<HTMLDivElement>({ onClose, active: isOpen });
+
   if (!isOpen) return null;
 
   return (
@@ -131,7 +140,11 @@ export function DeleteConfirmModal({
       aria-labelledby="delete-modal-title"
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs"
     >
-      <div className="w-full max-w-md rounded-md border border-slate-200 bg-white p-5 shadow-xl dark:border-white/10 dark:bg-[#13161d]">
+      <div
+        ref={panelRef}
+        tabIndex={-1}
+        className="w-full max-w-md rounded-md border border-slate-200 bg-white p-5 shadow-xl outline-none dark:border-white/10 dark:bg-[#13161d]"
+      >
         <div className="flex items-start gap-3">
           <TileAlertIcon className="mt-0.5 h-6 w-6 shrink-0" />
           <div className="flex-1">
@@ -177,9 +190,12 @@ export function FilePreviewDetailsModal({
   onClose: () => void;
   onDownload?: () => void;
 }) {
+  const panelRef = useDialogA11y<HTMLDivElement>({ onClose, active: Boolean(target) });
+
   if (!target) return null;
 
-  const isImage = target.mimeType.startsWith('image/');
+  const previewKind = resolvePreviewKind(target.mimeType, target.name);
+  const hasBlobPreview = Boolean(target.objectUrl) && previewKind !== 'text';
 
   return (
     <div
@@ -188,7 +204,11 @@ export function FilePreviewDetailsModal({
       aria-labelledby="preview-modal-title"
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4 backdrop-blur-xs"
     >
-      <div className="w-full max-w-2xl rounded-md border border-slate-200 bg-white p-5 shadow-2xl dark:border-white/10 dark:bg-[#13161d]">
+      <div
+        ref={panelRef}
+        tabIndex={-1}
+        className="w-full max-w-2xl rounded-md border border-slate-200 bg-white p-5 shadow-2xl outline-none dark:border-white/10 dark:bg-[#13161d]"
+      >
         <div className="flex items-start justify-between gap-3 border-b border-slate-200 pb-3 dark:border-white/10">
           <div className="flex min-w-0 items-center gap-2.5">
             {target.providerKey && (
@@ -219,7 +239,7 @@ export function FilePreviewDetailsModal({
         </div>
 
         <div className="mt-4 space-y-3">
-          {target.objectUrl && isImage && (
+          {hasBlobPreview && previewKind === 'image' && (
             <div className="flex justify-center rounded-md border border-slate-200 bg-slate-50 p-3 dark:border-white/10 dark:bg-[#0b0d11]">
               <img
                 src={target.objectUrl}
@@ -227,6 +247,41 @@ export function FilePreviewDetailsModal({
                 className="max-h-72 rounded object-contain"
               />
             </div>
+          )}
+
+          {hasBlobPreview && previewKind === 'video' && (
+            <video
+              src={target.objectUrl}
+              controls
+              preload="metadata"
+              aria-label={`Video preview of ${target.name}`}
+              className="max-h-72 w-full rounded-md bg-black"
+            />
+          )}
+
+          {hasBlobPreview && previewKind === 'audio' && (
+            <audio
+              src={target.objectUrl}
+              controls
+              preload="metadata"
+              aria-label={`Audio preview of ${target.name}`}
+              className="w-full"
+            />
+          )}
+
+          {hasBlobPreview && previewKind === 'pdf' && (
+            <iframe
+              src={target.objectUrl}
+              title={`PDF preview of ${target.name}`}
+              className="h-72 w-full rounded-md border border-slate-200 dark:border-white/10"
+            />
+          )}
+
+          {previewKind !== 'none' && !hasBlobPreview && target.textSnippet === undefined && (
+            <p className="rounded-md border border-dashed border-slate-200 px-3 py-2 text-xs text-slate-500 dark:border-white/10 dark:text-slate-400">
+              Inline preview is unavailable for this file size. Download it or open it in the
+              provider.
+            </p>
           )}
 
           {target.textSnippet !== undefined && (

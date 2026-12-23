@@ -1,0 +1,1 @@
+Pluggable adapters for Dropbox, Google Drive, OneDrive, and iCloud that expose a uniform file/list/upload/download/rename/delete/quota/search interface over each provider's REST API.

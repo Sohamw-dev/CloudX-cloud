@@ -1,0 +1,6 @@
+- Factory functions (`createAuthRoutes`, `createAuthController`, `createAuthService`) accept a single `deps` object so Mongoose models, config, and DB readiness checks can be swapped in tests.
+- Every service method begins with `ensureDatabaseReady()` which throws `ApiError.serviceUnavailable` when `isDbConnected()` returns false, centralizing the MongoDB-up requirement.
+- Controllers return responses exclusively through `sendSuccess(res, { message, data })` rather than calling `res.json` directly.
+- Authenticated endpoints validate presence of `req.user` and throw `ApiError.unauthorized('Authentication required')` before delegating to the service.
+- Audit events are recorded against `ActivityLogModel` with a fixed `{ userId, action, provider: 'system', status, ipAddress, userAgent }` shape for both successful and failed auth flows.
+- Public-facing user objects are normalized through the local `toPublicUser` helper so passwords and internal fields never leak to the client.

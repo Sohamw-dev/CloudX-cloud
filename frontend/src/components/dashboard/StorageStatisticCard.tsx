@@ -1,20 +1,19 @@
 import { Cell, Pie, PieChart, Tooltip } from 'recharts';
-import { DEV_PREVIEW_PROVIDERS, PROVIDER_FREE_TIERS } from '../../data/devPreviewData';
+import { PROVIDER_FREE_TIERS } from '../../data/providerTiers';
 import type { CloudConnectionStatus, ProviderCardKey } from '../../types/cloudx';
 import { formatBytes } from '../../utils/format';
 import { AppIconTile, TilePieStatIcon } from '../common/AppIcons';
 import { ProviderBrandIcon } from '../common/ProviderIcons';
 
-const CHART_SEGMENTS: Array<{
+const PROVIDER_CHART_META: Array<{
   key: ProviderCardKey;
   label: string;
-  value: number;
   color: string;
 }> = [
-  { key: 'google_drive', label: 'Google Drive', value: 6.4, color: '#00B8F4' },
-  { key: 'onedrive', label: 'OneDrive', value: 2.1, color: '#2563eb' },
-  { key: 'icloud', label: 'iCloud', value: 1.9, color: '#cbd5e1' },
-  { key: 'dropbox', label: 'Dropbox', value: 0.8, color: '#334155' },
+  { key: 'google_drive', label: 'Google Drive', color: '#00B8F4' },
+  { key: 'onedrive', label: 'OneDrive', color: '#2563eb' },
+  { key: 'icloud', label: 'iCloud', color: '#cbd5e1' },
+  { key: 'dropbox', label: 'Dropbox', color: '#334155' },
 ];
 
 const CALLOUT_POSITIONS: Record<ProviderCardKey, string> = {
@@ -24,57 +23,46 @@ const CALLOUT_POSITIONS: Record<ProviderCardKey, string> = {
   onedrive: 'bottom-0 left-1/2 -translate-x-1/2',
 };
 
+const EMPTY_SEGMENT = { key: 'google_drive' as const, label: 'No data', value: 1, color: '#e2e8f0' };
+
+function quotaReadout(connection?: CloudConnectionStatus): string {
+  if (!connection?.connected) return 'Not connected';
+  const used = connection.quota?.usedBytes;
+  const total = connection.quota?.totalBytes;
+  if (used === null || used === undefined) return 'Quota unavailable';
+  return total === null || total === undefined
+    ? `${formatBytes(used)} used`
+    : `${formatBytes(used)} / ${formatBytes(total)}`;
+}
+
 export function StorageStatisticCard({
   selectedProvider,
   onSelectProvider,
-  showSampleMetrics = true,
   liveConnections = {},
 }: {
   selectedProvider: ProviderCardKey;
   onSelectProvider: (key: ProviderCardKey) => void;
-  showSampleMetrics?: boolean;
   liveConnections?: Record<string, CloudConnectionStatus>;
 }) {
-  const hasAnyConnected = Object.values(liveConnections).some((c) => c.connected);
-
-  const liveSegments = CHART_SEGMENTS.map((seg) => {
+  const liveSegments = PROVIDER_CHART_META.map((seg) => {
     const conn = liveConnections[seg.key];
     if (conn?.connected && conn.quota?.usedBytes !== null && conn.quota?.usedBytes !== undefined) {
-      const gb = Number((conn.quota.usedBytes / (1024 * 1024 * 1024)).toFixed(3));
       return {
         ...seg,
-        value: Math.max(0.05, gb),
+        value: Math.max(0.05, Number((conn.quota.usedBytes / (1024 * 1024 * 1024)).toFixed(3))),
       };
     }
     return { ...seg, value: 0 };
-  }).filter((s) => s.value > 0);
+  }).filter((segment) => segment.value > 0);
 
-  const data = hasAnyConnected
-    ? liveSegments.length > 0
-      ? liveSegments
-      : [{ key: 'google_drive' as const, label: 'Connected', value: 1, color: '#2563eb' }]
-    : showSampleMetrics
-      ? CHART_SEGMENTS
-      : [{ key: 'google_drive' as const, label: 'Unconnected', value: 1, color: '#cbd5e1' }];
+  const hasQuotaData = liveSegments.length > 0;
+  const data = hasQuotaData ? liveSegments : [EMPTY_SEGMENT];
 
-  const selectedSample = DEV_PREVIEW_PROVIDERS[selectedProvider];
-  const selectedTier = PROVIDER_FREE_TIERS[selectedProvider];
   const selectedConn = liveConnections[selectedProvider];
-  const selectedMeta = CHART_SEGMENTS.find((s) => s.key === selectedProvider) || CHART_SEGMENTS[0];
-
-  const centerReadout = selectedConn?.connected
-    ? `${
-        selectedConn.quota?.usedBytes !== null && selectedConn.quota?.usedBytes !== undefined
-          ? formatBytes(selectedConn.quota.usedBytes)
-          : 'Live'
-      }${
-        selectedConn.quota?.totalBytes !== null && selectedConn.quota?.totalBytes !== undefined
-          ? ` / ${formatBytes(selectedConn.quota.totalBytes)}`
-          : ''
-      }`
-    : showSampleMetrics && !hasAnyConnected
-      ? `${selectedSample.usedLabel} / ${selectedSample.totalLabel}`
-      : `0 / ${selectedTier.limitGb} GB`;
+  const selectedMeta =
+    PROVIDER_CHART_META.find((segment) => segment.key === selectedProvider) ??
+    PROVIDER_CHART_META[0];
+  const centerReadout = quotaReadout(selectedConn);
 
   return (
     <section
@@ -85,7 +73,7 @@ export function StorageStatisticCard({
         <div className="flex items-start justify-between gap-2">
           <div className="flex items-center gap-3">
             <AppIconTile size="lg">
-              <TilePieStatIcon className="h-5 w-5" />
+              <TilePieStatIcon className="h-8 w-8" />
             </AppIconTile>
             <h2
               id="storage-stat-heading"
@@ -133,7 +121,7 @@ export function StorageStatisticCard({
               cy="50%"
               innerRadius={74}
               outerRadius={110}
-              paddingAngle={hasAnyConnected || showSampleMetrics ? 5 : 0}
+              paddingAngle={hasQuotaData && liveSegments.length > 1 ? 5 : 0}
               stroke="none"
               isAnimationActive={false}
             >
@@ -142,14 +130,12 @@ export function StorageStatisticCard({
                   key={entry.key}
                   fill={entry.color}
                   opacity={
-                    (!hasAnyConnected && !showSampleMetrics) || selectedProvider === entry.key
-                      ? 1
-                      : 0.72
+                    !hasQuotaData || selectedProvider === entry.key ? 1 : 0.72
                   }
                 />
               ))}
             </Pie>
-            {(hasAnyConnected || showSampleMetrics) && (
+            {hasQuotaData && (
               <Tooltip
                 formatter={(value) => [`${value} GB used`, 'Used']}
                 contentStyle={{
@@ -167,12 +153,17 @@ export function StorageStatisticCard({
             <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
               {selectedMeta.label}
             </span>
-            <span className="mt-0.5 text-lg font-bold tracking-tight text-slate-900 dark:text-white">
+            <span className="mt-0.5 px-6 text-lg font-bold tracking-tight text-slate-900 dark:text-white">
               {centerReadout}
             </span>
+            {!selectedConn?.connected && (
+              <span className="mt-1 text-[11px] text-slate-400 dark:text-slate-500">
+                Free tier {PROVIDER_FREE_TIERS[selectedProvider].limitLabel}
+              </span>
+            )}
           </div>
 
-          {CHART_SEGMENTS.map((seg) => {
+          {PROVIDER_CHART_META.map((seg) => {
             const active = selectedProvider === seg.key;
             return (
               <button
@@ -187,7 +178,7 @@ export function StorageStatisticCard({
                     : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300 dark:border-white/10 dark:bg-[#191d25] dark:text-slate-200 dark:hover:border-white/25'
                 }`}
               >
-                <ProviderBrandIcon providerKey={seg.key} className="h-3.5 w-3.5" />
+                <ProviderBrandIcon providerKey={seg.key} className="h-5 w-5" />
                 <span>{seg.label}</span>
               </button>
             );
@@ -195,27 +186,14 @@ export function StorageStatisticCard({
         </div>
       </div>
 
-      {/* Per-Provider Quota Breakdown */}
       <div className="mt-6 divide-y divide-slate-100 border-t border-slate-200 pt-2 dark:divide-white/[0.05] dark:border-white/[0.06]">
-        {CHART_SEGMENTS.map((seg) => {
-          const sample = DEV_PREVIEW_PROVIDERS[seg.key];
+        {PROVIDER_CHART_META.map((seg) => {
           const freeTier = PROVIDER_FREE_TIERS[seg.key];
           const conn = liveConnections[seg.key];
           const active = selectedProvider === seg.key;
-
           const rowQuotaText = conn?.connected
-            ? `${
-                conn.quota?.usedBytes !== null && conn.quota?.usedBytes !== undefined
-                  ? formatBytes(conn.quota.usedBytes)
-                  : 'Live'
-              }${
-                conn.quota?.totalBytes !== null && conn.quota?.totalBytes !== undefined
-                  ? ` / ${formatBytes(conn.quota.totalBytes)}`
-                  : ''
-              }`
-            : showSampleMetrics && !hasAnyConnected
-              ? `${sample.usedLabel} / ${sample.totalLabel}`
-              : `0 / ${freeTier.limitGb} GB`;
+            ? quotaReadout(conn)
+            : `Free tier ${freeTier.limitLabel}`;
 
           return (
             <button
@@ -229,7 +207,7 @@ export function StorageStatisticCard({
               }`}
             >
               <span className="inline-flex items-center gap-2.5 font-medium">
-                <ProviderBrandIcon providerKey={seg.key} className="h-4 w-4" />
+                <ProviderBrandIcon providerKey={seg.key} className="h-5 w-5" />
                 <span>{seg.label}</span>
               </span>
               <span className="tabular-nums font-medium">{rowQuotaText}</span>

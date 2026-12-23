@@ -1,0 +1,6 @@
+- Environment variables are declared in a single Zod object in `env.ts` and accessed through the exported `env` singleton rather than reading `process.env` directly.
+- External dependencies (MongoDB, Redis) expose a matching triple of `connectX(url?)`, `disconnectX()`, and `getXStatus(url?)` functions returning a shared `DependencyStatus` shape.
+- Errors thrown by application code use the `ApiError` class with an explicit numeric `statusCode`, a machine-readable `code` string, and optional `details`, and are surfaced to handlers via `next(err)`.
+- Express middleware is exposed as factory functions (e.g. `createAuthMiddleware(config)`, `createErrorHandler({ isProduction })`) that accept the `AppEnv` config object instead of importing it globally.
+- Request-scoped cross-cutting data (request ID, validated inputs) is attached to `req`/`res.locals` rather than passed through arguments, and consumed downstream via typed `AuthenticatedRequest` / `ValidatedRequest` interfaces.
+- ESM imports use explicit `.js` extensions and relative paths from `src/` (e.g. `./env.js`, `../utils/ApiError.js`) consistently across all files.

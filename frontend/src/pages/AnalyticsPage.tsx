@@ -166,7 +166,7 @@ export function AnalyticsPage() {
           disabled={loading}
           className="inline-flex items-center gap-2 rounded-md border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-50 disabled:opacity-50 dark:border-white/10 dark:bg-[#14171d] dark:text-white"
         >
-          <TileRefreshIcon className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
+          <TileRefreshIcon className={`h-5 w-5 ${loading ? 'animate-spin' : ''}`} />
           Refresh Analytics
         </button>
       </div>
@@ -187,8 +187,8 @@ export function AnalyticsPage() {
             <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
               Connected Accounts
             </span>
-            <AppIconTile size="sm">
-              <TileCloudIcon className="h-4 w-4" />
+            <AppIconTile size="md">
+              <TileCloudIcon className="h-6 w-6" />
             </AppIconTile>
           </div>
           <p className="mt-3 text-2xl font-bold text-slate-900 dark:text-white">
@@ -204,8 +204,8 @@ export function AnalyticsPage() {
             <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
               Reported Storage Used
             </span>
-            <AppIconTile size="sm">
-              <TilePieStatIcon className="h-4 w-4" />
+            <AppIconTile size="md">
+              <TilePieStatIcon className="h-6 w-6" />
             </AppIconTile>
           </div>
           <p className="mt-3 text-2xl font-bold text-slate-900 dark:text-white">
@@ -224,8 +224,8 @@ export function AnalyticsPage() {
             <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
               Scanned Cloud Items
             </span>
-            <AppIconTile size="sm">
-              <TileFolderIcon className="h-4 w-4" />
+            <AppIconTile size="md">
+              <TileFolderIcon className="h-6 w-6" />
             </AppIconTile>
           </div>
           <p className="mt-3 text-2xl font-bold text-slate-900 dark:text-white">
@@ -241,8 +241,8 @@ export function AnalyticsPage() {
             <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
               Duplicate Groups
             </span>
-            <AppIconTile size="sm">
-              <TileShieldCheckIcon className="h-4 w-4" />
+            <AppIconTile size="md">
+              <TileShieldCheckIcon className="h-6 w-6" />
             </AppIconTile>
           </div>
           <p className="mt-3 text-2xl font-bold text-slate-900 dark:text-white">
@@ -258,8 +258,8 @@ export function AnalyticsPage() {
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_380px]">
         <section className="rounded-md border border-slate-200 bg-white p-6 dark:border-white/[0.06] dark:bg-[#13161d]">
           <div className="flex items-center gap-2.5">
-            <AppIconTile size="sm">
-              <TileAnalyticsBarIcon className="h-4 w-4" />
+            <AppIconTile size="md">
+              <TileAnalyticsBarIcon className="h-6 w-6" />
             </AppIconTile>
             <div>
               <h2 className="text-base font-semibold text-slate-900 dark:text-white">
@@ -315,7 +315,7 @@ export function AnalyticsPage() {
               >
                 <div className="flex items-center justify-between gap-2">
                   <span className="inline-flex items-center gap-2 text-xs font-semibold text-slate-900 dark:text-white">
-                    <ProviderBrandIcon providerKey={q.providerKey} className="h-4 w-4" />
+                    <ProviderBrandIcon providerKey={q.providerKey} className="h-5 w-5" />
                     <span>{q.displayName}</span>
                   </span>
                   <StatusBadge
@@ -386,7 +386,7 @@ export function AnalyticsPage() {
                   className="flex items-center justify-between gap-3 py-2.5"
                 >
                   <div className="flex min-w-0 items-center gap-2">
-                    <ProviderBrandIcon providerKey={file.providerKey} className="h-4 w-4 shrink-0" />
+                    <ProviderBrandIcon providerKey={file.providerKey} className="h-5 w-5 shrink-0" />
                     <span className="truncate font-medium text-slate-900 dark:text-slate-100">
                       {file.name}
                     </span>
@@ -442,9 +442,9 @@ export function AnalyticsPage() {
         </section>
 
         <section className="rounded-md border border-slate-200 bg-white p-6 dark:border-white/[0.06] dark:bg-[#13161d]">
-          <div className="flex items-center gap-2">
-            <AppIconTile size="xs">
-              <TileDocsNoteIcon className="h-3.5 w-3.5" />
+          <div className="flex items-center gap-2.5">
+            <AppIconTile size="md">
+              <TileDocsNoteIcon className="h-6 w-6" />
             </AppIconTile>
             <h2 className="text-base font-semibold text-slate-900 dark:text-white">
               Recent Activity Timeline

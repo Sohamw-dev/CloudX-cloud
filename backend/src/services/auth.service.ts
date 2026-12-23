@@ -90,7 +90,12 @@ export function createAuthService({
 
     const publicUser = toPublicUser(createdUser);
     const tokens = issueTokenPair(
-      { id: publicUser.id, email: publicUser.email, role: publicUser.role },
+      {
+        id: publicUser.id,
+        email: publicUser.email,
+        role: publicUser.role,
+        refreshTokenVersion: 0,
+      },
       config
     );
 
@@ -135,7 +140,12 @@ export function createAuthService({
 
     const publicUser = toPublicUser(user);
     const tokens = issueTokenPair(
-      { id: publicUser.id, email: publicUser.email, role: publicUser.role },
+      {
+        id: publicUser.id,
+        email: publicUser.email,
+        role: publicUser.role,
+        refreshTokenVersion: user.refreshTokenVersion ?? 0,
+      },
       config
     );
 
@@ -150,14 +160,52 @@ export function createAuthService({
     }
 
     const payload = verifyRefreshToken(refreshToken, config);
-    const user = await userModel.findById(payload.sub);
-    if (!user) {
-      throw ApiError.unauthorized('User associated with token no longer exists');
+    const presentedVersion = payload.version ?? 0;
+
+    // Compare-and-swap the generation counter so every refresh token is single use.
+    const versionFilter =
+      presentedVersion === 0
+        ? { $or: [{ refreshTokenVersion: 0 }, { refreshTokenVersion: { $exists: false } }] }
+        : { refreshTokenVersion: presentedVersion };
+
+    const rotated = await userModel.findOneAndUpdate(
+      { _id: payload.sub, ...versionFilter },
+      { $inc: { refreshTokenVersion: 1 } },
+      { new: true }
+    );
+
+    if (!rotated) {
+      // Either the account is gone, or a token from an older generation was replayed.
+      const stale = await userModel.findById(payload.sub);
+      if (!stale) {
+        throw ApiError.unauthorized('User associated with token no longer exists');
+      }
+
+      // Replay of an already-rotated token means it leaked: sign out every session.
+      await userModel.findByIdAndUpdate(payload.sub, { $inc: { refreshTokenVersion: 1 } });
+      await activityModel.create({
+        userId: stale._id,
+        action: 'AUTH_REFRESH_REUSE_DETECTED',
+        provider: 'system',
+        status: 'failure',
+        ipAddress: null,
+        userAgent: null,
+      });
+
+      throw ApiError.unauthorized(
+        'Refresh token has already been used. All sessions were signed out.',
+        'REFRESH_TOKEN_REUSED'
+      );
     }
 
-    const publicUser = toPublicUser(user);
+    const publicUser = toPublicUser(rotated);
     const tokens = issueTokenPair(
-      { id: publicUser.id, email: publicUser.email, role: publicUser.role },
+      {
+        id: publicUser.id,
+        email: publicUser.email,
+        role: publicUser.role,
+        refreshTokenVersion: rotated.refreshTokenVersion,
+      },
       config
     );
 

@@ -1,0 +1,1 @@
+Top-level workspace for the CloudX multi-cloud storage platform, wiring a TypeScript Express backend and a React frontend that communicate over a shared REST API contract.

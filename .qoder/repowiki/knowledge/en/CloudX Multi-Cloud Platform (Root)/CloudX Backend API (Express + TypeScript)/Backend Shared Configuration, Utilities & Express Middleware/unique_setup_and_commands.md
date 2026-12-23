@@ -1,0 +1,1 @@
+`env.ts` calls `dotenv.config()` at import time, so an `.env` file must exist before any config module is loaded; `TOKEN_ENCRYPTION_KEY` must be a 64-character hex string or `encryptSecret` throws `SERVICE_UNAVAILABLE`.

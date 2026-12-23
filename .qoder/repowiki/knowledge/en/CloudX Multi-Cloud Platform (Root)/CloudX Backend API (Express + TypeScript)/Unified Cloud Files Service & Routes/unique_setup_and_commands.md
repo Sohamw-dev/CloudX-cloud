@@ -1,0 +1,1 @@
+`__clearFileActivityForTest()` is exported solely to reset the in-memory activity map between tests; it has no production usage.

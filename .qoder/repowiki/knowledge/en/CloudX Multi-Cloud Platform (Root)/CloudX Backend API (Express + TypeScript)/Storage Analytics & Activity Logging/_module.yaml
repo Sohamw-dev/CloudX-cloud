@@ -1,0 +1,12 @@
+schema_version: 1
+module_path: backend/analytics_domain
+title: Storage Analytics & Activity Logging
+scope:
+    - backend/src/services/analytics.service.ts
+    - backend/src/routes/analytics.routes.ts
+    - backend/src/models/ActivityLog.model.ts
+source_files: []
+depends_on: []
+related_to:
+    - path: backend/cloud_storage_providers
+    - path: frontend

@@ -1,0 +1,11 @@
+schema_version: 1
+module_path: ""
+title: CloudX Multi-Cloud Platform (Root)
+scope:
+    - README.md
+    - .editorconfig
+    - .gitignore
+    - .prettierrc
+source_files: []
+depends_on: []
+related_to: []

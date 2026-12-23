@@ -1,0 +1,1 @@
+React + TypeScript SPA for the CloudX multi-cloud platform, providing file management, analytics, assistant, and architecture pages backed by a local API proxy.

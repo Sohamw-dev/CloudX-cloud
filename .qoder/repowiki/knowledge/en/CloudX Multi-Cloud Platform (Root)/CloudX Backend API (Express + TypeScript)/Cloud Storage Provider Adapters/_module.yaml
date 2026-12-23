@@ -1,0 +1,10 @@
+schema_version: 1
+module_path: backend/cloud_storage_providers
+title: Cloud Storage Provider Adapters
+scope:
+    - backend/src/providers/
+source_files: []
+depends_on: []
+related_to:
+    - path: backend/analytics_domain
+    - path: backend/unified_files

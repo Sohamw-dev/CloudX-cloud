@@ -1,5 +1,5 @@
 import { ChevronDown, ChevronRight, Menu, X } from 'lucide-react';
-import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import {
   AppIconTile,
@@ -20,6 +20,7 @@ import {
   TileUploadIcon,
 } from '../components/common/AppIcons';
 import { AuthModal } from '../components/common/AuthModal';
+import { CommandPalette } from '../components/common/CommandPalette';
 import { CloudXBrandLockup, ProviderBrandIcon } from '../components/common/ProviderIcons';
 import { ThemeToggle } from '../components/common/ThemeToggle';
 import { useAuth } from '../hooks/useAuth';
@@ -38,7 +39,7 @@ export function MainLayout({ children }: { children: ReactNode }) {
   const [newMenuOpen, setNewMenuOpen] = useState(false);
   const [filesExpanded, setFilesExpanded] = useState(true);
   const [cloudsExpanded, setCloudsExpanded] = useState(false);
-  const [headerSearch, setHeaderSearch] = useState('');
+  const [paletteOpen, setPaletteOpen] = useState(false);
   const [sidebarConnections, setSidebarConnections] = useState<CloudConnectionStatus[]>([]);
   const newMenuRef = useRef<HTMLDivElement>(null);
 
@@ -80,19 +81,26 @@ export function MainLayout({ children }: { children: ReactNode }) {
   }, []);
 
   const pillClass = (active: boolean) =>
-    `flex w-full items-center gap-3 rounded-md px-2.5 py-1.5 text-[13.5px] transition ${
+    `group flex w-full items-center gap-3 rounded-lg px-2 py-1.5 text-[14px] transition ${
       active
-        ? 'bg-[#e8f0fe] font-semibold text-[#1967d2] dark:bg-[#004a77] dark:text-[#c2e7ff]'
-        : 'text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-white/[0.06]'
+        ? 'font-semibold text-[#1e1919] dark:bg-white/[0.08] dark:text-white'
+        : 'text-[#57534e] hover:bg-[#f4f2ee] hover:text-[#1e1919] dark:text-slate-300 dark:hover:bg-white/[0.05]'
     }`;
 
   const currentFilesTab = new URLSearchParams(location.search).get('tab');
 
-  const handleHeaderSearch = (e: FormEvent) => {
-    e.preventDefault();
-    const q = headerSearch.trim();
-    navigate(q ? `/files?q=${encodeURIComponent(q)}` : '/files');
-  };
+  const closePalette = useCallback(() => setPaletteOpen(false), []);
+
+  useEffect(() => {
+    const handleShortcut = (event: KeyboardEvent) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault();
+        setPaletteOpen((current) => !current);
+      }
+    };
+    window.addEventListener('keydown', handleShortcut);
+    return () => window.removeEventListener('keydown', handleShortcut);
+  }, []);
 
   const renderSidebarContent = (onNavigate?: () => void) => (
     <div className="flex h-full flex-col justify-between px-3 py-4 select-none">
@@ -118,7 +126,7 @@ export function MainLayout({ children }: { children: ReactNode }) {
             className="inline-flex items-center gap-3 rounded-md border border-slate-200/80 bg-white px-4 py-2.5 text-sm font-medium text-slate-800 shadow-[0_1px_3px_rgba(0,0,0,0.12),0_4px_10px_rgba(0,0,0,0.08)] transition hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-sky-500 dark:border-white/10 dark:bg-[#1a1f29] dark:text-white dark:hover:bg-[#222836]"
           >
             <AppIconTile size="sm">
-              <TilePlusIcon className="h-4 w-4" />
+              <TilePlusIcon className="h-6 w-6" />
             </AppIconTile>
             <span>New</span>
           </button>
@@ -139,7 +147,7 @@ export function MainLayout({ children }: { children: ReactNode }) {
                 className="flex w-full items-center gap-2.5 rounded-md px-2.5 py-2 text-left text-xs font-medium text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-white/10"
               >
                 <AppIconTile size="xs">
-                  <TileCloudIcon className="h-3.5 w-3.5" />
+                  <TileCloudIcon className="h-5 w-5" />
                 </AppIconTile>
                 <span>Connect Cloud Account</span>
               </button>
@@ -154,7 +162,7 @@ export function MainLayout({ children }: { children: ReactNode }) {
                 className="flex w-full items-center gap-2.5 rounded-md px-2.5 py-2 text-left text-xs font-medium text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-white/10"
               >
                 <AppIconTile size="xs">
-                  <TileArchitecturePulseIcon className="h-3.5 w-3.5" />
+                  <TileArchitecturePulseIcon className="h-5 w-5" />
                 </AppIconTile>
                 <span>Inspect System Status</span>
               </button>
@@ -170,7 +178,7 @@ export function MainLayout({ children }: { children: ReactNode }) {
                 className="flex w-full items-center gap-2.5 rounded-md px-2.5 py-2 text-left text-xs font-medium text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-white/10"
               >
                 <AppIconTile size="xs">
-                  <TileFolderIcon className="h-3.5 w-3.5" />
+                  <TileFolderIcon className="h-5 w-5" />
                 </AppIconTile>
                 <span>Open Folder Workspace</span>
               </button>
@@ -185,7 +193,7 @@ export function MainLayout({ children }: { children: ReactNode }) {
                 className="flex w-full items-center gap-2.5 rounded-md px-2.5 py-2 text-left text-xs font-medium text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-white/10"
               >
                 <AppIconTile size="xs">
-                  <TileUploadIcon className="h-3.5 w-3.5" />
+                  <TileUploadIcon className="h-5 w-5" />
                 </AppIconTile>
                 <span>Upload Files to Clouds</span>
               </button>
@@ -193,7 +201,7 @@ export function MainLayout({ children }: { children: ReactNode }) {
           )}
         </div>
 
-        {/* Navigation Groups matching Google Drive layout */}
+        {/* Navigation Groups matching Dropbox minimal icon hierarchy */}
         <nav aria-label="Primary navigation" className="space-y-3.5">
           {/* Group 1: Overview & AI Assistant */}
           <div className="space-y-0.5 pl-5">
@@ -205,8 +213,8 @@ export function MainLayout({ children }: { children: ReactNode }) {
             >
               {({ isActive }) => (
                 <>
-                  <AppIconTile size="sm" active={isActive}>
-                    <TileOverviewIcon className="h-4 w-4" />
+                  <AppIconTile size="sm" variant="nav" active={isActive}>
+                    <TileOverviewIcon active={isActive} className="h-6 w-6" />
                   </AppIconTile>
                   <span>Overview</span>
                 </>
@@ -219,8 +227,8 @@ export function MainLayout({ children }: { children: ReactNode }) {
             >
               {({ isActive }) => (
                 <>
-                  <AppIconTile size="sm" active={isActive}>
-                    <TileAiRadarIcon className="h-4 w-4" />
+                  <AppIconTile size="sm" variant="nav" active={isActive}>
+                    <TileAiRadarIcon active={isActive} className="h-6 w-6" />
                   </AppIconTile>
                   <span>AI Assistant</span>
                 </>
@@ -239,9 +247,9 @@ export function MainLayout({ children }: { children: ReactNode }) {
                   className="mr-0.5 flex h-6 w-5 items-center justify-center rounded text-slate-500 hover:bg-slate-200/70 dark:text-slate-400 dark:hover:bg-white/10"
                 >
                   {filesExpanded ? (
-                    <ChevronDown className="h-3.5 w-3.5" />
+                    <ChevronDown className="h-4 w-4" />
                   ) : (
-                    <ChevronRight className="h-3.5 w-3.5" />
+                    <ChevronRight className="h-4 w-4" />
                   )}
                 </button>
                 <NavLink
@@ -251,8 +259,8 @@ export function MainLayout({ children }: { children: ReactNode }) {
                 >
                   {({ isActive }) => (
                     <>
-                      <AppIconTile size="sm" active={isActive && !currentFilesTab}>
-                        <TileFolderIcon className="h-4 w-4" />
+                      <AppIconTile size="sm" variant="nav" active={isActive && !currentFilesTab}>
+                        <TileFolderIcon active={isActive && !currentFilesTab} className="h-6 w-6" />
                       </AppIconTile>
                       <span>My Files</span>
                     </>
@@ -266,9 +274,9 @@ export function MainLayout({ children }: { children: ReactNode }) {
                       key={key}
                       to={`/files?provider=${key}`}
                       onClick={onNavigate}
-                      className="flex items-center gap-2 rounded-md px-2.5 py-1.5 text-xs text-slate-600 hover:bg-slate-200/60 dark:text-slate-400 dark:hover:bg-white/[0.06]"
+                      className="flex items-center gap-2.5 rounded-md px-2.5 py-1.5 text-xs font-medium text-slate-600 hover:bg-[#f4f2ee] hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/[0.06]"
                     >
-                      <ProviderBrandIcon providerKey={key} className="h-3.5 w-3.5" />
+                      <ProviderBrandIcon providerKey={key} className="h-5 w-5" />
                       <span>
                         {key === 'google_drive'
                           ? 'Google Drive'
@@ -293,9 +301,9 @@ export function MainLayout({ children }: { children: ReactNode }) {
                   className="mr-0.5 flex h-6 w-5 items-center justify-center rounded text-slate-500 hover:bg-slate-200/70 dark:text-slate-400 dark:hover:bg-white/10"
                 >
                   {cloudsExpanded ? (
-                    <ChevronDown className="h-3.5 w-3.5" />
+                    <ChevronDown className="h-4 w-4" />
                   ) : (
-                    <ChevronRight className="h-3.5 w-3.5" />
+                    <ChevronRight className="h-4 w-4" />
                   )}
                 </button>
                 <NavLink
@@ -305,8 +313,8 @@ export function MainLayout({ children }: { children: ReactNode }) {
                 >
                   {({ isActive }) => (
                     <>
-                      <AppIconTile size="sm" active={isActive}>
-                        <TileCloudIcon className="h-4 w-4" />
+                      <AppIconTile size="sm" variant="nav" active={isActive}>
+                        <TileCloudIcon active={isActive} className="h-6 w-6" />
                       </AppIconTile>
                       <span>Connected Clouds</span>
                     </>
@@ -314,15 +322,15 @@ export function MainLayout({ children }: { children: ReactNode }) {
                 </NavLink>
               </div>
               {cloudsExpanded && (
-                <div className="mt-0.5 ml-6 space-y-0.5 border-l border-slate-200 pl-2.5 text-xs text-slate-500 dark:border-white/10 dark:text-slate-400">
+                <div className="mt-0.5 ml-6 space-y-0.5 border-l border-slate-200 pl-2.5 text-xs font-medium text-slate-500 dark:border-white/10 dark:text-slate-400">
                   {(['google_drive', 'onedrive', 'dropbox', 'icloud'] as const).map((key) => (
                     <Link
                       key={key}
                       to="/clouds"
                       onClick={onNavigate}
-                      className="flex items-center gap-2 rounded-md px-2.5 py-1.5 hover:bg-slate-200/60 dark:hover:bg-white/[0.06]"
+                      className="flex items-center gap-2.5 rounded-md px-2.5 py-1.5 hover:bg-[#f4f2ee] hover:text-slate-900 dark:hover:bg-white/[0.06]"
                     >
-                      <ProviderBrandIcon providerKey={key} className="h-3.5 w-3.5" />
+                      <ProviderBrandIcon providerKey={key} className="h-5 w-5" />
                       <span>
                         {key === 'google_drive'
                           ? 'Google Drive'
@@ -350,9 +358,13 @@ export function MainLayout({ children }: { children: ReactNode }) {
             >
               <AppIconTile
                 size="sm"
+                variant="nav"
                 active={location.pathname === '/files' && currentFilesTab === 'shared'}
               >
-                <TileSharedUsersIcon className="h-4 w-4" />
+                <TileSharedUsersIcon
+                  active={location.pathname === '/files' && currentFilesTab === 'shared'}
+                  className="h-6 w-6"
+                />
               </AppIconTile>
               <span>Shared with me</span>
             </Link>
@@ -365,9 +377,13 @@ export function MainLayout({ children }: { children: ReactNode }) {
             >
               <AppIconTile
                 size="sm"
+                variant="nav"
                 active={location.pathname === '/files' && currentFilesTab === 'recent'}
               >
-                <TileRecentListIcon className="h-4 w-4" />
+                <TileRecentListIcon
+                  active={location.pathname === '/files' && currentFilesTab === 'recent'}
+                  className="h-6 w-6"
+                />
               </AppIconTile>
               <span>Recent</span>
             </Link>
@@ -380,9 +396,13 @@ export function MainLayout({ children }: { children: ReactNode }) {
             >
               <AppIconTile
                 size="sm"
+                variant="nav"
                 active={location.pathname === '/files' && currentFilesTab === 'starred'}
               >
-                <TileStarredIcon className="h-4 w-4" />
+                <TileStarredIcon
+                  active={location.pathname === '/files' && currentFilesTab === 'starred'}
+                  className="h-6 w-6"
+                />
               </AppIconTile>
               <span>Starred</span>
             </Link>
@@ -397,8 +417,8 @@ export function MainLayout({ children }: { children: ReactNode }) {
             >
               {({ isActive }) => (
                 <>
-                  <AppIconTile size="sm" active={isActive}>
-                    <TileArchitecturePulseIcon className="h-4 w-4" />
+                  <AppIconTile size="sm" variant="nav" active={isActive}>
+                    <TileArchitecturePulseIcon active={isActive} className="h-6 w-6" />
                   </AppIconTile>
                   <span>Architecture &amp; Status</span>
                 </>
@@ -410,8 +430,8 @@ export function MainLayout({ children }: { children: ReactNode }) {
               rel="noreferrer"
               className={pillClass(false)}
             >
-              <AppIconTile size="sm">
-                <TileDocsNoteIcon className="h-4 w-4" />
+              <AppIconTile size="sm" variant="nav">
+                <TileDocsNoteIcon className="h-6 w-6" />
               </AppIconTile>
               <span>API Documentation</span>
             </a>
@@ -429,8 +449,8 @@ export function MainLayout({ children }: { children: ReactNode }) {
           >
             {({ isActive }) => (
               <>
-                <AppIconTile size="sm" active={isActive}>
-                  <TileAnalyticsBarIcon className="h-4 w-4" />
+                <AppIconTile size="sm" variant="nav" active={isActive}>
+                  <TileAnalyticsBarIcon active={isActive} className="h-6 w-6" />
                 </AppIconTile>
                 <span>Storage Analytics</span>
               </>
@@ -487,7 +507,7 @@ export function MainLayout({ children }: { children: ReactNode }) {
                 title="Sign out"
                 className="shrink-0 rounded-md p-1.5 text-slate-500 transition hover:bg-slate-200/70 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/10 dark:hover:text-white"
               >
-                <TileSignOutIcon className="h-4 w-4" />
+                <TileSignOutIcon className="h-5 w-5" />
               </button>
             </div>
           ) : (
@@ -501,13 +521,13 @@ export function MainLayout({ children }: { children: ReactNode }) {
             >
               <span className="inline-flex items-center gap-2.5">
                 <AppIconTile size="sm">
-                  <TileSignInIcon className="h-4 w-4" />
+                  <TileSignInIcon className="h-6 w-6" />
                 </AppIconTile>
-                <span className="text-[13px] font-semibold text-slate-900 dark:text-white">
+                <span className="text-[13.5px] font-semibold text-slate-900 dark:text-white">
                   Sign in
                 </span>
               </span>
-              <ChevronRight className="h-4 w-4 text-slate-400 dark:text-slate-500" aria-hidden="true" />
+              <ChevronRight className="h-5 w-5 text-slate-400 dark:text-slate-500" aria-hidden="true" />
             </button>
           )}
         </div>
@@ -561,29 +581,19 @@ export function MainLayout({ children }: { children: ReactNode }) {
               <Menu className="h-4 w-4" />
             </button>
 
-            <form
-              onSubmit={handleHeaderSearch}
-              autoComplete="off"
-              className="relative w-full max-w-2xl"
+            <button
+              type="button"
+              onClick={() => setPaletteOpen(true)}
+              aria-label="Search in CloudX"
+              aria-haspopup="dialog"
+              className="group relative flex w-full max-w-2xl items-center gap-2.5 rounded-md border border-slate-200/80 bg-[#f1f3f4] py-2 pr-3 pl-11 text-left text-sm text-slate-500 transition hover:bg-white hover:shadow-xs focus:border-slate-300 focus:bg-white focus:shadow-xs focus:outline-none dark:border-white/[0.06] dark:bg-[#14171d] dark:text-slate-400 dark:hover:bg-[#181c24] dark:focus:border-sky-500/60"
             >
-              <TileSearchLensIcon className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2" />
-              <input
-                type="text"
-                role="searchbox"
-                name="cloudx-top-filter"
-                value={headerSearch}
-                onChange={(e) => setHeaderSearch(e.target.value)}
-                placeholder="Search in CloudX"
-                aria-label="Search in CloudX"
-                autoComplete="off"
-                autoCorrect="off"
-                autoCapitalize="none"
-                spellCheck={false}
-                data-lpignore="true"
-                data-form-type="other"
-                className="w-full rounded-md border border-slate-200/80 bg-[#f1f3f4] py-2 pr-4 pl-10 text-sm text-slate-900 placeholder:text-slate-500 transition focus:border-slate-300 focus:bg-white focus:shadow-xs focus:outline-none dark:border-white/[0.06] dark:bg-[#14171d] dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:border-sky-500/60 dark:focus:bg-[#181c24]"
-              />
-            </form>
+              <TileSearchLensIcon className="pointer-events-none absolute top-1/2 left-3.5 h-5 w-5 -translate-y-1/2 text-slate-500 dark:text-slate-400" />
+              <span className="flex-1 truncate">Search in CloudX</span>
+              <kbd className="hidden shrink-0 items-center gap-0.5 rounded border border-slate-300/70 bg-white px-1.5 py-0.5 text-[10px] font-medium text-slate-500 sm:flex dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-400">
+                <span aria-hidden="true">⌘</span>K
+              </kbd>
+            </button>
           </div>
         </header>
 
@@ -593,6 +603,7 @@ export function MainLayout({ children }: { children: ReactNode }) {
       </div>
 
       <AuthModal isOpen={authModalOpen} onClose={() => setAuthModalOpen(false)} />
+      <CommandPalette open={paletteOpen} onClose={closePalette} />
     </div>
   );
 }

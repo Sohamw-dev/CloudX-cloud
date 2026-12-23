@@ -139,9 +139,13 @@ describe('AppRouter & CloudX Pages', () => {
     expect(screen.queryByText('Backend API')).not.toBeInTheDocument();
     expect(screen.queryByText('Total Connected Accounts')).not.toBeInTheDocument();
 
+    // No provider has been connected in this test, so the storage card must report
+    // an honest empty state instead of fabricated usage numbers.
     await waitFor(() => {
-      expect(screen.getAllByText('6.4 / 15 GB').length).toBeGreaterThan(0);
+      expect(screen.getAllByText('Free tier 15 GB').length).toBeGreaterThan(0);
     });
+    expect(screen.getAllByText('Not connected').length).toBeGreaterThan(0);
+    expect(screen.queryByText(/\d+(\.\d+)? \/ \d+ GB/)).not.toBeInTheDocument();
 
     const sidebar = screen.getByRole('complementary', { name: /primary sidebar/i });
     expect(within(sidebar).getByRole('button', { name: /sign in/i })).toBeInTheDocument();

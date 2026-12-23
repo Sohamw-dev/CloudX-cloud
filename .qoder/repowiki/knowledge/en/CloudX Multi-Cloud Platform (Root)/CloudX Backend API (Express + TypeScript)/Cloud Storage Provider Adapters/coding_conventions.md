@@ -1,0 +1,5 @@
+- Each provider subclass calls `super({ providerKey, displayName, authProtocol, capabilities })` in its constructor to declare identity and feature flags.
+- Every HTTP call wraps the response in a private `throwProviderError(res, operation, code)` helper that maps 401 to `ApiError.unauthorized('PROVIDER_TOKEN_EXPIRED')` and other failures to `ApiError.badRequest(...)`.
+- Provider-specific raw API responses are normalized into the shared `CloudFileEntry` shape via a local `map*Entry` function rather than leaking vendor types outward.
+- Per-provider configuration introspection is exposed through an `index.ts` exporting a `get<Name>ConfigStatus(config)` function that returns a `ProviderConfigDescriptor`-compatible object derived from `AppEnv`.
+- Optional capability-gated methods in `BaseCloudProvider` call `this.assertCapability('<name>')` before throwing `ApiError.notImplemented`, so unimplemented features surface as typed errors instead of generic not-implemented exceptions.

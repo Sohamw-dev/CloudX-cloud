@@ -75,7 +75,7 @@ export function ArchitecturePage() {
             className="inline-flex items-center gap-1.5 rounded-md border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 dark:border-white/10 dark:bg-[#14171d] dark:text-slate-200 dark:hover:bg-[#1c2029]"
           >
             Swagger API Docs
-            <TileExternalLinkIcon className="h-4 w-4" />
+            <TileExternalLinkIcon className="h-5 w-5" />
           </a>
 
           <button
@@ -84,9 +84,7 @@ export function ArchitecturePage() {
             disabled={status === 'loading'}
             className="inline-flex items-center gap-2 rounded-md bg-[#2563eb] px-4 py-2 text-sm font-semibold text-white hover:bg-blue-500 disabled:opacity-60"
           >
-            <AppIconTile size="xs">
-              <TileRefreshIcon className={`h-3.5 w-3.5 ${status === 'loading' ? 'animate-spin' : ''}`} />
-            </AppIconTile>
+            <TileRefreshIcon className={`h-5 w-5 ${status === 'loading' ? 'animate-spin' : ''}`} />
             Run Live Check
           </button>
         </div>
@@ -107,7 +105,7 @@ export function ArchitecturePage() {
               >
                 <div className="flex items-center gap-3">
                   <AppIconTile size="lg">
-                    <Icon className="h-5 w-5" />
+                    <Icon className="h-7 w-7" />
                   </AppIconTile>
                   <h3 className="text-base font-semibold text-slate-900 dark:text-white">
                     {card.title}
@@ -128,9 +126,9 @@ export function ArchitecturePage() {
         className="rounded-md border border-slate-200 bg-white p-6 shadow-sm dark:border-white/[0.06] dark:bg-[#14171d]"
       >
         <div className="flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-center gap-2.5">
-            <AppIconTile size="md">
-              <TileArchitecturePulseIcon className="h-5 w-5" />
+          <div className="flex items-center gap-3">
+            <AppIconTile size="lg">
+              <TileArchitecturePulseIcon className="h-7 w-7" />
             </AppIconTile>
             <h2 id="registry-heading" className="text-base font-semibold text-slate-900 dark:text-white">
               Live Backend &amp; Provider Adapter Registry
@@ -202,8 +200,8 @@ export function ArchitecturePage() {
                     className="flex items-center justify-between rounded-md border border-slate-200 px-4 py-3.5 dark:border-white/[0.06]"
                   >
                     <div className="flex items-center gap-3">
-                      <span className="flex h-10 w-10 items-center justify-center rounded-md border border-slate-200 bg-slate-50 dark:border-white/10 dark:bg-[#0b0d11]">
-                        <ProviderBrandIcon providerKey={provider.providerKey} className="h-5 w-5" />
+                      <span className="flex h-12 w-12 items-center justify-center rounded-md border border-slate-200 bg-slate-50 dark:border-white/10 dark:bg-[#0b0d11]">
+                        <ProviderBrandIcon providerKey={provider.providerKey} className="h-7 w-7" />
                       </span>
                       <div>
                         <p className="text-sm font-semibold text-slate-900 dark:text-white">
@@ -242,9 +240,9 @@ export function ArchitecturePage() {
             >
               <AppIconTile size="sm" active={item.active}>
                 {item.active ? (
-                  <TileShieldCheckIcon className="h-4 w-4" />
+                  <TileShieldCheckIcon className="h-6 w-6" />
                 ) : (
-                  <TileRecentListIcon className="h-4 w-4" />
+                  <TileRecentListIcon className="h-6 w-6" />
                 )}
               </AppIconTile>
               <div>

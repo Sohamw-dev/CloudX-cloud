@@ -1,7 +1,6 @@
 import { ArrowRight, ChevronDown } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { DEV_PREVIEW_WORKLOAD } from '../../data/devPreviewData';
 import type { CloudProviderKey, UnifiedFileItem } from '../../types/cloudx';
 import { formatBytes, getProviderLabel } from '../../utils/format';
 import {
@@ -33,45 +32,23 @@ interface DisplayWorkloadRow {
   modifiedAt: string;
 }
 
-export function CloudWorkloadCard({
-  showSampleMetrics = true,
-  liveItems = [],
-}: {
-  showSampleMetrics?: boolean;
-  liveItems?: UnifiedFileItem[];
-}) {
+export function CloudWorkloadCard({ liveItems = [] }: { liveItems?: UnifiedFileItem[] }) {
   const [providerFilter, setProviderFilter] = useState('all');
 
   const rows: DisplayWorkloadRow[] = useMemo(() => {
-    if (liveItems.length > 0) {
-      const filtered =
-        providerFilter === 'all'
-          ? liveItems
-          : liveItems.filter((item) => item.providerKey === providerFilter);
-      return filtered.slice(0, 25).map((item) => ({
-        id: `${item.providerKey}:${item.id}`,
-        name: item.name,
-        category: item.category,
-        provider: item.providerKey,
-        size: item.isFolder ? 'Folder' : formatBytes(item.size),
-        modifiedAt: new Date(item.modifiedAt).toLocaleDateString(),
-      }));
-    }
-
-    if (!showSampleMetrics) return [];
-    const base =
+    const filtered =
       providerFilter === 'all'
-        ? DEV_PREVIEW_WORKLOAD
-        : DEV_PREVIEW_WORKLOAD.filter((row) => row.provider === providerFilter);
-    return base.map((r) => ({
-      id: r.id,
-      name: r.name,
-      category: r.category,
-      provider: r.provider,
-      size: r.size,
-      modifiedAt: r.modifiedAt,
+        ? liveItems
+        : liveItems.filter((item) => item.providerKey === providerFilter);
+    return filtered.slice(0, 25).map((item) => ({
+      id: `${item.providerKey}:${item.id}`,
+      name: item.name,
+      category: item.category,
+      provider: item.providerKey,
+      size: item.isFolder ? 'Folder' : formatBytes(item.size),
+      modifiedAt: new Date(item.modifiedAt).toLocaleDateString(),
     }));
-  }, [liveItems, providerFilter, showSampleMetrics]);
+  }, [liveItems, providerFilter]);
 
   const filterHref = providerFilter === 'all' ? '/files' : `/files?provider=${providerFilter}`;
 
@@ -109,9 +86,9 @@ export function CloudWorkloadCard({
 
         {rows.length === 0 ? (
           <div className="flex min-h-[380px] items-center justify-center px-5 py-12 text-center text-xs text-slate-500 dark:text-slate-400">
-            {showSampleMetrics && liveItems.length === 0
-              ? 'No sample workload entries match the selected provider filter.'
-              : 'Live file workload will appear once you authorize Google Drive, OneDrive, or Dropbox.'}
+            {liveItems.length === 0
+              ? 'No files yet. Connect Google Drive, OneDrive, or Dropbox to see your real workload here.'
+              : 'No files from the selected provider match this filter.'}
           </div>
         ) : (
           <div className="overflow-x-auto">
@@ -135,7 +112,7 @@ export function CloudWorkloadCard({
                       <td className="py-3.5 pr-4 pl-5">
                         <div className="flex items-center gap-3">
                           <AppIconTile size="sm">
-                            <CategoryIcon className="h-4 w-4" />
+                            <CategoryIcon className="h-6 w-6" />
                           </AppIconTile>
                           <span className="truncate font-medium text-slate-900 dark:text-slate-100">
                             {item.name}
@@ -144,7 +121,7 @@ export function CloudWorkloadCard({
                       </td>
                       <td className="px-4 py-3.5">
                         <div className="inline-flex items-center gap-2 text-slate-600 dark:text-slate-300">
-                          <ProviderBrandIcon providerKey={item.provider} className="h-4 w-4 shrink-0" />
+                          <ProviderBrandIcon providerKey={item.provider} className="h-5 w-5 shrink-0" />
                           <span>{getProviderLabel(item.provider)}</span>
                         </div>
                       </td>

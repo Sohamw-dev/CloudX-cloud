@@ -9,7 +9,7 @@ import {
 } from '../components/common/AppIcons';
 import { ProviderBrandIcon } from '../components/common/ProviderIcons';
 import { StatusBadge } from '../components/common/StatusBadge';
-import { PROVIDER_FREE_TIERS } from '../data/devPreviewData';
+import { PROVIDER_FREE_TIERS } from '../data/providerTiers';
 import { useSystemSnapshot } from '../hooks/useSystemSnapshot';
 import { cloudService } from '../services/cloudService';
 import type {
@@ -164,7 +164,7 @@ export function CloudsPage() {
           disabled={status === 'loading'}
           className="inline-flex items-center gap-2 rounded-md border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 dark:border-white/10 dark:bg-[#14171d] dark:text-slate-200"
         >
-          <TileRefreshIcon className={`h-4 w-4 ${status === 'loading' ? 'animate-spin' : ''}`} />
+          <TileRefreshIcon className={`h-5 w-5 ${status === 'loading' ? 'animate-spin' : ''}`} />
           Refresh Status
         </button>
       </div>
@@ -211,18 +211,10 @@ export function CloudsPage() {
             >
               <div>
                 <div className="flex items-center justify-between">
-                  <span
-                    className={`flex items-center justify-center rounded-md border ${
-                      provider.providerKey === 'google_drive'
-                        ? 'h-14 w-14 border-sky-200 bg-white dark:border-sky-400/35 dark:bg-[#080a0d]'
-                        : 'h-12 w-12 border-slate-200 bg-white dark:border-white/10 dark:bg-[#0b0d11]'
-                    }`}
-                  >
-                    <ProviderBrandIcon
-                      providerKey={provider.providerKey}
-                      className={provider.providerKey === 'google_drive' ? 'h-10 w-10' : 'h-7 w-7'}
-                    />
-                  </span>
+                  <ProviderBrandIcon
+                    providerKey={provider.providerKey}
+                    className={provider.providerKey === 'google_drive' ? 'h-11 w-11 shrink-0' : 'h-10 w-10 shrink-0'}
+                  />
                   <StatusBadge status={badgeStatus} />
                 </div>
 
@@ -323,7 +315,7 @@ export function CloudsPage() {
                         : 'border border-slate-200 bg-slate-100 text-slate-500 cursor-not-allowed dark:border-white/10 dark:bg-white/5 dark:text-slate-400'
                     }`}
                   >
-                    <TileKeyOAuthIcon className="h-4 w-4" />
+                    <TileKeyOAuthIcon className="h-5 w-5" />
                     {provider.credentialsConfigured
                       ? 'Connect via OAuth 2.0'
                       : 'Add OAuth Keys in .env'}
@@ -336,7 +328,7 @@ export function CloudsPage() {
                     className="inline-flex w-full items-center justify-center gap-2 rounded-md border border-slate-200 bg-slate-100 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-200 dark:border-white/10 dark:bg-white/5 dark:text-slate-200"
                   >
                     <span>Open iCloud Drive Web</span>
-                    <TileExternalLinkIcon className="h-3.5 w-3.5" />
+                    <TileExternalLinkIcon className="h-5 w-5" />
                   </a>
                 )}
 
@@ -345,7 +337,7 @@ export function CloudsPage() {
                   className="inline-flex w-full items-center justify-center gap-2 rounded-md border border-slate-200 bg-white py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-white/10 dark:bg-[#0b0d11] dark:text-slate-200 dark:hover:bg-white/[0.05]"
                 >
                   <AppIconTile size="xs">
-                    <TileFolderIcon className="h-3.5 w-3.5" />
+                    <TileFolderIcon className="h-5 w-5" />
                   </AppIconTile>
                   <span>Go to Folder &amp; Upload</span>
                 </Link>

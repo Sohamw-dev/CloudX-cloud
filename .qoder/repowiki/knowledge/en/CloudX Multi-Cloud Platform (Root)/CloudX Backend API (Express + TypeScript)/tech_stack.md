@@ -1,0 +1,1 @@
+Express 4 with ESM modules, TypeScript compiled to `dist/server.js`, Mongoose for MongoDB, ioredis for caching, JWT + bcryptjs for auth, pino/pino-http for structured logging, Zod for validation, Swagger UI/JSDoc for API docs, Vitest + Supertest for unit/integration tests, tsx for dev hot reload.

@@ -1,0 +1,11 @@
+schema_version: 1
+module_path: backend/system_domain
+title: System Health & User Preference Domain
+scope:
+    - backend/src/controllers/system.controller.ts
+    - backend/src/routes/system.routes.ts
+    - backend/src/models/UserPreference.model.ts
+source_files: []
+depends_on: []
+related_to:
+    - path: frontend

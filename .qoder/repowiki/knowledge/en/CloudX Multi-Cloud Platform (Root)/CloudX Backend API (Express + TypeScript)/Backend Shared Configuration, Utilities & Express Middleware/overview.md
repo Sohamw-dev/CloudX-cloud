@@ -1,0 +1,1 @@
+Cross-cutting support for the backend: validated environment/config, shared error/response/encryption utilities, and reusable Express middleware for auth, validation, security, and error handling.

@@ -1,0 +1,1 @@
+Express Router + Zod for request validation; Mongoose for the `file_metadata` collection; in-process `Map` for per-session file activity cache; provider abstraction via `ProviderRegistry` and `BaseCloudProvider` interface.

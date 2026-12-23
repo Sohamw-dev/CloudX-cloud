@@ -1,34 +1,49 @@
 import type { ReactNode } from 'react';
 
 type TileSize = 'xs' | 'sm' | 'md' | 'lg';
+type TileVariant = 'nav' | 'tile';
 
 const TILE_SIZES: Record<TileSize, string> = {
-  xs: 'h-6 w-6',
-  sm: 'h-7 w-7',
-  md: 'h-9 w-9',
-  lg: 'h-11 w-11',
+  xs: 'h-7 w-7 rounded-md',
+  sm: 'h-9 w-9 rounded-lg',
+  md: 'h-10 w-10 rounded-lg',
+  lg: 'h-12 w-12 rounded-xl',
 };
 
 /**
- * Glossy dark obsidian tile container matching the macOS dark-mode icon aesthetic.
+ * Dropbox-inspired monochrome icon wrapper.
+ * - `nav`: clean unboxed icon when inactive, soft warm pill (`#ebe8e2`) when active.
+ * - `tile`: completely unboxed icon rendering cleanly on the card/surface background.
  */
 export function AppIconTile({
   children,
   size = 'md',
   active = false,
+  variant = 'tile',
   className = '',
 }: {
   children: ReactNode;
   size?: TileSize;
   active?: boolean;
+  variant?: TileVariant;
   className?: string;
 }) {
+  if (variant === 'tile') {
+    return (
+      <span
+        className={`inline-flex shrink-0 items-center justify-center text-[#1e1919] transition-colors dark:text-slate-100 ${className}`}
+      >
+        {children}
+      </span>
+    );
+  }
+
   return (
     <span
-      className={`inline-flex shrink-0 items-center justify-center rounded-md border transition ${TILE_SIZES[size]} ${
+      className={`inline-flex shrink-0 items-center justify-center transition-colors ${TILE_SIZES[size]} ${
         active
-          ? 'border-sky-300 bg-[#e8f0fe] shadow-xs dark:border-sky-400/60 dark:bg-gradient-to-b dark:from-[#232b3b] dark:to-[#11151d] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.28),0_2px_10px_rgba(14,165,233,0.28)]'
-          : 'border-slate-200/80 bg-[#f8fafd] shadow-xs dark:border-white/[0.11] dark:bg-gradient-to-b dark:from-[#262932] dark:to-[#111318] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.16),0_2px_6px_rgba(0,0,0,0.48)]'
+          ? 'bg-[#ebe8e2] text-[#1e1919] dark:bg-white/15 dark:text-white'
+          : 'bg-transparent text-[#57534e] group-hover:text-[#1e1919] dark:text-slate-400 dark:group-hover:text-white'
       } ${className}`}
     >
       {children}
@@ -36,456 +51,31 @@ export function AppIconTile({
   );
 }
 
-/** Royal azure home with warm sunset amber roof & cream doorway */
-export function TileOverviewIcon({ className = 'h-4 w-4' }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
-      <defs>
-        <linearGradient id="cx-c-home-body" x1="4" y1="9" x2="20" y2="21" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#60A5FA" />
-          <stop offset="100%" stopColor="#2563EB" />
-        </linearGradient>
-        <linearGradient id="cx-c-home-roof" x1="3" y1="3" x2="21" y2="11" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#FBBF24" />
-          <stop offset="100%" stopColor="#EA580C" />
-        </linearGradient>
-      </defs>
-      <path d="M12 3.2L3.5 10.4V20a1.3 1.3 0 0 0 1.3 1.3h14.4a1.3 1.3 0 0 0 1.3-1.3v-9.6L12 3.2z" fill="url(#cx-c-home-body)" />
-      <path d="M12 2.4L2.6 10.3a1 1 0 0 0 .65 1.75h2L12 6.2l6.75 5.85h2a1 1 0 0 0 .65-1.75L12 2.4z" fill="url(#cx-c-home-roof)" />
-      <rect x="9.8" y="13.8" width="4.4" height="7.5" rx="1" fill="#FEF3C7" />
-    </svg>
-  );
-}
+/** Dropbox Home icon (solid ink silhouette when active, clean outline when inactive) */
+export function TileOverviewIcon({
+  className = 'h-6 w-6',
+  active = false,
+}: {
+  className?: string;
+  active?: boolean;
+}) {
+  if (active) {
+    return (
+      <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+        <path
+          d="M12 2.8 3 10.3a.8.8 0 0 0-.3.62V20.2a1 1 0 0 0 1 1h5.6v-5.7a.7.7 0 0 1 .7-.7h4a.7.7 0 0 1 .7.7v5.7h5.6a1 1 0 0 0 1-1v-9.28a.8.8 0 0 0-.3-.62L12 2.8Z"
+          fill="currentColor"
+        />
+      </svg>
+    );
+  }
 
-/** Apple Find-My style luminous emerald green radar + cobalt center beacon */
-export function TileAiRadarIcon({ className = 'h-4 w-4' }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
-      <defs>
-        <radialGradient id="cx-c-radar-bg" cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stopColor="#16A34A" />
-          <stop offset="100%" stopColor="#14532D" />
-        </radialGradient>
-        <linearGradient id="cx-c-radar-sweep" x1="12" y1="2.5" x2="20" y2="12" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#86EFAC" stopOpacity="0.9" />
-          <stop offset="100%" stopColor="#22C55E" stopOpacity="0.25" />
-        </linearGradient>
-      </defs>
-      <circle cx="12" cy="12" r="9.3" fill="url(#cx-c-radar-bg)" />
-      <circle cx="12" cy="12" r="6.4" fill="#22C55E" fillOpacity="0.58" />
-      <path d="M12 2.7A9.3 9.3 0 0 1 20.8 9L12 12V2.7z" fill="url(#cx-c-radar-sweep)" />
-      <circle cx="12" cy="12" r="3.9" fill="#FFFFFF" />
-      <circle cx="12" cy="12" r="2.35" fill="#2563EB" />
-    </svg>
-  );
-}
-
-/** Glossy macOS Finder blue folder */
-export function TileFolderIcon({ className = 'h-4 w-4' }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
-      <defs>
-        <linearGradient id="cx-c-folder-front" x1="3" y1="8" x2="21" y2="20" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#60A5FA" />
-          <stop offset="55%" stopColor="#0EA5E9" />
-          <stop offset="100%" stopColor="#0284C7" />
-        </linearGradient>
-      </defs>
-      <path d="M3 6.2A1.8 1.8 0 0 1 4.8 4.4h4.3l1.7 2h8.4A1.8 1.8 0 0 1 21 8.2v2.4H3V6.2z" fill="#1D4ED8" />
-      <rect x="3" y="8" width="18" height="11.6" rx="2" fill="url(#cx-c-folder-front)" />
-      <path d="M4.6 9.1h14.8" stroke="#E0F2FE" strokeWidth="1.1" strokeLinecap="round" opacity="0.85" />
-    </svg>
-  );
-}
-
-/** Multi-tone vibrant sky-blue & violet cloud badge */
-export function TileCloudIcon({ className = 'h-4 w-4' }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
-      <defs>
-        <linearGradient id="cx-c-cloud" x1="4" y1="6" x2="20" y2="19" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#7DD3FC" />
-          <stop offset="55%" stopColor="#38BDF8" />
-          <stop offset="100%" stopColor="#2563EB" />
-        </linearGradient>
-      </defs>
-      <path
-        d="M7.2 18.6h10.4a4 4 0 0 0 .75-7.93A5.6 5.6 0 0 0 7.4 8.85 4.4 4.4 0 0 0 7.2 18.6z"
-        fill="url(#cx-c-cloud)"
-      />
-      <path
-        d="M8.7 13.4c.55-1.55 2.05-2.65 3.85-2.65 1.85 0 3.4 1.25 3.85 2.95"
-        stroke="#FFFFFF"
-        strokeWidth="1.25"
-        strokeLinecap="round"
-        opacity="0.7"
-      />
-    </svg>
-  );
-}
-
-/** macOS Contacts-style metallic avatar + blue/orange/green right-side color tabs */
-export function TileSharedUsersIcon({ className = 'h-4 w-4' }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
-      <circle cx="10.2" cy="12" r="7.8" fill="#3F444E" />
-      <circle cx="10.2" cy="9.2" r="2.7" fill="#E2E8F0" />
-      <path d="M5.6 16.9a4.9 4.9 0 0 1 9.2 0" fill="#CBD5E1" />
-      <rect x="19" y="4.5" width="2.4" height="4.4" rx="0.8" fill="#38BDF8" />
-      <rect x="19" y="9.8" width="2.4" height="4.4" rx="0.8" fill="#F97316" />
-      <rect x="19" y="15.1" width="2.4" height="4.4" rx="0.8" fill="#22C55E" />
-    </svg>
-  );
-}
-
-/** Apple Reminders-style blue, coral red, and orange dot list */
-export function TileRecentListIcon({ className = 'h-4 w-4' }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
-      <circle cx="5.5" cy="6.4" r="2.1" fill="#38BDF8" />
-      <circle cx="5.5" cy="6.4" r="0.85" fill="#E0F2FE" />
-      <circle cx="5.5" cy="12" r="2.1" fill="#EF4444" />
-      <circle cx="5.5" cy="12" r="0.85" fill="#FEE2E2" />
-      <circle cx="5.5" cy="17.6" r="2.1" fill="#F59E0B" />
-      <circle cx="5.5" cy="17.6" r="0.85" fill="#FEF3C7" />
-      <rect x="9.6" y="5.7" width="10.8" height="1.45" rx="0.7" fill="#CBD5E1" />
-      <rect x="9.6" y="11.3" width="10.8" height="1.45" rx="0.7" fill="#94A3B8" />
-      <rect x="9.6" y="16.9" width="10.8" height="1.45" rx="0.7" fill="#64748B" />
-    </svg>
-  );
-}
-
-/** Warm golden-amber glossy star */
-export function TileStarredIcon({ className = 'h-4 w-4' }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
-      <defs>
-        <linearGradient id="cx-c-star" x1="5" y1="3" x2="19" y2="21" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#FDE047" />
-          <stop offset="55%" stopColor="#F59E0B" />
-          <stop offset="100%" stopColor="#D97706" />
-        </linearGradient>
-      </defs>
-      <path
-        d="M12 2.8l2.7 5.6 6.2.9-4.5 4.4 1.1 6.2L12 17l-5.5 2.9 1.1-6.2-4.5-4.4 6.2-.9L12 2.8z"
-        fill="url(#cx-c-star)"
-      />
-    </svg>
-  );
-}
-
-/** Vivid emerald-green bar chart matching macOS green chart icon */
-export function TileAnalyticsBarIcon({ className = 'h-4 w-4' }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
-      <defs>
-        <linearGradient id="cx-c-bar" x1="4" y1="4" x2="20" y2="19" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#4ADE80" />
-          <stop offset="100%" stopColor="#16A34A" />
-        </linearGradient>
-      </defs>
-      <rect x="4" y="11" width="4.2" height="6.5" rx="1.1" fill="url(#cx-c-bar)" />
-      <rect x="9.9" y="4.8" width="4.2" height="12.7" rx="1.1" fill="url(#cx-c-bar)" />
-      <rect x="15.8" y="8" width="4.2" height="9.5" rx="1.1" fill="url(#cx-c-bar)" />
-      <rect x="3.5" y="19" width="17" height="1.9" rx="0.95" fill="#86EFAC" />
-    </svg>
-  );
-}
-
-/** Apple Notes style golden yellow header + dark charcoal pad */
-export function TileDocsNoteIcon({ className = 'h-4 w-4' }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
-      <rect x="4" y="3.5" width="16" height="17" rx="2.3" fill="#272A32" />
-      <path d="M4 5.8A2.3 2.3 0 0 1 6.3 3.5h11.4A2.3 2.3 0 0 1 20 5.8v2.7H4V5.8z" fill="#FACC15" />
-      <path d="M5.5 9.6h13" stroke="#71717A" strokeWidth="1" strokeDasharray="1.2 1.4" />
-      <rect x="6.2" y="12" width="11.6" height="1.35" rx="0.65" fill="#A1A1AA" />
-      <rect x="6.2" y="15.1" width="11.6" height="1.35" rx="0.65" fill="#71717A" />
-      <rect x="6.2" y="18" width="7.2" height="1.25" rx="0.6" fill="#52525B" />
-    </svg>
-  );
-}
-
-/** Teal-mint & amber live system telemetry pulse */
-export function TileArchitecturePulseIcon({ className = 'h-4 w-4' }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
-      <rect x="3" y="4" width="18" height="16" rx="2.4" fill="#1B2230" />
-      <path
-        d="M4.5 13h3.2l2.1-5.2 3.8 8.4 2.4-4.7h3.5"
-        stroke="#2DD4BF"
-        strokeWidth="2.2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <circle cx="19.2" cy="11.5" r="1.8" fill="#FACC15" />
-    </svg>
-  );
-}
-
-/** Apple Photos 8-petal full spectrum rainbow pinwheel */
-export function TileImagesPetalIcon({ className = 'h-4 w-4' }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
-      <ellipse cx="12" cy="6.1" rx="2.3" ry="3.8" fill="#F97316" fillOpacity="0.92" />
-      <ellipse cx="16.1" cy="7.9" rx="2.2" ry="3.4" transform="rotate(45 16.1 7.9)" fill="#FACC15" fillOpacity="0.92" />
-      <ellipse cx="17.9" cy="12" rx="3.8" ry="2.3" fill="#4ADE80" fillOpacity="0.92" />
-      <ellipse cx="16.1" cy="16.1" rx="2.2" ry="3.4" transform="rotate(-45 16.1 16.1)" fill="#2DD4BF" fillOpacity="0.92" />
-      <ellipse cx="12" cy="17.9" rx="2.3" ry="3.8" fill="#3B82F6" fillOpacity="0.92" />
-      <ellipse cx="7.9" cy="16.1" rx="2.2" ry="3.4" transform="rotate(45 7.9 16.1)" fill="#A855F7" fillOpacity="0.92" />
-      <ellipse cx="6.1" cy="12" rx="3.8" ry="2.3" fill="#EC4899" fillOpacity="0.92" />
-      <ellipse cx="7.9" cy="7.9" rx="2.2" ry="3.4" transform="rotate(-45 7.9 7.9)" fill="#EF4444" fillOpacity="0.92" />
-      <circle cx="12" cy="12" r="2.1" fill="#FFFFFF" />
-    </svg>
-  );
-}
-
-/** Vivid violet-magenta studio video camera */
-export function TileVideoDisplayIcon({ className = 'h-4 w-4' }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
-      <defs>
-        <linearGradient id="cx-c-vid" x1="3" y1="5" x2="17" y2="19" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#C084FC" />
-          <stop offset="100%" stopColor="#7C3AED" />
-        </linearGradient>
-      </defs>
-      <rect x="2.8" y="5.5" width="13.2" height="13" rx="2.4" fill="url(#cx-c-vid)" />
-      <path d="M16 9.5l5.2-3.1v11.2L16 14.5v-5z" fill="#EC4899" />
-      <circle cx="9.2" cy="12" r="2.5" fill="#FDF4FF" />
-    </svg>
-  );
-}
-
-/** Four jewel-toned macOS App Grid tiles: coral, sky, emerald, violet */
-export function TileAppsGridIcon({ className = 'h-4 w-4' }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
-      <rect x="3.5" y="3.5" width="7.6" height="7.6" rx="1.8" fill="#FB7185" />
-      <rect x="12.9" y="3.5" width="7.6" height="7.6" rx="1.8" fill="#38BDF8" />
-      <rect x="3.5" y="12.9" width="7.6" height="7.6" rx="1.8" fill="#4ADE80" />
-      <rect x="12.9" y="12.9" width="7.6" height="7.6" rx="1.8" fill="#A855F7" />
-    </svg>
-  );
-}
-
-/** Apple Music-style coral-crimson to tangerine audio bars */
-export function TileAudioWaveIcon({ className = 'h-4 w-4' }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
-      <rect x="3.5" y="10" width="2.9" height="7.5" rx="1.3" fill="#FB923C" />
-      <rect x="8.2" y="5.5" width="2.9" height="13.5" rx="1.3" fill="#F43F5E" />
-      <rect x="12.9" y="8" width="2.9" height="10" rx="1.3" fill="#EC4899" />
-      <rect x="17.6" y="4" width="2.9" height="15" rx="1.3" fill="#F97316" />
-    </svg>
-  );
-}
-
-/** Warm gold/amber vault padlock */
-export function TileSecurityLockIcon({ className = 'h-4 w-4' }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
-      <path d="M7.5 10V7.5a4.5 4.5 0 0 1 9 0V10" stroke="#E2E8F0" strokeWidth="2.4" strokeLinecap="round" />
-      <rect x="4.5" y="10" width="15" height="11" rx="2.3" fill="#D97706" />
-      <rect x="4.5" y="10" width="15" height="4.4" rx="1.6" fill="#FBBF24" />
-      <circle cx="12" cy="15.8" r="1.65" fill="#FEF3C7" />
-    </svg>
-  );
-}
-
-/** Emerald-teal verified shield */
-export function TileShieldCheckIcon({ className = 'h-4 w-4' }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
-      <defs>
-        <linearGradient id="cx-c-shield" x1="4" y1="3" x2="20" y2="21" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#34D399" />
-          <stop offset="100%" stopColor="#059669" />
-        </linearGradient>
-      </defs>
-      <path d="M12 2.8L4.2 6.2v5.6c0 4.9 3.3 8.9 7.8 10 4.5-1.1 7.8-5.1 7.8-10V6.2L12 2.8z" fill="url(#cx-c-shield)" />
-      <path d="M8.6 12.2l2.3 2.3 4.6-4.7" stroke="#FFFFFF" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  );
-}
-
-/** Multi-tier cyan, indigo, and amber isometric adapter layers */
-export function TileLayersAdapterIcon({ className = 'h-4 w-4' }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
-      <path d="M12 14.5l-8.5-4.3L12 6l8.5 4.2-8.5 4.3z" fill="#F59E0B" transform="translate(0 4)" />
-      <path d="M12 12l-8.5-4.2L12 3.5l8.5 4.3L12 12z" fill="#6366F1" transform="translate(0 2)" />
-      <path d="M12 10.5L3.5 6.2 12 2l8.5 4.2-8.5 4.3z" fill="#38BDF8" />
-    </svg>
-  );
-}
-
-/** Multi-color pie stat glyph */
-export function TilePieStatIcon({ className = 'h-4 w-4' }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
-      <path d="M11 4.2A8.5 8.5 0 1 0 19.8 13H11V4.2z" fill="#38BDF8" />
-      <path d="M13 3v8.5h8.5A8.5 8.5 0 0 0 13 3z" fill="#4ADE80" />
-      <path d="M11 13l-5.8 5.8A8.4 8.4 0 0 0 11 21.5V13z" fill="#F59E0B" />
-    </svg>
-  );
-}
-
-/** Amber-gold OAuth key */
-export function TileKeyOAuthIcon({ className = 'h-4 w-4' }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
-      <circle cx="8" cy="12" r="4.5" fill="#FACC15" />
-      <circle cx="8" cy="12" r="1.8" fill="#18181B" />
-      <rect x="11.5" y="10.8" width="9.5" height="2.4" rx="1" fill="#F59E0B" />
-      <rect x="16.5" y="13" width="2" height="3" rx="0.6" fill="#FBBF24" />
-      <rect x="19" y="13" width="2" height="2.2" rx="0.6" fill="#FBBF24" />
-    </svg>
-  );
-}
-
-/** Emerald-cyan "+ New" action symbol */
-export function TilePlusIcon({ className = 'h-4 w-4' }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
-      <rect x="10.6" y="4" width="2.8" height="16" rx="1.2" fill="#4ADE80" />
-      <rect x="4" y="10.6" width="16" height="2.8" rx="1.2" fill="#38BDF8" />
-      <rect x="10.6" y="10.6" width="2.8" height="2.8" rx="0.6" fill="#FFFFFF" />
-    </svg>
-  );
-}
-
-/** Sky-indigo search magnifier */
-export function TileSearchLensIcon({ className = 'h-4 w-4' }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
-      <circle cx="10.5" cy="10.5" r="6" stroke="#38BDF8" strokeWidth="2.4" fill="#6366F1" fillOpacity="0.22" />
-      <path d="M15.2 15.2l4.6 4.6" stroke="#A855F7" strokeWidth="2.6" strokeLinecap="round" />
-    </svg>
-  );
-}
-
-/** Brushed steel gear with warm amber core */
-export function TileSettingsGearIcon({ className = 'h-4 w-4' }: { className?: string }) {
   return (
     <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
       <path
-        d="M12 2.5l1.9 2.2 2.9-.4.7 2.8 2.6 1.2-.8 2.8 1.5 2.4-2.1 2-.2 2.9-2.8.5-1.7 2.3-2.5-1.4-2.6 1.4-1.7-2.3-2.8-.5-.2-2.9-2.1-2 1.5-2.4-.8-2.8 2.6-1.2.7-2.8 2.9.4L12 2.5z"
-        fill="#94A3B8"
-      />
-      <circle cx="12" cy="12" r="4.3" fill="#F59E0B" />
-      <circle cx="12" cy="12" r="2" fill="#0B0D11" />
-    </svg>
-  );
-}
-
-/** Dual emerald-and-sky refresh arrows */
-export function TileRefreshIcon({ className = 'h-4 w-4' }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
-      <path
-        d="M4.5 12a7.5 7.5 0 0 1 12.8-5.3L19.5 9M19.5 4.5V9H15"
-        stroke="#4ADE80"
-        strokeWidth="2.2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <path
-        d="M19.5 12a7.5 7.5 0 0 1-12.8 5.3L4.5 15m0 4.5V15H9"
-        stroke="#38BDF8"
-        strokeWidth="2.2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
-
-/** Vibrant emerald-to-cyan upload arrow + amber tray */
-export function TileUploadIcon({ className = 'h-4 w-4' }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
-      <path d="M12 3.2l5.8 5.6H14v6.6h-4V8.8H6.2L12 3.2z" fill="#4ADE80" />
-      <rect x="4" y="17.6" width="16" height="2.8" rx="1" fill="#F59E0B" />
-    </svg>
-  );
-}
-
-export function TileGridIcon({ className = 'h-4 w-4' }: { className?: string }) {
-  return <TileAppsGridIcon className={className} />;
-}
-
-export function TileListIcon({ className = 'h-4 w-4' }: { className?: string }) {
-  return <TileRecentListIcon className={className} />;
-}
-
-export function TileSunIcon({ className = 'h-4 w-4' }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
-      <defs>
-        <linearGradient id="cx-tile-sun" x1="4" y1="4" x2="20" y2="20" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#FDE047" />
-          <stop offset="100%" stopColor="#F97316" />
-        </linearGradient>
-      </defs>
-      <circle cx="12" cy="12" r="4.8" fill="url(#cx-tile-sun)" />
-      <path
-        d="M12 2.5v2.2M12 19.3v2.2M4.7 4.7l1.6 1.6M17.7 17.7l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.7 19.3l1.6-1.6M17.7 6.3l1.6-1.6"
-        stroke="url(#cx-tile-sun)"
-        strokeWidth="2.1"
-        strokeLinecap="round"
-      />
-    </svg>
-  );
-}
-
-export function TileMoonIcon({ className = 'h-4 w-4' }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
-      <defs>
-        <linearGradient id="cx-tile-moon" x1="5" y1="3" x2="19" y2="21" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#C4B5FD" />
-          <stop offset="100%" stopColor="#6366F1" />
-        </linearGradient>
-      </defs>
-      <path d="M19.5 14.5A8 8 0 0 1 9.5 4.5a7.8 7.8 0 1 0 10 10z" fill="url(#cx-tile-moon)" />
-      <circle cx="17" cy="6.5" r="1.2" fill="#FDE047" />
-    </svg>
-  );
-}
-
-export function TileAlertIcon({ className = 'h-6 w-6' }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
-      <defs>
-        <linearGradient id="cx-tile-alert" x1="3" y1="3" x2="21" y2="21" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#FBBF24" />
-          <stop offset="100%" stopColor="#EF4444" />
-        </linearGradient>
-      </defs>
-      <path
-        d="M10.4 4.1 2.7 17.5A1.9 1.9 0 0 0 4.3 20.3h15.4a1.9 1.9 0 0 0 1.6-2.8L13.6 4.1a1.9 1.9 0 0 0-3.2 0z"
-        fill="url(#cx-tile-alert)"
-      />
-      <rect x="11.1" y="9" width="1.8" height="5.5" rx="0.9" fill="#080A0D" />
-      <circle cx="12" cy="17.1" r="1.05" fill="#080A0D" />
-    </svg>
-  );
-}
-
-export function TileSignInIcon({ className = 'h-4 w-4' }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
-      <path
-        d="M14 4h4.2A1.8 1.8 0 0 1 20 5.8v12.4a1.8 1.8 0 0 1-1.8 1.8H14"
+        d="M3.5 10.6 12 3.3l8.5 7.3V19.8a1 1 0 0 1-1 1h-4.7v-5.6a.6.6 0 0 0-.6-.6H9.8a.6.6 0 0 0-.6.6v5.6H4.5a1 1 0 0 1-1-1v-9.2Z"
         stroke="currentColor"
-        strokeWidth="2.1"
-        strokeLinecap="round"
-      />
-      <path
-        d="M10 16.5 14.5 12 10 7.5M14.2 12H4"
-        stroke="currentColor"
-        strokeWidth="2.1"
+        strokeWidth="1.9"
         strokeLinecap="round"
         strokeLinejoin="round"
       />
@@ -493,19 +83,79 @@ export function TileSignInIcon({ className = 'h-4 w-4' }: { className?: string }
   );
 }
 
-export function TileSignOutIcon({ className = 'h-4 w-4' }: { className?: string }) {
+/** Dropbox Spark / AI compass */
+export function TileAiRadarIcon({
+  className = 'h-6 w-6',
+  active = false,
+}: {
+  className?: string;
+  active?: boolean;
+}) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+      <circle
+        cx="12"
+        cy="12"
+        r="8.8"
+        stroke="currentColor"
+        strokeWidth="1.9"
+      />
+      <path
+        d="M12 6.8 13.5 10.5 17.2 12l-3.7 1.5L12 17.2l-1.5-3.7L6.8 12l3.7-1.5L12 6.8Z"
+        fill={active ? 'currentColor' : 'none'}
+        stroke="currentColor"
+        strokeWidth="1.65"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+/** Exact Dropbox Folders icon with nested inner folder lines */
+export function TileFolderIcon({
+  className = 'h-6 w-6',
+  active = false,
+}: {
+  className?: string;
+  active?: boolean;
+}) {
   return (
     <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
       <path
-        d="M10 4H5.8A1.8 1.8 0 0 0 4 5.8v12.4A1.8 1.8 0 0 0 5.8 20H10"
-        stroke="#F97316"
-        strokeWidth="2.1"
-        strokeLinecap="round"
+        d="M3.5 6.8A1.6 1.6 0 0 1 5.1 5.2h4.1l1.7 2h8A1.6 1.6 0 0 1 20.5 8.8v9.4a1.6 1.6 0 0 1-1.6 1.6H5.1a1.6 1.6 0 0 1-1.6-1.6V6.8Z"
+        stroke="currentColor"
+        strokeWidth="1.9"
+        strokeLinejoin="round"
+        fill={active ? 'currentColor' : 'none'}
+        fillOpacity={active ? 0.14 : 0}
       />
       <path
-        d="M15 16.5 19.5 12 15 7.5M19 12H9"
-        stroke="#FB7185"
-        strokeWidth="2.1"
+        d="M6.8 19.6v-5.1a.9.9 0 0 1 .9-.9h8.6a.9.9 0 0 1 .9.9v5.1"
+        stroke="currentColor"
+        strokeWidth="1.75"
+        strokeLinejoin="round"
+      />
+      <rect x="9.6" y="16.4" width="4.8" height="3.2" rx="0.5" fill="currentColor" />
+    </svg>
+  );
+}
+
+/** Dropbox Cloud connection outline */
+export function TileCloudIcon({
+  className = 'h-6 w-6',
+  active = false,
+}: {
+  className?: string;
+  active?: boolean;
+}) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+      <path
+        d="M7.3 18.6h9.9a4.1 4.1 0 0 0 .85-8.11A5.6 5.6 0 0 0 7.2 8.78 4.4 4.4 0 0 0 7.3 18.6Z"
+        fill={active ? 'currentColor' : 'none'}
+        fillOpacity={active ? 0.15 : 0}
+        stroke="currentColor"
+        strokeWidth="1.9"
         strokeLinecap="round"
         strokeLinejoin="round"
       />
@@ -513,26 +163,539 @@ export function TileSignOutIcon({ className = 'h-4 w-4' }: { className?: string 
   );
 }
 
-export function TileExternalLinkIcon({ className = 'h-4 w-4' }: { className?: string }) {
+/** Dropbox Shared with me (dual silhouettes / clean geometric lines) */
+export function TileSharedUsersIcon({
+  className = 'h-6 w-6',
+  active = false,
+}: {
+  className?: string;
+  active?: boolean;
+}) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+      <circle
+        cx="9.5"
+        cy="8.5"
+        r="3.2"
+        fill={active ? 'currentColor' : 'none'}
+        stroke="currentColor"
+        strokeWidth="1.9"
+      />
+      <path
+        d="M3.8 19.2c0-2.9 2.55-5 5.7-5s5.7 2.1 5.7 5"
+        stroke="currentColor"
+        strokeWidth="1.9"
+        strokeLinecap="round"
+      />
+      <circle cx="16.8" cy="9.6" r="2.3" stroke="currentColor" strokeWidth="1.75" />
+      <path
+        d="M16.5 14.5c2.2.3 4 1.9 4 4.2"
+        stroke="currentColor"
+        strokeWidth="1.75"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
+/** Dropbox Recents clock icon */
+export function TileRecentListIcon({
+  className = 'h-6 w-6',
+  active = false,
+}: {
+  className?: string;
+  active?: boolean;
+}) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+      <circle
+        cx="12"
+        cy="12"
+        r="8.8"
+        fill={active ? 'currentColor' : 'none'}
+        fillOpacity={active ? 0.14 : 0}
+        stroke="currentColor"
+        strokeWidth="1.9"
+      />
+      <path
+        d="M12 7.3V12l3.4 2.2"
+        stroke="currentColor"
+        strokeWidth="1.95"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+/** Dropbox Starred crisp outline/solid star */
+export function TileStarredIcon({
+  className = 'h-6 w-6',
+  active = false,
+}: {
+  className?: string;
+  active?: boolean;
+}) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+      <path
+        d="M12 3.3l2.65 5.45 6 .88-4.34 4.25 1.03 5.98L12 17.04l-5.34 2.82 1.03-5.98L3.35 9.63l6-.88L12 3.3Z"
+        fill={active ? 'currentColor' : 'none'}
+        stroke="currentColor"
+        strokeWidth="1.9"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+/** Dropbox Analytics bar-metric icon */
+export function TileAnalyticsBarIcon({
+  className = 'h-6 w-6',
+  active = false,
+}: {
+  className?: string;
+  active?: boolean;
+}) {
   return (
     <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
       <rect
-        x="3.5"
-        y="6.5"
-        width="14"
-        height="14"
-        rx="3"
-        fill="#38BDF8"
-        fillOpacity="0.22"
-        stroke="#38BDF8"
-        strokeWidth="1.6"
+        x="4.2"
+        y="12"
+        width="3.8"
+        height="7.5"
+        rx="0.8"
+        fill={active ? 'currentColor' : 'none'}
+        stroke="currentColor"
+        strokeWidth="1.85"
+      />
+      <rect
+        x="10.1"
+        y="4.8"
+        width="3.8"
+        height="14.7"
+        rx="0.8"
+        fill={active ? 'currentColor' : 'none'}
+        stroke="currentColor"
+        strokeWidth="1.85"
+      />
+      <rect
+        x="16"
+        y="8.4"
+        width="3.8"
+        height="11.1"
+        rx="0.8"
+        fill={active ? 'currentColor' : 'none'}
+        stroke="currentColor"
+        strokeWidth="1.85"
+      />
+    </svg>
+  );
+}
+
+/** Dropbox Paper / Docs sheet icon */
+export function TileDocsNoteIcon({ className = 'h-6 w-6' }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+      <path
+        d="M6.2 3.5h8.1l4 4V19a1.5 1.5 0 0 1-1.5 1.5H6.2A1.5 1.5 0 0 1 4.7 19V5A1.5 1.5 0 0 1 6.2 3.5Z"
+        stroke="currentColor"
+        strokeWidth="1.9"
+        strokeLinejoin="round"
+      />
+      <path d="M14 3.6v4.1h4.1" stroke="currentColor" strokeWidth="1.85" strokeLinejoin="round" />
+      <path
+        d="M8.2 12h7.6M8.2 15.6h5.2"
+        stroke="currentColor"
+        strokeWidth="1.85"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
+/** Exact Dropbox Stacks / Architecture pulse & stacked layers */
+export function TileArchitecturePulseIcon({
+  className = 'h-6 w-6',
+  active = false,
+}: {
+  className?: string;
+  active?: boolean;
+}) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+      <path
+        d="M12 3.8 4.4 7.8 12 11.8l7.6-4L12 3.8Z"
+        fill={active ? 'currentColor' : 'none'}
+        stroke="currentColor"
+        strokeWidth="1.85"
+        strokeLinejoin="round"
       />
       <path
-        d="M13.5 4.5H19.5V10.5M19.2 4.8 10.5 13.5"
-        stroke="#4ADE80"
+        d="M4.4 12 12 16l7.6-4"
+        stroke="currentColor"
+        strokeWidth="1.85"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M4.4 16.2 12 20.2l7.6-4"
+        stroke="currentColor"
+        strokeWidth="1.85"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+/** Dropbox minimalist Photos / Image frame icon */
+export function TileImagesPetalIcon({ className = 'h-6 w-6' }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+      <rect
+        x="3.6"
+        y="4.4"
+        width="16.8"
+        height="15.2"
+        rx="2"
+        stroke="currentColor"
+        strokeWidth="1.9"
+      />
+      <circle cx="8.6" cy="9.2" r="1.55" fill="currentColor" />
+      <path
+        d="m4.2 16.6 4.6-4.4 3.4 3.2 2.9-2.7 4.7 4.4"
+        stroke="currentColor"
+        strokeWidth="1.85"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+/** Dropbox crisp Video camera / media frame icon */
+export function TileVideoDisplayIcon({ className = 'h-6 w-6' }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+      <rect
+        x="3.2"
+        y="6"
+        width="12.6"
+        height="12"
+        rx="2"
+        stroke="currentColor"
+        strokeWidth="1.9"
+      />
+      <path
+        d="M15.8 10.1 20.8 7.3v9.4l-5-2.8v-3.8Z"
+        stroke="currentColor"
+        strokeWidth="1.85"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+/** Dropbox clean 2x2 Apps / Grid tile icon */
+export function TileAppsGridIcon({ className = 'h-6 w-6' }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+      <rect x="4" y="4" width="6.8" height="6.8" rx="1.4" stroke="currentColor" strokeWidth="1.9" />
+      <rect x="13.2" y="4" width="6.8" height="6.8" rx="1.4" stroke="currentColor" strokeWidth="1.9" />
+      <rect x="4" y="13.2" width="6.8" height="6.8" rx="1.4" stroke="currentColor" strokeWidth="1.9" />
+      <rect x="13.2" y="13.2" width="6.8" height="6.8" rx="1.4" stroke="currentColor" strokeWidth="1.9" />
+    </svg>
+  );
+}
+
+/** Dropbox minimalist Audio waveform bars */
+export function TileAudioWaveIcon({ className = 'h-6 w-6' }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+      <path
+        d="M4.5 10.2v3.6M8.3 7v10M12 4.4v15.2M15.7 7.8v8.4M19.5 10.5v3"
+        stroke="currentColor"
+        strokeWidth="2.1"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
+/** Dropbox Security padlock */
+export function TileSecurityLockIcon({ className = 'h-6 w-6' }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+      <path d="M8 10.4V7.6a4 4 0 0 1 8 0v2.8" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" />
+      <rect x="4.8" y="10.4" width="14.4" height="10" rx="2" stroke="currentColor" strokeWidth="1.9" />
+      <circle cx="12" cy="15.4" r="1.4" fill="currentColor" />
+    </svg>
+  );
+}
+
+/** Dropbox Verified shield checkmark */
+export function TileShieldCheckIcon({ className = 'h-6 w-6' }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+      <path
+        d="M12 3.2 4.6 6.4v5.3c0 4.6 3.15 8.4 7.4 9.5 4.25-1.1 7.4-4.9 7.4-9.5V6.4L12 3.2Z"
+        stroke="currentColor"
+        strokeWidth="1.9"
+        strokeLinejoin="round"
+      />
+      <path
+        d="m8.8 12.1 2.2 2.2 4.4-4.5"
+        stroke="currentColor"
+        strokeWidth="1.95"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+/** Exact Dropbox Stacks icon alias */
+export function TileLayersAdapterIcon({ className = 'h-6 w-6' }: { className?: string }) {
+  return <TileArchitecturePulseIcon className={className} />;
+}
+
+/** Dropbox Storage Pie / Donut icon */
+export function TilePieStatIcon({ className = 'h-6 w-6' }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+      <path
+        d="M11 4.3A7.8 7.8 0 1 0 18.8 13H11V4.3Z"
+        stroke="currentColor"
+        strokeWidth="1.9"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M13.5 3.3v7.2h7.2a7.2 7.2 0 0 0-7.2-7.2Z"
+        stroke="currentColor"
+        strokeWidth="1.9"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+/** Dropbox OAuth Key outline */
+export function TileKeyOAuthIcon({ className = 'h-6 w-6' }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+      <circle cx="8.2" cy="12" r="4" stroke="currentColor" strokeWidth="1.9" />
+      <path
+        d="M12.2 12H20.5v2.8M17 12v2.4"
+        stroke="currentColor"
+        strokeWidth="1.9"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+/** Crisp bold Dropbox "+" symbol */
+export function TilePlusIcon({ className = 'h-6 w-6' }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+      <path
+        d="M12 4.5v15M4.5 12h15"
+        stroke="currentColor"
+        strokeWidth="2.2"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
+/** Clean Dropbox Search magnifier */
+export function TileSearchLensIcon({ className = 'h-5 w-5' }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+      <circle cx="10.8" cy="10.8" r="6.3" stroke="currentColor" strokeWidth="1.95" />
+      <path d="m15.6 15.6 4.4 4.4" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+/** Clean Dropbox Settings Gear */
+export function TileSettingsGearIcon({ className = 'h-6 w-6' }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+      <circle cx="12" cy="12" r="3" stroke="currentColor" strokeWidth="1.9" />
+      <path
+        d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1.08-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1.08 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1.02 1.51 1.08H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"
+        stroke="currentColor"
+        strokeWidth="1.75"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+/** Crisp dual refresh arrows */
+export function TileRefreshIcon({ className = 'h-6 w-6' }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+      <path
+        d="M4.6 12a7.4 7.4 0 0 1 12.6-5.2L19.4 9M19.4 4.6V9H15"
+        stroke="currentColor"
+        strokeWidth="1.95"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M19.4 12a7.4 7.4 0 0 1-12.6 5.2L4.6 15m0 4.4V15H9"
+        stroke="currentColor"
+        strokeWidth="1.95"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+/** Crisp Dropbox Upload arrow & tray */
+export function TileUploadIcon({ className = 'h-6 w-6' }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+      <path
+        d="M12 15.5V4.5m0 0-4.3 4.3M12 4.5l4.3 4.3"
+        stroke="currentColor"
         strokeWidth="2"
         strokeLinecap="round"
         strokeLinejoin="round"
+      />
+      <path
+        d="M4.5 16.5v2a1.5 1.5 0 0 0 1.5 1.5h12a1.5 1.5 0 0 0 1.5-1.5v-2"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
+export function TileGridIcon({ className = 'h-5 w-5' }: { className?: string }) {
+  return <TileAppsGridIcon className={className} />;
+}
+
+export function TileListIcon({ className = 'h-5 w-5' }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+      <path
+        d="M8.5 6.5h11.5M8.5 12h11.5M8.5 17.5h11.5"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+      />
+      <circle cx="4.8" cy="6.5" r="1.2" fill="currentColor" />
+      <circle cx="4.8" cy="12" r="1.2" fill="currentColor" />
+      <circle cx="4.8" cy="17.5" r="1.2" fill="currentColor" />
+    </svg>
+  );
+}
+
+export function TileSunIcon({ className = 'h-6 w-6' }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+      <circle cx="12" cy="12" r="4.3" stroke="currentColor" strokeWidth="1.9" />
+      <path
+        d="M12 2.8v2.1M12 19.1v2.1M5.5 5.5l1.5 1.5M17 17l1.5 1.5M2.8 12h2.1M19.1 12h2.1M5.5 18.5 7 17M17 7l1.5-1.5"
+        stroke="currentColor"
+        strokeWidth="1.9"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
+export function TileMoonIcon({ className = 'h-6 w-6' }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+      <path
+        d="M19.4 14.3A7.8 7.8 0 0 1 9.7 4.6a7.6 7.6 0 1 0 9.7 9.7Z"
+        stroke="currentColor"
+        strokeWidth="1.9"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+export function TileAlertIcon({ className = 'h-7 w-7' }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+      <path
+        d="M10.5 4.2 3.1 17.3A1.7 1.7 0 0 0 4.6 19.8h14.8a1.7 1.7 0 0 0 1.5-2.5L13.5 4.2a1.7 1.7 0 0 0-3 0Z"
+        stroke="currentColor"
+        strokeWidth="1.9"
+        strokeLinejoin="round"
+      />
+      <path d="M12 9.4v4.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+      <circle cx="12" cy="16.7" r="1" fill="currentColor" />
+    </svg>
+  );
+}
+
+export function TileSignInIcon({ className = 'h-6 w-6' }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+      <path
+        d="M14 4.2h4.1A1.7 1.7 0 0 1 19.8 6v12a1.7 1.7 0 0 1-1.7 1.8H14"
+        stroke="currentColor"
+        strokeWidth="1.95"
+        strokeLinecap="round"
+      />
+      <path
+        d="M10.2 16.3 14.5 12l-4.3-4.3M14.2 12H4.2"
+        stroke="currentColor"
+        strokeWidth="1.95"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+export function TileSignOutIcon({ className = 'h-6 w-6' }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+      <path
+        d="M10 4.2H5.9A1.7 1.7 0 0 0 4.2 6v12a1.7 1.7 0 0 0 1.7 1.8H10"
+        stroke="currentColor"
+        strokeWidth="1.95"
+        strokeLinecap="round"
+      />
+      <path
+        d="m14.8 16.3 4.4-4.3-4.4-4.3M19 12H9"
+        stroke="currentColor"
+        strokeWidth="1.95"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+export function TileExternalLinkIcon({ className = 'h-5 w-5' }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+      <path
+        d="M14 4.5h5.5V10M19.2 4.8 11 13"
+        stroke="currentColor"
+        strokeWidth="1.95"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M18 14v4.1a1.6 1.6 0 0 1-1.6 1.6H5.9a1.6 1.6 0 0 1-1.6-1.6V7.6A1.6 1.6 0 0 1 5.9 6H10"
+        stroke="currentColor"
+        strokeWidth="1.9"
+        strokeLinecap="round"
       />
     </svg>
   );

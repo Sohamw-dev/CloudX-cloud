@@ -2,6 +2,7 @@ import express, { Router } from 'express';
 import { z } from 'zod';
 import { env, type AppEnv } from '../config/env.js';
 import { createOptionalAuthMiddleware, type AuthenticatedRequest } from '../middleware/auth.js';
+import { createUploadLimiter } from '../middleware/rateLimit.js';
 import { validate } from '../middleware/validate.js';
 import type { CloudProviderKey } from '../models/ConnectedCloudAccount.model.js';
 import { providerRegistry, type ProviderRegistry } from '../providers/ProviderRegistry.js';
@@ -170,6 +171,7 @@ export function createFileRoutes({
    */
   router.post(
     '/upload',
+    createUploadLimiter(config),
     express.raw({ type: 'application/octet-stream', limit: '50mb' }),
     asyncHandler(async (req, res) => {
       const rawName = req.header('x-file-name') || '';

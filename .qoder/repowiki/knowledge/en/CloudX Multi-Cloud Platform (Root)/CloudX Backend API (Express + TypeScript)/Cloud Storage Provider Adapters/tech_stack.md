@@ -1,0 +1,1 @@
+TypeScript classes using the native `fetch` API against each vendor's REST endpoint (Dropbox `/2/*`, Google Drive v3, Microsoft Graph `/v1.0/me/drive/*`, CloudKit/iCloud restricted); no third-party SDKs are used.

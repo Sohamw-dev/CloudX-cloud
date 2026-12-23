@@ -1,0 +1,2 @@
+- Each child maintains its own `.env.example` copied to `.env` for environment configuration rather than sharing a root env file.
+- Both children expose parallel `typecheck`, `lint`, `test`, and `build` npm scripts so CI can run identical quality gates against backend and frontend.

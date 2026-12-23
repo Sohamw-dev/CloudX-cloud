@@ -1,0 +1,12 @@
+schema_version: 1
+module_path: frontend
+title: CloudX React Frontend Application
+scope:
+    - frontend/
+source_files: []
+depends_on: []
+related_to:
+    - path: backend/analytics_domain
+    - path: backend/auth_domain
+    - path: backend/system_domain
+    - path: backend/unified_files

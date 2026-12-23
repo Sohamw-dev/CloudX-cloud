@@ -1,6 +1,8 @@
 import { Router } from 'express';
+import { env } from '../config/env.js';
 import { createAuthController } from '../controllers/auth.controller.js';
 import { createAuthMiddleware } from '../middleware/auth.js';
+import { createAuthLimiter } from '../middleware/rateLimit.js';
 import { validate } from '../middleware/validate.js';
 import type { AuthServiceDeps } from '../services/auth.service.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
@@ -14,6 +16,20 @@ export function createAuthRoutes(deps: AuthServiceDeps = {}) {
   const router = Router();
   const controller = createAuthController(deps);
   const requireAuth = createAuthMiddleware(deps.config);
+  const authLimiter = createAuthLimiter(deps.config ?? env);
+
+  /**
+   * @openapi
+   * /auth/csrf:
+   *   get:
+   *     tags:
+   *       - Auth
+   *     summary: Issue a double-submit CSRF token for cookie-authenticated mutations
+   *     responses:
+   *       200:
+   *         description: CSRF cookie set and token returned
+   */
+  router.get('/csrf', controller.getCsrfToken);
 
   /**
    * @openapi
@@ -30,7 +46,12 @@ export function createAuthRoutes(deps: AuthServiceDeps = {}) {
    *       503:
    *         description: Database or JWT secrets not configured
    */
-  router.post('/register', validate({ body: registerSchema }), asyncHandler(controller.register));
+  router.post(
+    '/register',
+    authLimiter,
+    validate({ body: registerSchema }),
+    asyncHandler(controller.register)
+  );
 
   /**
    * @openapi
@@ -45,7 +66,12 @@ export function createAuthRoutes(deps: AuthServiceDeps = {}) {
    *       401:
    *         description: Invalid credentials
    */
-  router.post('/login', validate({ body: loginSchema }), asyncHandler(controller.login));
+  router.post(
+    '/login',
+    authLimiter,
+    validate({ body: loginSchema }),
+    asyncHandler(controller.login)
+  );
 
   /**
    * @openapi

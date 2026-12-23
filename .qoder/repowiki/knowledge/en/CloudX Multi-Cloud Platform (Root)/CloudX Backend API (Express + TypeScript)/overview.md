@@ -1,0 +1,1 @@
+Express/TypeScript REST API that wires authentication, cloud storage provider adapters, unified file aggregation, analytics, and system endpoints behind shared middleware, config, and Mongoose models.

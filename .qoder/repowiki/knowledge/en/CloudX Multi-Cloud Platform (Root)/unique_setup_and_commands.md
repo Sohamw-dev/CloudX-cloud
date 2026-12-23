@@ -1,0 +1,1 @@
+Run each child independently from its own directory: `cd backend && npm run dev` (API at http://localhost:5001/api/v1) and `cd frontend && npm run dev` (UI at http://localhost:5173); typecheck/lint/test/build are also invoked per child via `npm run typecheck && npm run lint && npm test && npm run build`.

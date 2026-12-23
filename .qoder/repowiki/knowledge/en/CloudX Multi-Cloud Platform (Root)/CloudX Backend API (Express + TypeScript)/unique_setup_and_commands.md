@@ -1,0 +1,1 @@
+`npm run dev` boots via `tsx watch src/server.ts`; `npm run build` compiles to `dist/` and `npm start` runs `node dist/server.js`; `npm test` runs Vitest across `tests/unit` and `tests/integration`.

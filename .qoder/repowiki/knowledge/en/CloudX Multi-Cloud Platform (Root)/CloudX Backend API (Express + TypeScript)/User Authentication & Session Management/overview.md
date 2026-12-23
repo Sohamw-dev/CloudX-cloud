@@ -1,0 +1,1 @@
+Express routes, controller, and service layer handling user registration, login, refresh/logout, profile retrieval, preferences, and audit activity via JWT access/refresh cookies.

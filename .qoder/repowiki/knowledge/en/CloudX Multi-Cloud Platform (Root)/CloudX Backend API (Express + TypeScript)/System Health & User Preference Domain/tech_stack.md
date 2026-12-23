@@ -1,0 +1,1 @@
+Express Router + Mongoose schemas; readiness checks probe MongoDB and Redis connection status; response envelope goes through `utils/ApiResponse.sendSuccess`.

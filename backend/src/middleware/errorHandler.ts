@@ -14,11 +14,24 @@ export function createErrorHandler({ isProduction = false } = {}): ErrorRequestH
     let message = 'An unexpected error occurred';
     let details: unknown = null;
 
+    const bodyParserType = (err as { type?: string } | null)?.type;
+
     if (err instanceof ApiError) {
       statusCode = err.statusCode;
       code = err.code;
       message = err.message;
       details = err.details;
+    } else if (bodyParserType === 'entity.too.large') {
+      // express.raw/express.json reject oversized bodies; surface that as 413, not 500.
+      statusCode = 413;
+      code = 'PAYLOAD_TOO_LARGE';
+      message = 'Uploaded payload exceeds the server upload limit.';
+      const limit = (err as { limit?: number }).limit;
+      details = typeof limit === 'number' ? { limitBytes: limit } : null;
+    } else if (bodyParserType === 'encoding.unsupported') {
+      statusCode = 415;
+      code = 'UNSUPPORTED_MEDIA_TYPE';
+      message = 'Request body uses an unsupported content encoding.';
     } else if (err instanceof ZodError) {
       statusCode = 400;
       code = 'VALIDATION_ERROR';

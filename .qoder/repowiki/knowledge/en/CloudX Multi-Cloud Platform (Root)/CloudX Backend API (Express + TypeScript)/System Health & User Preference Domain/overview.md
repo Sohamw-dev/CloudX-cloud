@@ -1,0 +1,1 @@
+Exposes system health/readiness/info endpoints and defines the Mongoose schema for per-user preferences such as theme, view mode, default provider, and AI consent flags.

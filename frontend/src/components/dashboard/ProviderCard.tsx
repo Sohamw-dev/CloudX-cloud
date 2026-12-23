@@ -8,6 +8,8 @@ export interface ProviderCardProps {
   totalLabel: string;
   badgeLabel?: string;
   usagePercent?: number;
+  /** Replaces the numeric quota block when a provider has no live quota to report. */
+  statusText?: string;
   isSelected?: boolean;
   onSelect?: (key: ProviderCardKey) => void;
 }
@@ -19,6 +21,7 @@ export function ProviderCard({
   totalLabel,
   badgeLabel,
   usagePercent = 0,
+  statusText,
   isSelected = false,
   onSelect,
 }: ProviderCardProps) {
@@ -36,21 +39,11 @@ export function ProviderCard({
           : 'border-slate-200 bg-white text-slate-900 hover:border-slate-300 dark:border-white/[0.06] dark:bg-[#13161d] dark:text-white dark:hover:border-white/15'
       }`}
     >
-      <div className="flex items-center gap-3">
-        <span
-          className={`flex shrink-0 items-center justify-center rounded-md border ${
-            isGoogleDrive ? 'h-13 w-13' : 'h-12 w-12'
-          } ${
-            isSelected
-              ? 'border-sky-300 bg-white dark:border-[#00B8F4]/35 dark:bg-[#080a0d]/85'
-              : 'border-slate-200 bg-white dark:border-white/10 dark:bg-[#0b0d11]'
-          }`}
-        >
-          <ProviderBrandIcon
-            providerKey={providerKey}
-            className={isGoogleDrive ? 'h-9 w-9' : 'h-8 w-8'}
-          />
-        </span>
+      <div className="flex items-center gap-3.5">
+        <ProviderBrandIcon
+          providerKey={providerKey}
+          className={isGoogleDrive ? 'h-11 w-11 shrink-0' : 'h-10 w-10 shrink-0'}
+        />
         <div className="min-w-0">
           <span className="block truncate text-base font-semibold">{displayName}</span>
           {badgeLabel && (
@@ -65,7 +58,15 @@ export function ProviderCard({
         </div>
       </div>
 
-      <div className="mt-5 w-full space-y-2.5">
+      {statusText ? (
+        <div className="mt-5 w-full">
+          <p className="text-sm font-medium text-slate-500 dark:text-slate-400">{statusText}</p>
+          <div className="mt-2 h-1.5 w-full overflow-hidden rounded-sm bg-slate-200 dark:bg-white/10">
+            <div className="h-full w-0 bg-[#1a73e8] dark:bg-[#2563eb]" />
+          </div>
+        </div>
+      ) : (
+        <div className="mt-5 w-full space-y-2.5">
         <div className="flex items-baseline justify-between gap-2">
           <div className="flex items-baseline gap-0.5 tracking-tight">
             <span
@@ -101,6 +102,7 @@ export function ProviderCard({
           />
         </div>
       </div>
+      )}
     </button>
   );
 }

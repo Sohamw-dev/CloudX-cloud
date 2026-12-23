@@ -42,6 +42,7 @@ import {
   type DirectoryHandleLike,
   type LocalFolderItem,
 } from '../utils/folderAccess';
+import { maxInlinePreviewBytes, resolvePreviewKind } from '../utils/filePreview';
 import { formatBytes, getProviderLabel } from '../utils/format';
 
 const TAB_TITLES: Record<string, string> = {
@@ -105,17 +106,17 @@ const FALLBACK_PROVIDERS: CloudConnectionStatus[] = [
 function renderCategoryIcon(category: UnifiedFileCategory | LocalFolderItem['category']) {
   switch (category) {
     case 'folders':
-      return <TileFolderIcon className="h-4 w-4" />;
+      return <TileFolderIcon className="h-6 w-6" />;
     case 'images':
-      return <TileImagesPetalIcon className="h-4 w-4" />;
+      return <TileImagesPetalIcon className="h-6 w-6" />;
     case 'video':
-      return <TileVideoDisplayIcon className="h-4 w-4" />;
+      return <TileVideoDisplayIcon className="h-6 w-6" />;
     case 'audio':
-      return <TileAudioWaveIcon className="h-4 w-4" />;
+      return <TileAudioWaveIcon className="h-6 w-6" />;
     case 'apps':
-      return <TileAppsGridIcon className="h-4 w-4" />;
+      return <TileAppsGridIcon className="h-6 w-6" />;
     default:
-      return <TileDocsNoteIcon className="h-4 w-4" />;
+      return <TileDocsNoteIcon className="h-6 w-6" />;
   }
 }
 
@@ -656,30 +657,26 @@ export function FilesPage() {
   const handlePreviewCloudItem = async (item: UnifiedFileItem) => {
     if (previewTarget?.objectUrl) URL.revokeObjectURL(previewTarget.objectUrl);
 
-    const isPreviewableImage = item.mimeType.startsWith('image/');
-    const isPreviewableText =
-      item.mimeType.startsWith('text/') ||
-      item.mimeType === 'application/json' ||
-      /\.(md|txt|json|csv|ts|tsx|js|py|log)$/i.test(item.name);
+    const previewKind = resolvePreviewKind(item.mimeType, item.name);
 
-    if (!item.isFolder && (isPreviewableImage || isPreviewableText) && item.size < 5 * 1024 * 1024) {
+    if (!item.isFolder && previewKind !== 'none' && item.size < maxInlinePreviewBytes(previewKind)) {
       try {
         const { blob } = await cloudService.downloadCloudFileBlob(
           item.providerKey,
           item.id,
           item.name
         );
-        if (isPreviewableImage) {
+        if (previewKind === 'text') {
+          const text = await blob.text();
           setPreviewTarget({
             ...item,
-            objectUrl: URL.createObjectURL(blob),
+            textSnippet: text.slice(0, 4000),
           });
           return;
         }
-        const text = await blob.text();
         setPreviewTarget({
           ...item,
-          textSnippet: text.slice(0, 4000),
+          objectUrl: URL.createObjectURL(blob),
         });
         return;
       } catch {
@@ -692,11 +689,9 @@ export function FilesPage() {
 
   const handleOpenLocalPreview = async (item: LocalFolderItem) => {
     if (previewTarget?.objectUrl) URL.revokeObjectURL(previewTarget.objectUrl);
-    const isText =
-      item.mimeType.startsWith('text/') ||
-      /\.(md|txt|json|csv|ts|tsx|js|py)$/i.test(item.name);
+    const previewKind = resolvePreviewKind(item.mimeType, item.name);
     let textSnippet: string | undefined;
-    if (isText && item.size < 512 * 1024) {
+    if (previewKind === 'text' && item.size < 512 * 1024) {
       textSnippet = (await item.file.text()).slice(0, 4000);
     }
     setPreviewTarget({
@@ -705,7 +700,10 @@ export function FilesPage() {
       size: item.size,
       mimeType: item.mimeType,
       modifiedAt: new Date(item.lastModified).toISOString(),
-      objectUrl: item.category === 'images' ? URL.createObjectURL(item.file) : undefined,
+      objectUrl:
+        previewKind !== 'none' && previewKind !== 'text'
+          ? URL.createObjectURL(item.file)
+          : undefined,
       textSnippet,
     });
   };
@@ -765,7 +763,7 @@ export function FilesPage() {
             className="inline-flex items-center gap-2 rounded-md border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-800 shadow-xs transition hover:border-sky-400/50 hover:bg-slate-50 dark:border-white/10 dark:bg-[#14171d] dark:text-white dark:hover:bg-[#1c2029]"
           >
             <AppIconTile size="xs">
-              <TileFolderIcon className="h-3.5 w-3.5" />
+              <TileFolderIcon className="h-5 w-5" />
             </AppIconTile>
             <span>Open Local Folder</span>
           </button>
@@ -776,7 +774,7 @@ export function FilesPage() {
             className="inline-flex items-center gap-2 rounded-md bg-[#2563eb] px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-blue-500"
           >
             <AppIconTile size="xs">
-              <TileUploadIcon className="h-3.5 w-3.5" />
+              <TileUploadIcon className="h-5 w-5" />
             </AppIconTile>
             <span>Select Files</span>
           </button>
@@ -809,7 +807,7 @@ export function FilesPage() {
       <div className="space-y-3 rounded-md border border-slate-200 bg-white p-4 dark:border-white/[0.06] dark:bg-[#14171d]">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="relative min-w-[220px] flex-1">
-            <TileSearchLensIcon className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2" />
+            <TileSearchLensIcon className="pointer-events-none absolute top-1/2 left-3 h-5 w-5 -translate-y-1/2 text-slate-500 dark:text-slate-400" />
             <input
               type="text"
               role="searchbox"
@@ -827,7 +825,7 @@ export function FilesPage() {
               spellCheck={false}
               data-lpignore="true"
               data-form-type="other"
-              className="w-full rounded-md border border-slate-200 bg-[#f1f3f4] py-2 pr-3 pl-9 text-sm text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500 dark:border-white/10 dark:bg-[#0b0d11] dark:text-white"
+              className="w-full rounded-md border border-slate-200 bg-[#f1f3f4] py-2 pr-3 pl-10 text-sm text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500 dark:border-white/10 dark:bg-[#0b0d11] dark:text-white"
             />
           </div>
 
@@ -857,7 +855,7 @@ export function FilesPage() {
               aria-label="Refresh files"
               className="rounded-md border border-slate-200 bg-white p-1.5 text-slate-700 hover:bg-slate-50 dark:border-white/10 dark:bg-[#0b0d11]"
             >
-              <TileRefreshIcon className={`h-4 w-4 ${unifiedLoading ? 'animate-spin' : ''}`} />
+              <TileRefreshIcon className={`h-5 w-5 ${unifiedLoading ? 'animate-spin' : ''}`} />
             </button>
 
             <div className="flex rounded-md border border-slate-200 p-0.5 dark:border-white/10">
@@ -869,7 +867,7 @@ export function FilesPage() {
                   viewMode === 'grid' ? 'bg-sky-500/20 text-sky-500' : 'text-slate-400'
                 }`}
               >
-                <TileGridIcon className="h-4 w-4" />
+                <TileGridIcon className="h-5 w-5" />
               </button>
               <button
                 type="button"
@@ -879,7 +877,7 @@ export function FilesPage() {
                   viewMode === 'list' ? 'bg-sky-500/20 text-sky-500' : 'text-slate-400'
                 }`}
               >
-                <TileListIcon className="h-4 w-4" />
+                <TileListIcon className="h-5 w-5" />
               </button>
             </div>
           </div>
@@ -1039,8 +1037,8 @@ export function FilesPage() {
                             </div>
                           </td>
                           <td className="px-3 py-2.5">
-                            <span className="inline-flex items-center gap-1.5 text-slate-600 dark:text-slate-300">
-                              <ProviderBrandIcon providerKey={item.providerKey} className="h-3.5 w-3.5" />
+                            <span className="inline-flex items-center gap-2 text-slate-600 dark:text-slate-300">
+                              <ProviderBrandIcon providerKey={item.providerKey} className="h-5 w-5" />
                               <span>{item.providerLabel}</span>
                             </span>
                           </td>
@@ -1098,7 +1096,7 @@ export function FilesPage() {
                     >
                       <div className="flex items-start justify-between gap-2">
                         <AppIconTile size="md">{renderCategoryIcon(item.category)}</AppIconTile>
-                        <ProviderBrandIcon providerKey={item.providerKey} className="h-4 w-4" />
+                        <ProviderBrandIcon providerKey={item.providerKey} className="h-6 w-6" />
                       </div>
                       <button
                         type="button"
@@ -1197,7 +1195,7 @@ export function FilesPage() {
             {localItems.length === 0 ? (
               <div className="flex flex-col items-center justify-center p-10 text-center">
                 <AppIconTile size="lg">
-                  <TileFolderIcon className="h-6 w-6" />
+                  <TileFolderIcon className="h-8 w-8" />
                 </AppIconTile>
                 <h2 className="mt-4 text-base font-semibold text-slate-900 dark:text-white">
                   Access a Folder or Drop Files Here
@@ -1213,7 +1211,7 @@ export function FilesPage() {
                     onClick={() => void handleOpenFolderAccess()}
                     className="inline-flex items-center gap-2 rounded-md bg-[#2563eb] px-4 py-2 text-xs font-semibold text-white hover:bg-blue-500"
                   >
-                    <TileFolderIcon className="h-4 w-4" />
+                    <TileFolderIcon className="h-5 w-5" />
                     Grant Folder Access
                   </button>
                   <button
@@ -1234,7 +1232,7 @@ export function FilesPage() {
                       onClick={() => setCurrentSubfolder('')}
                       className="inline-flex items-center gap-1.5 rounded-sm bg-slate-100 px-2 py-1 font-semibold text-slate-800 hover:bg-slate-200 dark:bg-white/[0.06] dark:text-white"
                     >
-                      <TileFolderIcon className="h-3.5 w-3.5" />
+                      <TileFolderIcon className="h-4 w-4" />
                       <span>{folderRootName}</span>
                     </button>
                     {currentSubfolder
@@ -1293,7 +1291,7 @@ export function FilesPage() {
                             onClick={() => setCurrentSubfolder(nextPath)}
                             className="inline-flex items-center gap-2 rounded-md border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-800 hover:border-sky-400/50 dark:border-white/10 dark:bg-[#0b0d11] dark:text-slate-200"
                           >
-                            <TileFolderIcon className="h-4 w-4" />
+                            <TileFolderIcon className="h-5 w-5" />
                             <span>{sub}</span>
                           </button>
                         );

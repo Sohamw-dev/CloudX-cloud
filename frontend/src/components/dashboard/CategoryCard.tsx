@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import {
   AppIconTile,
   TileAppsGridIcon,
@@ -5,8 +6,14 @@ import {
   TileImagesPetalIcon,
   TileVideoDisplayIcon,
 } from '../common/AppIcons';
-import { Link } from 'react-router-dom';
-import type { DevCategorySample } from '../../data/devPreviewData';
+
+export interface CategoryMetric {
+  id: 'images' | 'video' | 'apps' | 'audio';
+  title: string;
+  filesCount: string;
+  sizeLabel: string;
+  percent: number;
+}
 
 const ICONS = {
   images: TileImagesPetalIcon,
@@ -15,13 +22,7 @@ const ICONS = {
   audio: TileAudioWaveIcon,
 };
 
-export function CategoryPanel({
-  categories,
-  showSampleMetrics = true,
-}: {
-  categories: DevCategorySample[];
-  showSampleMetrics?: boolean;
-}) {
+export function CategoryPanel({ categories }: { categories: CategoryMetric[] }) {
   return (
     <div
       aria-label="File categories"
@@ -29,7 +30,7 @@ export function CategoryPanel({
     >
       {categories.map((category) => {
         const Icon = ICONS[category.id] || TileAppsGridIcon;
-        const widthPct = showSampleMetrics ? category.percent : 0;
+        const widthPct = Math.max(0, Math.min(100, category.percent));
 
         return (
           <Link
@@ -40,7 +41,7 @@ export function CategoryPanel({
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-3">
                 <AppIconTile size="lg">
-                  <Icon className="h-6 w-6" />
+                  <Icon className="h-8 w-8" />
                 </AppIconTile>
                 <h3 className="text-base font-semibold text-slate-900 dark:text-white">
                   {category.title}
@@ -53,11 +54,11 @@ export function CategoryPanel({
 
             <div className="mt-5 flex items-baseline justify-between text-sm">
               <span className="font-semibold tabular-nums text-slate-900 dark:text-slate-100">
-                {showSampleMetrics ? category.filesCount : '0'}{' '}
+                {category.filesCount}{' '}
                 <span className="font-normal text-slate-500 dark:text-slate-400">files</span>
               </span>
               <span className="font-semibold tabular-nums text-slate-700 dark:text-slate-300">
-                {showSampleMetrics ? category.sizeLabel : '0 B'}
+                {category.sizeLabel}
               </span>
             </div>
 

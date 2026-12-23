@@ -1,0 +1,121 @@
+# 知识卡导出索引文件
+schema_version: 1
+locale: en-US
+branch: main
+nodes_managed: true
+exported_at: "2026-12-11T07:43:17Z"
+modules:
+    "":
+        dir_name: CloudX Multi-Cloud Platform (Root)
+        title: CloudX Multi-Cloud Platform (Root)
+        scope:
+            - README.md
+            - .editorconfig
+            - .gitignore
+            - .prettierrc
+        source_files: []
+        children:
+            - backend
+            - frontend
+        depends_on: []
+        related_to: []
+    backend:
+        dir_name: CloudX Backend API (Express + TypeScript)
+        title: CloudX Backend API (Express + TypeScript)
+        scope:
+            - backend/
+        source_files: []
+        children:
+            - backend/analytics_domain
+            - backend/auth_domain
+            - backend/cloud_storage_providers
+            - backend/shared_support
+            - backend/system_domain
+            - backend/unified_files
+        depends_on: []
+        related_to: []
+    backend/analytics_domain:
+        dir_name: Storage Analytics & Activity Logging
+        title: Storage Analytics & Activity Logging
+        scope:
+            - backend/src/services/analytics.service.ts
+            - backend/src/routes/analytics.routes.ts
+            - backend/src/models/ActivityLog.model.ts
+        source_files: []
+        children: []
+        depends_on: []
+        related_to:
+            - path: backend/cloud_storage_providers
+            - path: frontend
+    backend/auth_domain:
+        dir_name: User Authentication & Session Management
+        title: User Authentication & Session Management
+        scope:
+            - backend/src/controllers/auth.controller.ts
+            - backend/src/routes/auth.routes.ts
+            - backend/src/services/auth.service.ts
+        source_files: []
+        children: []
+        depends_on: []
+        related_to:
+            - path: frontend
+    backend/cloud_storage_providers:
+        dir_name: Cloud Storage Provider Adapters
+        title: Cloud Storage Provider Adapters
+        scope:
+            - backend/src/providers/
+        source_files: []
+        children: []
+        depends_on: []
+        related_to:
+            - path: backend/analytics_domain
+            - path: backend/unified_files
+    backend/shared_support:
+        dir_name: Backend Shared Configuration, Utilities & Express Middleware
+        title: Backend Shared Configuration, Utilities & Express Middleware
+        scope:
+            - backend/src/config/
+            - backend/src/utils/
+            - backend/src/middleware/
+        source_files: []
+        children: []
+        depends_on: []
+        related_to: []
+    backend/system_domain:
+        dir_name: System Health & User Preference Domain
+        title: System Health & User Preference Domain
+        scope:
+            - backend/src/controllers/system.controller.ts
+            - backend/src/routes/system.routes.ts
+            - backend/src/models/UserPreference.model.ts
+        source_files: []
+        children: []
+        depends_on: []
+        related_to:
+            - path: frontend
+    backend/unified_files:
+        dir_name: Unified Cloud Files Service & Routes
+        title: Unified Cloud Files Service & Routes
+        scope:
+            - backend/src/services/unifiedFiles.service.ts
+            - backend/src/routes/files.routes.ts
+            - backend/src/models/FileMetadata.model.ts
+        source_files: []
+        children: []
+        depends_on: []
+        related_to:
+            - path: backend/cloud_storage_providers
+            - path: frontend
+    frontend:
+        dir_name: CloudX React Frontend Application
+        title: CloudX React Frontend Application
+        scope:
+            - frontend/
+        source_files: []
+        children: []
+        depends_on: []
+        related_to:
+            - path: backend/analytics_domain
+            - path: backend/auth_domain
+            - path: backend/system_domain
+            - path: backend/unified_files

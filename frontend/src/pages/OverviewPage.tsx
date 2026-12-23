@@ -6,16 +6,10 @@ import {
   TileRefreshIcon,
   TileSettingsGearIcon,
 } from '../components/common/AppIcons';
-import { CategoryPanel } from '../components/dashboard/CategoryCard';
+import { CategoryPanel, type CategoryMetric } from '../components/dashboard/CategoryCard';
 import { CloudWorkloadCard } from '../components/dashboard/CloudWorkloadCard';
 import { ProviderCard } from '../components/dashboard/ProviderCard';
 import { StorageStatisticCard } from '../components/dashboard/StorageStatisticCard';
-import {
-  DEV_PREVIEW_CATEGORIES,
-  DEV_PREVIEW_PROVIDERS,
-  PROVIDER_FREE_TIERS,
-  type DevCategorySample,
-} from '../data/devPreviewData';
 import { useSystemSnapshot } from '../hooks/useSystemSnapshot';
 import { cloudService } from '../services/cloudService';
 import type {
@@ -35,7 +29,6 @@ const PROVIDER_CARDS_ORDER: Array<{ key: ProviderCardKey; label: string }> = [
 export function OverviewPage() {
   const { status, info, error, refresh } = useSystemSnapshot();
   const [selectedProvider, setSelectedProvider] = useState<ProviderCardKey>('google_drive');
-  const [showDevPreview, setShowDevPreview] = useState<boolean>(import.meta.env.DEV);
   const [liveConnections, setLiveConnections] = useState<Record<string, CloudConnectionStatus>>(
     {}
   );
@@ -75,17 +68,11 @@ export function OverviewPage() {
     };
   }, []);
 
-  const hasConnectedClouds = useMemo(
-    () => Object.values(liveConnections).some((c) => c.connected),
-    [liveConnections]
-  );
-
   const backendProvidersByKey = new Map(
     (info?.providers || []).map((provider) => [provider.providerKey, provider])
   );
 
   const providerCards = PROVIDER_CARDS_ORDER.map((item) => {
-    const sample = DEV_PREVIEW_PROVIDERS[item.key];
     const backendDescriptor = backendProvidersByKey.get(item.key);
     const liveConn = liveConnections[item.key];
 
@@ -106,38 +93,27 @@ export function OverviewPage() {
       };
     }
 
-    if (showDevPreview && !hasConnectedClouds) {
-      return {
-        providerKey: item.key,
-        displayName: item.label,
-        usedLabel: sample.usedLabel,
-        totalLabel: sample.totalLabel,
-        usagePercent: sample.percent,
-      };
-    }
-
     return {
       providerKey: item.key,
       displayName: backendDescriptor?.displayName || item.label,
-      usedLabel: '0',
-      totalLabel: `${PROVIDER_FREE_TIERS[item.key].limitGb} GB`,
-      badgeLabel: backendDescriptor?.credentialsConfigured ? 'OAuth Ready' : undefined,
+      usedLabel: '',
+      totalLabel: '',
+      statusText: 'Not connected',
+      badgeLabel: backendDescriptor?.credentialsConfigured ? 'OAuth ready' : 'Credentials not set',
       usagePercent: 0,
     };
   });
 
-  const categoryCards: DevCategorySample[] = useMemo(() => {
-    if (!hasConnectedClouds) return DEV_PREVIEW_CATEGORIES;
-
-    const cats: Array<DevCategorySample['id']> = ['images', 'video', 'apps', 'audio'];
+  const categoryCards: CategoryMetric[] = useMemo(() => {
+    const cats: Array<CategoryMetric['id']> = ['images', 'video', 'apps', 'audio'];
     const totalBytes = Math.max(
       1,
       liveFiles
-        .filter((f) => cats.includes(f.category as DevCategorySample['id']))
+        .filter((f) => cats.includes(f.category as CategoryMetric['id']))
         .reduce((acc, f) => acc + f.size, 0)
     );
 
-    const titles: Record<DevCategorySample['id'], string> = {
+    const titles: Record<CategoryMetric['id'], string> = {
       images: 'Images',
       video: 'Video',
       apps: 'Apps',
@@ -155,7 +131,7 @@ export function OverviewPage() {
         percent: bytes > 0 ? Math.round((bytes / totalBytes) * 100) : 0,
       };
     });
-  }, [hasConnectedClouds, liveFiles]);
+  }, [liveFiles]);
 
   return (
     <section aria-labelledby="personal-clouds-heading" className="space-y-5">
@@ -168,26 +144,12 @@ export function OverviewPage() {
         </h1>
 
         <div className="flex items-center gap-2.5">
-          {import.meta.env.DEV && !hasConnectedClouds && (
-            <button
-              type="button"
-              onClick={() => setShowDevPreview((prev) => !prev)}
-              className={`rounded-md border px-3 py-1.5 text-[11px] font-medium transition ${
-                showDevPreview
-                  ? 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-white/15 dark:bg-white/[0.05] dark:text-slate-200'
-                  : 'border-[#00B8F4]/35 bg-[#00B8F4]/12 text-[#0284c7] dark:text-[#00B8F4]'
-              }`}
-            >
-              {showDevPreview ? 'Sample Data' : 'Live Mode'}
-            </button>
-          )}
-
           <Link
             to="/files?action=open-folder"
             className="inline-flex items-center gap-2 rounded-md border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-800 shadow-xs transition hover:border-sky-400/50 hover:bg-slate-50 dark:border-white/[0.1] dark:bg-[#13161d] dark:text-white dark:hover:border-sky-400/40 dark:hover:bg-[#1b2029]"
           >
-            <AppIconTile size="xs">
-              <TileFolderIcon className="h-3.5 w-3.5" />
+            <AppIconTile size="sm">
+              <TileFolderIcon className="h-5 w-5" />
             </AppIconTile>
             <span>Go to Folder</span>
           </Link>
@@ -198,18 +160,18 @@ export function OverviewPage() {
             disabled={status === 'loading'}
             aria-label="Refresh backend connection"
             title="Refresh backend connection"
-            className="flex h-10 w-10 items-center justify-center rounded-md border border-slate-200 bg-white text-slate-700 transition hover:bg-slate-50 disabled:opacity-60 dark:border-white/[0.08] dark:bg-[#13161d] dark:text-slate-200 dark:hover:bg-[#1b2029]"
+            className="flex h-11 w-11 items-center justify-center rounded-md border border-slate-200 bg-white text-slate-700 transition hover:bg-slate-50 disabled:opacity-60 dark:border-white/[0.08] dark:bg-[#13161d] dark:text-slate-200 dark:hover:bg-[#1b2029]"
           >
-            <TileRefreshIcon className={`h-5 w-5 ${status === 'loading' ? 'animate-spin' : ''}`} />
+            <TileRefreshIcon className={`h-6 w-6 ${status === 'loading' ? 'animate-spin' : ''}`} />
           </button>
 
           <Link
             to="/architecture"
             aria-label="Architecture and Status Settings"
             title="Architecture & System Status"
-            className="flex h-10 w-10 items-center justify-center rounded-md border border-slate-200 bg-white text-slate-700 transition hover:bg-slate-50 dark:border-white/[0.08] dark:bg-[#13161d] dark:text-slate-200 dark:hover:bg-[#1b2029]"
+            className="flex h-11 w-11 items-center justify-center rounded-md border border-slate-200 bg-white text-slate-700 transition hover:bg-slate-50 dark:border-white/[0.08] dark:bg-[#13161d] dark:text-slate-200 dark:hover:bg-[#1b2029]"
           >
-            <TileSettingsGearIcon className="h-5 w-5" />
+            <TileSettingsGearIcon className="h-6 w-6" />
           </Link>
         </div>
       </div>
@@ -237,22 +199,15 @@ export function OverviewPage() {
             ))}
           </div>
 
-          <CategoryPanel
-            categories={categoryCards}
-            showSampleMetrics={hasConnectedClouds || showDevPreview}
-          />
+          <CategoryPanel categories={categoryCards} />
 
-          <CloudWorkloadCard
-            showSampleMetrics={hasConnectedClouds || showDevPreview}
-            liveItems={liveFiles}
-          />
+          <CloudWorkloadCard liveItems={liveFiles} />
         </div>
 
         <div className="lg:sticky lg:top-20 lg:self-start">
           <StorageStatisticCard
             selectedProvider={selectedProvider}
             onSelectProvider={setSelectedProvider}
-            showSampleMetrics={showDevPreview}
             liveConnections={liveConnections}
           />
         </div>

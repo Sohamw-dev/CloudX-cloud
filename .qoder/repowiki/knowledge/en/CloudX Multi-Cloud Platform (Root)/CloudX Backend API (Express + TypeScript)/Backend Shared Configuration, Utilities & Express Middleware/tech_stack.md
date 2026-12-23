@@ -1,0 +1,1 @@
+Zod for env/schema validation, pino for structured logging with automatic redaction, mongoose for MongoDB, ioredis for Redis, swagger-jsdoc/OpenAPI 3.0.3 for API docs, helmet/cors/compression/express-rate-limit for security middleware, and node:crypto (AES-256-GCM, SHA-256) for token encryption.

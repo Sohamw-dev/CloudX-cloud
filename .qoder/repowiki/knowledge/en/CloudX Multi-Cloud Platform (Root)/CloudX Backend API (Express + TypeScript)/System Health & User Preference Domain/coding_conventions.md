@@ -1,0 +1,4 @@
+- Factory functions (`createSystemController`, `createSystemRoutes`) accept a dependency object with defaults so callers can override behavior without touching globals.
+- Controller handlers are pure request/response functions that delegate all side effects to injected dependencies rather than importing them directly at module scope.
+- Route definitions pair each endpoint with an `@openapi` JSDoc block describing tags, summary, description, and responses for API documentation generation.
+- Mongoose models export both a TypeScript interface extending `Document` and a model instance guarded by `mongoose.models.X || mongoose.model(...)` to prevent redefinition errors across hot-reloads.

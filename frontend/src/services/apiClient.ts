@@ -3,6 +3,18 @@ import type { NormalizedApiError } from '../types/cloudx';
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || '/api/v1';
 
+export const CSRF_COOKIE_NAME = 'cloudx_csrf_token';
+const CSRF_HEADER_NAME = 'X-CSRF-Token';
+const MUTATING_METHODS = new Set(['post', 'put', 'patch', 'delete']);
+
+/** Reads a non-HttpOnly cookie; used for the double-submit CSRF token. */
+export function readCookie(name: string): string | null {
+  if (typeof document === 'undefined') return null;
+  const prefix = `${name}=`;
+  const entry = document.cookie.split('; ').find((row) => row.startsWith(prefix));
+  return entry ? decodeURIComponent(entry.slice(prefix.length)) : null;
+}
+
 let inMemoryAccessToken: string | null = null;
 
 export function setAccessToken(token: string | null): void {
@@ -26,6 +38,15 @@ apiClient.interceptors.request.use((config: InternalAxiosRequestConfig) => {
   if (inMemoryAccessToken && config.headers) {
     config.headers.Authorization = `Bearer ${inMemoryAccessToken}`;
   }
+
+  const method = (config.method || 'get').toLowerCase();
+  if (MUTATING_METHODS.has(method) && config.headers) {
+    const csrfToken = readCookie(CSRF_COOKIE_NAME);
+    if (csrfToken) {
+      config.headers[CSRF_HEADER_NAME] = csrfToken;
+    }
+  }
+
   return config;
 });
 

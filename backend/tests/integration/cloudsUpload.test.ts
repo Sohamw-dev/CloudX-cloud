@@ -247,4 +247,17 @@ describe('Cloud OAuth & Upload API Integration Tests', () => {
     expect(res.status).toBe(400);
     expect(res.body.error.code).toBe('EMPTY_FILE_PAYLOAD');
   });
+
+  it('POST /api/v1/files/upload maps an oversized payload to 413, not 500', async () => {
+    const app = createApp({ config: configuredEnv });
+    const res = await request(app)
+      .post('/api/v1/files/upload')
+      .set('Content-Type', 'application/octet-stream')
+      .set('X-Provider', 'dropbox')
+      .set('X-File-Name', 'huge.bin')
+      .send(Buffer.alloc(51 * 1024 * 1024));
+
+    expect(res.status).toBe(413);
+    expect(res.body.error.code).toBe('PAYLOAD_TOO_LARGE');
+  });
 });

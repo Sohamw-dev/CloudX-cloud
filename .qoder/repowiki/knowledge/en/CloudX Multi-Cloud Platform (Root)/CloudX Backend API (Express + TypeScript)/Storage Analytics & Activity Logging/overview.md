@@ -1,0 +1,1 @@
+Exposes a per-user storage analytics summary endpoint that aggregates quota, file-type distribution, largest files, and duplicate detection across connected cloud providers, backed by an activity log model.

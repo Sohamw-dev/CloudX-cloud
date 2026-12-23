@@ -9,6 +9,8 @@ export interface AuthTokenPayload {
   email: string;
   role: UserRole;
   type: 'access' | 'refresh';
+  /** Refresh-token generation; only present on refresh tokens. */
+  version: number;
 }
 
 export const REFRESH_COOKIE_NAME = 'cloudx_refresh_token';
@@ -26,7 +28,7 @@ function assertJwtSecrets(config: AppEnv): { accessSecret: string; refreshSecret
 }
 
 export function issueTokenPair(
-  user: { id: string; email: string; role: UserRole },
+  user: { id: string; email: string; role: UserRole; refreshTokenVersion?: number },
   config: AppEnv = env
 ): { accessToken: string; refreshToken: string } {
   const { accessSecret, refreshSecret } = assertJwtSecrets(config);
@@ -41,7 +43,12 @@ export function issueTokenPair(
   );
 
   const refreshToken = jwt.sign(
-    { email: user.email, role: user.role, type: 'refresh' },
+    {
+      email: user.email,
+      role: user.role,
+      type: 'refresh',
+      ver: user.refreshTokenVersion ?? 0,
+    },
     refreshSecret,
     {
       subject: user.id,
@@ -63,6 +70,7 @@ function verifyToken(token: string, secret: string, expectedType: 'access' | 're
       email: decoded.email,
       role: decoded.role,
       type: decoded.type,
+      version: typeof decoded.ver === 'number' ? decoded.ver : 0,
     };
   } catch (err) {
     if (err instanceof ApiError) throw err;

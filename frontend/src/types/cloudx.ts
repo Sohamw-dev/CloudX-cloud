@@ -213,3 +213,43 @@ export interface ActivityItem {
   status: 'success' | 'failure' | 'pending';
   timestamp: string;
 }
+
+export type AssistantIntent = 'search' | 'largest' | 'recent' | 'connections';
+export type AssistantEngine = 'local-metadata';
+export type AssistantGrounding = 'filename_metadata' | 'connection_state' | 'none';
+
+export interface AssistantCitation {
+  fileId: string;
+  fileName: string;
+  provider: CloudProviderKey;
+  excerpt: string;
+  providerLabel?: string;
+  mimeType?: string;
+  size?: number;
+  modifiedAt?: string;
+  webViewUrl?: string;
+  relevanceScore?: number;
+}
+
+export interface AssistantAnswer {
+  query: string;
+  intent: AssistantIntent;
+  engine: AssistantEngine;
+  answer: string;
+  citations: AssistantCitation[];
+  matchedFileCount: number;
+  scannedProviders: CloudProviderKey[];
+  providerErrors: Array<{ providerKey: CloudProviderKey; message: string }>;
+  suggestions: string[];
+  groundedIn: AssistantGrounding;
+  latencyMs: number;
+  generatedAt: string;
+}
+
+export interface AssistantCapabilities {
+  engine: AssistantEngine;
+  readsFileContents: boolean;
+  requiresAiConsent: boolean;
+  supportsIntents: AssistantIntent[];
+  citationPolicy: string;
+}

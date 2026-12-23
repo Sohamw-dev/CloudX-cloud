@@ -1,0 +1,1 @@
+React 19 + TypeScript, Vite build, Tailwind CSS v4 via `@tailwindcss/vite`, React Router v7, Axios for HTTP, Recharts for analytics charts, Redux Toolkit + React-Redux (installed) though current code uses React Context, Vitest + jsdom for tests, ESLint v9 with `typescript-eslint`.

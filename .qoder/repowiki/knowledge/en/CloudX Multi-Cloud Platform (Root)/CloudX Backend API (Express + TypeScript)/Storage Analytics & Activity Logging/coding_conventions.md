@@ -1,0 +1,4 @@
+- Route factories accept optional `config` and `registry` parameters defaulting to `env` / `providerRegistry`, enabling dependency injection for tests.
+- Service functions take an options object with injected `config` and `registry` defaults rather than importing them directly at call sites.
+- Route handlers are wrapped with `asyncHandler` and responses are sent via `sendSuccess(res, { message, data })`.
+- Mongoose models are exported using the `mongoose.models.X || mongoose.model(...)` singleton guard pattern.

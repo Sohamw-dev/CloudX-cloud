@@ -42,6 +42,10 @@ const options: swaggerJsdoc.Options = {
         name: 'Analytics',
         description: 'Per-provider storage quotas, file-type breakdowns, and duplicate reports',
       },
+      {
+        name: 'Assistant',
+        description: 'Metadata-grounded CloudX Intelligence answers and capability discovery',
+      },
     ],
     components: {
       securitySchemes: {

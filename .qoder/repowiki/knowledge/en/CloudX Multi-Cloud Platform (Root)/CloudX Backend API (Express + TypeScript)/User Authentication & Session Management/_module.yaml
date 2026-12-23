@@ -1,0 +1,11 @@
+schema_version: 1
+module_path: backend/auth_domain
+title: User Authentication & Session Management
+scope:
+    - backend/src/controllers/auth.controller.ts
+    - backend/src/routes/auth.routes.ts
+    - backend/src/services/auth.service.ts
+source_files: []
+depends_on: []
+related_to:
+    - path: frontend

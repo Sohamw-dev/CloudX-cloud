@@ -1,0 +1,5 @@
+- Each feature is organized as routes → controller → service → Mongoose model, with Zod validators in a sibling `validators/` folder.
+- Cross-cutting behavior (auth, validation, security, error handling, request id) is applied as reusable Express middleware from `middleware/` rather than inline per-route logic.
+- External dependencies (DB, Redis, env) are loaded once in `config/` and passed into controllers/services via explicit dependency injection options on `createApp`.
+- Errors are raised as the shared `ApiError` utility and surfaced through the centralized `errorHandler` middleware; responses use the `ApiResponse` wrapper.
+- Environment variables are validated against a typed schema in `config/env.ts` before any service or route uses them.

@@ -1,0 +1,1 @@
+Aggregates files across connected cloud providers (Google Drive, OneDrive, Dropbox, iCloud) into a unified listing API with search, sorting, pagination, upload, rename, delete, and activity tracking.

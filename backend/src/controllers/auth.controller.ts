@@ -1,6 +1,7 @@
 import type { Request, Response } from 'express';
 import { env, type AppEnv } from '../config/env.js';
 import type { AuthenticatedRequest } from '../middleware/auth.js';
+import { issueCsrfToken } from '../middleware/csrf.js';
 import { createAuthService, type AuthServiceDeps } from '../services/auth.service.js';
 import { getRefreshCookieOptions, REFRESH_COOKIE_NAME } from '../services/token.service.js';
 import { ApiError } from '../utils/ApiError.js';
@@ -17,6 +18,7 @@ export function createAuthController(deps: AuthServiceDeps = {}) {
     });
 
     res.cookie(REFRESH_COOKIE_NAME, result.refreshToken, getRefreshCookieOptions(config));
+    const csrfToken = issueCsrfToken(res, config);
 
     return sendSuccess(res, {
       statusCode: 201,
@@ -24,6 +26,7 @@ export function createAuthController(deps: AuthServiceDeps = {}) {
       data: {
         user: result.user,
         accessToken: result.accessToken,
+        csrfToken,
       },
     });
   };
@@ -35,12 +38,14 @@ export function createAuthController(deps: AuthServiceDeps = {}) {
     });
 
     res.cookie(REFRESH_COOKIE_NAME, result.refreshToken, getRefreshCookieOptions(config));
+    const csrfToken = issueCsrfToken(res, config);
 
     return sendSuccess(res, {
       message: 'Signed in successfully',
       data: {
         user: result.user,
         accessToken: result.accessToken,
+        csrfToken,
       },
     });
   };
@@ -50,13 +55,23 @@ export function createAuthController(deps: AuthServiceDeps = {}) {
     const result = await authService.refresh(refreshToken);
 
     res.cookie(REFRESH_COOKIE_NAME, result.refreshToken, getRefreshCookieOptions(config));
+    const csrfToken = issueCsrfToken(res, config);
 
     return sendSuccess(res, {
       message: 'Session refreshed',
       data: {
         user: result.user,
         accessToken: result.accessToken,
+        csrfToken,
       },
+    });
+  };
+
+  const getCsrfToken = (_req: Request, res: Response) => {
+    const csrfToken = issueCsrfToken(res, config);
+    return sendSuccess(res, {
+      message: 'CSRF token issued',
+      data: { csrfToken },
     });
   };
 
@@ -113,6 +128,7 @@ export function createAuthController(deps: AuthServiceDeps = {}) {
     login,
     refresh,
     logout,
+    getCsrfToken,
     me,
     updatePreferences,
     getActivity,

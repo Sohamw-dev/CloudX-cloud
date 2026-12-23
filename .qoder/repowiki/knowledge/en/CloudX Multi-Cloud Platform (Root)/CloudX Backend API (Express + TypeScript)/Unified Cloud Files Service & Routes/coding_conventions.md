@@ -1,0 +1,5 @@
+- Service functions accept `{ config?: AppEnv; registry?: ProviderRegistry }` as their first parameter with default values `env` and `providerRegistry`, enabling dependency injection for testing.
+- Route handlers wrap async logic in `asyncHandler` and validate inputs with `validate({ query|body|params: zodSchema })` before calling the service layer.
+- Cloud operations record both an in-memory session activity entry via `recordSessionFileActivity` and a persistent audit log via `recordCloudActivity`, keeping success/failure status consistent across both.
+- Provider-specific behavior is accessed exclusively through `registry.get(providerKey)` rather than direct imports, keeping the routes and service provider-agnostic.
+- Mongoose writes that must not block live requests are wrapped in try/catch and silently ignored (e.g., `syncMetadataIfConnected` bulk upserts).

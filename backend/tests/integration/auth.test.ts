@@ -35,11 +35,47 @@ function createInMemoryAuthModels() {
       const found = users.find((u) => String(u._id) === id);
       return found ? attachMethods(found) : null;
     },
+    findByIdAndUpdate: async (id: string, update: { $inc?: { refreshTokenVersion?: number } }) => {
+      const found = users.find((u) => String(u._id) === id);
+      if (!found) return null;
+      found.refreshTokenVersion =
+        Number(found.refreshTokenVersion ?? 0) + (update.$inc?.refreshTokenVersion ?? 0);
+      return attachMethods(found);
+    },
+    findOneAndUpdate: async (
+      query: {
+        _id?: unknown;
+        refreshTokenVersion?: number;
+        $or?: Array<Record<string, unknown>>;
+      },
+      update: { $inc?: { refreshTokenVersion?: number } }
+    ) => {
+      const found = users.find((u) => String(u._id) === String(query._id));
+      if (!found) return null;
+
+      const currentVersion = Number(found.refreshTokenVersion ?? 0);
+      const matchesVersion = query.$or
+        ? query.$or.some((clause) => {
+            if ('refreshTokenVersion' in clause) {
+              const expected = clause.refreshTokenVersion;
+              return typeof expected === 'number' && expected === currentVersion;
+            }
+            return true;
+          })
+        : query.refreshTokenVersion === undefined ||
+          query.refreshTokenVersion === currentVersion;
+
+      if (!matchesVersion) return null;
+
+      found.refreshTokenVersion = currentVersion + (update.$inc?.refreshTokenVersion ?? 0);
+      return attachMethods(found);
+    },
     create: async (payload: Record<string, unknown>) => {
       const doc = {
         _id: new mongoose.Types.ObjectId(),
         role: 'user',
         isEmailVerified: false,
+        refreshTokenVersion: 0,
         createdAt: new Date(),
         ...payload,
       };
@@ -195,14 +231,98 @@ describe('Authentication Foundation Integration Tests', () => {
     expect(actRes.status).toBe(200);
     expect(actRes.body.data.activities.length).toBeGreaterThanOrEqual(2);
 
-    // Refresh cookie endpoint rotates access token
-    const refreshRes = await agent.post('/api/v1/auth/refresh');
+    // Refresh cookie endpoint rotates access token (double-submit CSRF required)
+    const refreshRes = await agent
+      .post('/api/v1/auth/refresh')
+      .set('x-csrf-token', loginRes.body.data.csrfToken as string);
     expect(refreshRes.status).toBe(200);
     expect(refreshRes.body.data.accessToken).toBeTruthy();
 
     // Logout clears refresh cookie
-    const logoutRes = await agent.post('/api/v1/auth/logout');
+    const logoutRes = await agent
+      .post('/api/v1/auth/logout')
+      .set('x-csrf-token', refreshRes.body.data.csrfToken as string);
     expect(logoutRes.status).toBe(200);
     expect(models.logs.length).toBeGreaterThanOrEqual(3);
+  });
+
+  it('blocks cookie-authenticated mutations without a matching CSRF token', async () => {
+    const models = createInMemoryAuthModels();
+    const app = createApp({
+      config: authConfig,
+      authDeps: {
+        config: authConfig,
+        userModel: models.userModel as never,
+        preferenceModel: models.preferenceModel as never,
+        activityModel: models.activityModel as never,
+        isDbConnected: () => true,
+      },
+    });
+
+    const agent = request.agent(app);
+    const regRes = await agent.post('/api/v1/auth/register').send({
+      name: 'Cara Dev',
+      email: 'cara@cloudx.dev',
+      password: 'Password123',
+    });
+    expect(regRes.status).toBe(201);
+    expect(regRes.body.data.csrfToken).toBeTruthy();
+
+    const blocked = await agent.post('/api/v1/auth/refresh');
+    expect(blocked.status).toBe(403);
+    expect(blocked.body.error.code).toBe('CSRF_TOKEN_INVALID');
+
+    const wrongToken = await agent.post('/api/v1/auth/refresh').set('x-csrf-token', 'mismatched');
+    expect(wrongToken.status).toBe(403);
+
+    const freshToken = await agent.get('/api/v1/auth/csrf');
+    const allowed = await agent
+      .post('/api/v1/auth/refresh')
+      .set('x-csrf-token', freshToken.body.data.csrfToken as string);
+    expect(allowed.status).toBe(200);
+  });
+
+  it('rotates refresh tokens and blocks replay of an already-used token', async () => {
+    const models = createInMemoryAuthModels();
+    const app = createApp({
+      config: authConfig,
+      authDeps: {
+        config: authConfig,
+        userModel: models.userModel as never,
+        preferenceModel: models.preferenceModel as never,
+        activityModel: models.activityModel as never,
+        isDbConnected: () => true,
+      },
+    });
+
+    const agent = request.agent(app);
+    const regRes = await agent.post('/api/v1/auth/register').send({
+      name: 'Dana Dev',
+      email: 'dana@cloudx.dev',
+      password: 'Password123',
+    });
+    expect(regRes.status).toBe(201);
+
+    // First refresh succeeds and rotates the generation counter.
+    const first = await agent
+      .post('/api/v1/auth/refresh')
+      .set('x-csrf-token', regRes.body.data.csrfToken as string);
+    expect(first.status).toBe(200);
+
+    // Replaying the pre-rotation cookie must be rejected as a leak signal.
+    const issuedCookies = (regRes.headers['set-cookie'] as unknown as string[]) ?? [];
+    const cookiePairs = issuedCookies.map((entry) => entry.split(';')[0]);
+    const staleRefresh = cookiePairs.find((entry) => entry.startsWith('cloudx_refresh_token='));
+    const csrfCookie = cookiePairs.find((entry) => entry.startsWith('cloudx_csrf_token='));
+    expect(staleRefresh).toBeTruthy();
+    expect(csrfCookie).toBeTruthy();
+
+    const replay = await request(app)
+      .post('/api/v1/auth/refresh')
+      .set('Cookie', `${staleRefresh}; ${csrfCookie}`)
+      .set('x-csrf-token', csrfCookie?.split('=')[1] as string);
+    expect(replay.status).toBe(401);
+    expect(replay.body.error.code).toBe('REFRESH_TOKEN_REUSED');
+    expect(models.logs.some((entry) => entry.action === 'AUTH_REFRESH_REUSE_DETECTED')).toBe(true);
   });
 });
